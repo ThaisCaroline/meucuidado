@@ -16,3 +16,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Chaves de assinatura: nunca versionar
+*.jks
+*.keystore
+
+# Notas de handoff locais
+Readme.txt
