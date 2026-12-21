@@ -126,8 +126,10 @@ fun FeedingTabContent(
         item {
             OutlinedButton(
                 onClick  = {
-                    if (state.plans.size >= 5) showPlanLimitDialog = true
-                    else onConfigurePlan(null)
+                    // PAUSADO: limite de 5 planos desligado (sem plano pago)
+                    // if (state.plans.size >= 5) showPlanLimitDialog = true
+                    // else onConfigurePlan(null)
+                    onConfigurePlan(null)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

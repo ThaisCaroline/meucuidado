@@ -9,7 +9,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="com.android.vending.BILLING" />
+    <!-- PAUSADO: cobrança desligada, sem Billing/RevenueCat no build. Reative junto com o Premium. -->
+    <!-- <uses-permission android:name="com.android.vending.BILLING" /> -->
 
     <application
         android:name=".MeuCuidadoApp"

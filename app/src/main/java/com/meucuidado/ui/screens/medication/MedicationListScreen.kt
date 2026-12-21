@@ -133,8 +133,10 @@ fun MedicationListScreen(
                 }
                 FloatingActionButton(
                     onClick = {
-                        if (medications.size >= 20) showLimitDialog = true
-                        else onAddClick?.invoke()
+                        // PAUSADO: limite de 20 medicamentos desligado (sem plano pago)
+                        // if (medications.size >= 20) showLimitDialog = true
+                        // else onAddClick?.invoke()
+                        onAddClick?.invoke()
                     },
                     containerColor = MaterialTheme.colorScheme.secondary
                 ) {

@@ -203,17 +203,17 @@ class PrescriptionScanViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             try {
-                // Mesmo limite da lista de medicamentos: conta os ativos antes de inserir
-                val activeCount = medicationRepository.getActiveMedications(petId).first().size
-                if (activeCount + selected.size > MAX_ACTIVE_MEDICATIONS) {
-                    _uiState.update {
-                        it.copy(
-                            isSaving = false,
-                            errorMessage = context.getString(R.string.scan_limit_error, MAX_ACTIVE_MEDICATIONS)
-                        )
-                    }
-                    return@launch
-                }
+                // PAUSADO: limite de 20 medicamentos ativos desligado (sem plano pago)
+                // val activeCount = medicationRepository.getActiveMedications(petId).first().size
+                // if (activeCount + selected.size > MAX_ACTIVE_MEDICATIONS) {
+                //     _uiState.update {
+                //         it.copy(
+                //             isSaving = false,
+                //             errorMessage = context.getString(R.string.scan_limit_error, MAX_ACTIVE_MEDICATIONS)
+                //         )
+                //     }
+                //     return@launch
+                // }
 
                 val petName = petRepository.getPetById(petId).first()?.name
                     ?: context.getString(R.string.scan_default_pet_name)
