@@ -16,8 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Button
@@ -47,10 +51,12 @@ private data class OnboardingPage(
 )
 
 private val pages = listOf(
-    OnboardingPage(imageRes = R.mipmap.ic_launcher_round, titleRes = R.string.onboarding_1_title, bodyRes = R.string.onboarding_1_body),
+    OnboardingPage(imageRes = R.drawable.logo_meucuidado, titleRes = R.string.onboarding_1_title, bodyRes = R.string.onboarding_1_body),
     OnboardingPage(icon = Icons.Default.Medication,       titleRes = R.string.onboarding_2_title, bodyRes = R.string.onboarding_2_body),
     OnboardingPage(icon = Icons.Default.Restaurant,       titleRes = R.string.onboarding_3_title, bodyRes = R.string.onboarding_3_body),
-    OnboardingPage(icon = Icons.Default.Favorite,         titleRes = R.string.onboarding_4_title, bodyRes = R.string.onboarding_4_body)
+    OnboardingPage(icon = Icons.Default.Favorite,         titleRes = R.string.onboarding_4_title, bodyRes = R.string.onboarding_4_body),
+    OnboardingPage(icon = Icons.Default.Description,      titleRes = R.string.onboarding_docs_title,   bodyRes = R.string.onboarding_docs_body),
+    OnboardingPage(icon = Icons.Default.MonitorHeart,     titleRes = R.string.onboarding_vitals_title, bodyRes = R.string.onboarding_vitals_body)
 )
 
 @Composable
@@ -93,7 +99,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     AsyncImage(
                         model              = page.imageRes,
                         contentDescription = null,
-                        modifier           = Modifier.size(96.dp)
+                        modifier           = Modifier.size(120.dp).clip(RoundedCornerShape(28.dp))
                     )
                 } else if (page.icon != null) {
                     Icon(

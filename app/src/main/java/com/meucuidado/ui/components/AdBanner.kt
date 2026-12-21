@@ -21,11 +21,9 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import kotlin.random.Random
 
-private val promoImages = listOf(
-    R.drawable.footer1,
-    R.drawable.footer2,
-    R.drawable.footer3
-)
+// PAUSADO: imagens de promoção (footer1/2/3) eram do CuidadoPet (marca, patinha, azul) e o footer2.webp
+// está vazio (0 bytes), o que derrubava o app. Reativar só com imagens novas do MeuCuidado.
+// private val promoImages = listOf(R.drawable.footer1, R.drawable.footer2, R.drawable.footer3)
 
 @Composable
 fun AdBanner(modifier: Modifier = Modifier) {
@@ -39,7 +37,7 @@ fun AdBanner(modifier: Modifier = Modifier) {
 
     val adMobActive = BuildConfig.BANNER_AD_UNIT_ID.isNotBlank()
     val showAdMob   = remember { adMobActive && Random.nextFloat() < 0.8f }
-    val image       = remember { promoImages.random() }
+    // val image    = remember { promoImages.random() }
 
     if (showAdMob) {
         AndroidView(
@@ -56,14 +54,7 @@ fun AdBanner(modifier: Modifier = Modifier) {
                 }
             }
         )
-    } else if (!isEnglish) {
-        Image(
-            painter            = painterResource(image),
-            contentDescription = null,
-            modifier           = modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp),
-            contentScale       = ContentScale.FillWidth
-        )
     }
+    // PAUSADO: sem AdMob não mostra nada (antes mostrava a imagem de promoção)
+    // else if (!isEnglish) { Image(painter = painterResource(image), ...) }
 }

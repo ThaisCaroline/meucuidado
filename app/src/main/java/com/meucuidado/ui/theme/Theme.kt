@@ -20,17 +20,17 @@ import androidx.compose.runtime.Composable
 private val MeuCuidadoColorScheme = lightColorScheme(
 
     // primary: cor mais importante do app — usada em botões, AppBar, FAB
-    primary = Teal,
+    primary = Lilac,
 
     // onPrimary: cor do texto/ícone em cima do primary
     // "on" sempre significa "o que vai em cima de"
     onPrimary = WarmWhite,
 
     // primaryContainer: versão suave do primary — fundo de cards de destaque
-    primaryContainer = TealLight,
+    primaryContainer = LilacLight,
 
     // onPrimaryContainer: texto em cima do primaryContainer
-    onPrimaryContainer = TealDark,
+    onPrimaryContainer = LilacDark,
 
     // secondary: cor de destaque secundária — badges, chips, ações alternativas
     secondary = Amber,

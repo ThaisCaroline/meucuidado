@@ -26,7 +26,7 @@ import com.meucuidado.ui.screens.report.ReportScreen
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
 import com.meucuidado.ui.screens.documents.PetDocumentsScreen
 import com.meucuidado.ui.screens.vaccine.VaccineListScreen
-import com.meucuidado.ui.screens.partners.PartnersScreen
+// import com.meucuidado.ui.screens.partners.PartnersScreen  // PAUSADO
 // PAUSADO: import do paywall comentado junto com a tela (ver PaywallScreen.kt)
 // import com.meucuidado.ui.screens.paywall.PaywallScreen
 import com.meucuidado.ui.screens.water.WaterConfigFormScreen
@@ -116,15 +116,16 @@ fun AppNavigation(
                 onPetClick      = { petId -> navController.navigate(Routes.dashboard(petId)) },
                 onPrivacyPolicy = { navController.navigate(Routes.PRIVACY_POLICY) },
                 onSettings      = { navController.navigate(Routes.SETTINGS) },
-                onOpenPaywall   = {},
-                onPartnersClick = { navController.navigate(Routes.PARTNERS) }
+                onOpenPaywall   = {}
+                // PAUSADO: onPartnersClick removido (Parceiros fora do app por enquanto)
             )
         }
 
         // ── Parceiros ─────────────────────────────────────────────────────
-        composable(Routes.PARTNERS) {
-            PartnersScreen(onNavigateBack = { navController.popBackStack() })
-        }
+        // PAUSADO: rota Parceiros desligada (PartnersScreen continua no projeto)
+        // composable(Routes.PARTNERS) {
+        //     PartnersScreen(onNavigateBack = { navController.popBackStack() })
+        // }
 
         // ── Política de privacidade ───────────────────────────────────────
         composable(Routes.PRIVACY_POLICY) {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -190,13 +191,17 @@ fun HomeScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // Ilustração do rodapé (home_footer.png): transparente, colada embaixo, largura total.
+        // A antiga home_background.webp (gatos) ficou sem uso no projeto.
         Image(
-            painter            = painterResource(R.drawable.home_background),
+            painter            = painterResource(R.drawable.home_footer),
             contentDescription = null,
-            modifier           = Modifier.fillMaxSize(),
-            contentScale       = ContentScale.Crop,
-            alignment          = Alignment.BottomCenter,
-            alpha              = 0.75f
+            modifier           = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = 520.dp)   // em tablet não cresce além disso
+                .fillMaxWidth(),
+            contentScale       = ContentScale.FillWidth,
+            alpha              = 0.9f
         )
 
     Scaffold(
@@ -222,13 +227,7 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onPartnersClick) {
-                        Icon(
-                            Icons.Default.Store,
-                            contentDescription = stringResource(R.string.partners_title),
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
+                    // PAUSADO: botão Parceiros removido da Home (a tela PartnersScreen continua no projeto).
                     var menuExpanded by remember { mutableStateOf(false) }
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Default.MoreVert, "Menu",
@@ -571,15 +570,11 @@ private fun PetCard(
 
             val context = LocalContext.current
             Column(modifier = Modifier.weight(1f)) {
-                Text(pet.name, style = MaterialTheme.typography.titleMedium,
+                val displayName = if (pet.isSelf) "${pet.name} ${stringResource(R.string.profile_self_suffix)}" else pet.name
+                Text(displayName, style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(2.dp))
-                val speciesLabel = petSpeciesLabel(context, pet.species, pet.customSpecies)
-                val subtitle = if (pet.breed != null) "$speciesLabel • ${pet.breed}" else speciesLabel
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(2.dp))
-                Text("${pet.weightKg} kg", style = MaterialTheme.typography.bodySmall,
+                Text("${com.meucuidado.ui.utils.formatKg(pet.weightKg)} kg", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (pet.photoPath == null || pet.birthDate == null) {
                     Spacer(Modifier.height(4.dp))
