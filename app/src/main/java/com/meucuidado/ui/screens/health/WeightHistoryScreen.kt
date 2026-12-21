@@ -269,7 +269,7 @@ private fun WeightRecordRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "${record.weightKg} kg",
+                    "${com.meucuidado.ui.utils.formatKg(record.weightKg)} kg",
                     style      = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold
                 )

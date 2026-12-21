@@ -219,7 +219,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         }
         val snoozePending = snoozePendingIntent(context, notifId, snoozeData)
 
-        val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, targetMl.toInt()) else ""
+        val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notif_water_title, petName))

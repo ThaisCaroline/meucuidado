@@ -2,6 +2,8 @@ package com.meucuidado.ui.screens.health
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +53,7 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR"))
 
 // Aba "Saúde" do dashboard — diário de sintomas e atalho para histórico de peso
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HealthTabContent(
     petId: Long,
@@ -129,15 +132,20 @@ fun HealthTabContent(
 
         // Cabeçalho do diário com botão "Nova entrada"
         item {
+            // Título centralizado na vertical, ao lado do botão; em tela estreita o título quebra linha
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(stringResource(R.string.health_diary_title), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.health_diary_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
                 Button(onClick = onNewEntry) {
                     Icon(Icons.Default.Add, contentDescription = null)
-                    Text(stringResource(R.string.health_new_entry_btn))
+                    Text(stringResource(R.string.health_new_entry_btn), maxLines = 1)
                 }
             }
         }
@@ -188,7 +196,7 @@ private fun WeightSummaryCard(
             Column {
                 Text(stringResource(R.string.health_current_weight), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (latestWeightKg != null) "$latestWeightKg kg" else stringResource(R.string.health_no_weight),
+                    if (latestWeightKg != null) "${com.meucuidado.ui.utils.formatKg(latestWeightKg)} kg" else stringResource(R.string.health_no_weight),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary
                 )

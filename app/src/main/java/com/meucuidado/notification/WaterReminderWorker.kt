@@ -76,7 +76,7 @@ class WaterReminderWorker(
                 notifId     = notifId,
                 petName     = petName,
                 label       = context.getString(R.string.notif_water_title, petName),
-                dose        = if (targetMl > 0) context.getString(R.string.notif_water_target, targetMl.toInt()) else "",
+                dose        = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else "",
                 scheduledAt = System.currentTimeMillis(),
                 amount      = targetMl
             )
@@ -104,7 +104,7 @@ class WaterReminderWorker(
         }
         val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
 
-        val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, targetMl.toInt()) else ""
+        val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notif_water_title, petName))

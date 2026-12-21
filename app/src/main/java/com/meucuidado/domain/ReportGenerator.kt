@@ -73,7 +73,7 @@ object ReportGenerator {
         val neuteredLabel = if (pet.isNeutered) " ${context.getString(R.string.report_neutered)}" else ""
         sb.appendLine("$speciesLabel${if (!pet.breed.isNullOrBlank()) " · ${pet.breed}" else ""}")
         pet.birthDate?.let { sb.appendLine(context.getString(R.string.report_age, calculateAge(context, it))) }
-        sb.appendLine("$sexLabel$neuteredLabel · ${pet.weightKg} kg")
+        sb.appendLine("$sexLabel$neuteredLabel · ${com.meucuidado.ui.utils.formatKg(pet.weightKg)} kg")
         sb.appendLine()
 
         // Medicamentos
@@ -167,10 +167,10 @@ object ReportGenerator {
                 .sortedBy { it.registeredAt }
                 .groupBy { dateFmt.format(Date(it.registeredAt)) }
             byDay.forEach { (date, logs) ->
-                sb.appendLine("  $date — ${logs.sumOf { it.amountMl }.toInt()} ml")
+                sb.appendLine("  $date — ${com.meucuidado.ui.utils.WaterUnits.formatLiters(logs.sumOf { it.amountMl })} L")
             }
             val totalMl = report.waterLogs.sumOf { it.amountMl }
-            sb.appendLine("  " + context.getString(R.string.report_water_total, totalMl.toInt()))
+            sb.appendLine("  " + context.getString(R.string.report_water_total, com.meucuidado.ui.utils.WaterUnits.formatLiters(totalMl)))
         }
         sb.appendLine()
 
@@ -196,25 +196,17 @@ object ReportGenerator {
 
         // Vacinas e Vermífugos
         if (report.lastVaccineDoses.isNotEmpty()) {
-            val vaccines  = report.lastVaccineDoses.filter { it.type == "VACCINE" }
-            val dewormers = report.lastVaccineDoses.filter { it.type == "DEWORMER" }
             sb.appendLine(context.getString(R.string.report_text_section_vaccines))
-            if (vaccines.isNotEmpty()) {
-                sb.appendLine("_${context.getString(R.string.report_vaccines_label)}_")
-                vaccines.forEach { v ->
-                    val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                    val next = v.nextDueDate?.let { "  " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
-                    sb.appendLine("• " + context.getString(R.string.report_vaccine_line, v.name, date, next))
-                    if (!v.notes.isNullOrBlank()) sb.appendLine("  ${v.notes}")
-                }
-            }
-            if (dewormers.isNotEmpty()) {
-                sb.appendLine("_${context.getString(R.string.report_dewormers_label)}_")
-                dewormers.forEach { v ->
-                    val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                    val next = v.nextDueDate?.let { "  " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
-                    sb.appendLine("• " + context.getString(R.string.report_vaccine_line, v.name, date, next))
-                    if (!v.notes.isNullOrBlank()) sb.appendLine("  ${v.notes}")
+            EventTypes.displayOrder.forEach { type ->
+                val items = report.lastVaccineDoses.filter { (if (it.type in EventTypes.displayOrder) it.type else EventTypes.OTHER) == type }
+                if (items.isNotEmpty()) {
+                    sb.appendLine("_${context.getString(EventTypes.sectionLabel(type))}:_")
+                    items.forEach { v ->
+                        val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
+                        val next = v.nextDueDate?.let { "  " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
+                        sb.appendLine("• " + context.getString(R.string.report_vaccine_line, v.name, date, next))
+                        if (!v.notes.isNullOrBlank()) sb.appendLine("  ${v.notes}")
+                    }
                 }
             }
             sb.appendLine()
@@ -224,7 +216,7 @@ object ReportGenerator {
         if (report.weightRecords.isNotEmpty()) {
             sb.appendLine(context.getString(R.string.report_text_section_weights))
             report.weightRecords.takeLast(5).forEach { w ->
-                sb.appendLine("• ${dateFmt.format(Date(w.date))}: ${w.weightKg} kg${if (!w.notes.isNullOrBlank()) " (${w.notes})" else ""}")
+                sb.appendLine("• ${dateFmt.format(Date(w.date))}: ${com.meucuidado.ui.utils.formatKg(w.weightKg)} kg${if (!w.notes.isNullOrBlank()) " (${w.notes})" else ""}")
             }
             sb.appendLine()
         }
@@ -267,12 +259,12 @@ object ReportGenerator {
         val paintTitle = Paint().apply {
             textSize  = 18f
             typeface  = Typeface.DEFAULT_BOLD
-            color     = Color.parseColor("#00695C")  // Teal do app
+            color     = Color.parseColor("#5B3D99")  // Lilás escuro do app
         }
         val paintHead = Paint().apply {
             textSize  = 13f
             typeface  = Typeface.DEFAULT_BOLD
-            color     = Color.parseColor("#004D40")
+            color     = Color.parseColor("#3F2A70")
         }
         val paintBody = Paint().apply {
             textSize = 11f
@@ -455,10 +447,10 @@ object ReportGenerator {
                 .sortedBy { it.registeredAt }
                 .groupBy { dateFmt.format(Date(it.registeredAt)) }
             byDay.forEach { (date, logs) ->
-                text("$date — ${logs.sumOf { it.amountMl }.toInt()} ml", paintSmall, 12f)
+                text("$date — ${com.meucuidado.ui.utils.WaterUnits.formatLiters(logs.sumOf { it.amountMl })} L", paintSmall, 12f)
             }
             val totalMl = report.waterLogs.sumOf { it.amountMl }
-            text(context.getString(R.string.report_water_total, totalMl.toInt()), paintBody)
+            text(context.getString(R.string.report_water_total, com.meucuidado.ui.utils.WaterUnits.formatLiters(totalMl)), paintBody)
         }
 
         // ── Diário de saúde ───────────────────────────────────────────────────
@@ -481,24 +473,16 @@ object ReportGenerator {
         // ── Vacinas e Vermífugos ──────────────────────────────────────────────
         if (report.lastVaccineDoses.isNotEmpty()) {
             section(context.getString(R.string.report_section_vaccines))
-            val vaccines  = report.lastVaccineDoses.filter { it.type == "VACCINE" }
-            val dewormers = report.lastVaccineDoses.filter { it.type == "DEWORMER" }
-            if (vaccines.isNotEmpty()) {
-                text(context.getString(R.string.report_vaccines_label), paintBody)
-                vaccines.forEach { v ->
-                    val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                    val next = v.nextDueDate?.let { "   " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
-                    text("• " + context.getString(R.string.report_vaccine_line, v.name, date, next), paintSmall, 12f)
-                    if (!v.notes.isNullOrBlank()) text(context.getString(R.string.report_obs, v.notes), paintSmall, 24f)
-                }
-            }
-            if (dewormers.isNotEmpty()) {
-                text(context.getString(R.string.report_dewormers_label), paintBody)
-                dewormers.forEach { v ->
-                    val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                    val next = v.nextDueDate?.let { "   " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
-                    text("• " + context.getString(R.string.report_vaccine_line, v.name, date, next), paintSmall, 12f)
-                    if (!v.notes.isNullOrBlank()) text(context.getString(R.string.report_obs, v.notes), paintSmall, 24f)
+            EventTypes.displayOrder.forEach { type ->
+                val items = report.lastVaccineDoses.filter { (if (it.type in EventTypes.displayOrder) it.type else EventTypes.OTHER) == type }
+                if (items.isNotEmpty()) {
+                    text(context.getString(EventTypes.sectionLabel(type)) + ":", paintBody)
+                    items.forEach { v ->
+                        val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
+                        val next = v.nextDueDate?.let { "   " + context.getString(R.string.report_next_due, dateFmt.format(Date(it))) } ?: ""
+                        text("• " + context.getString(R.string.report_vaccine_line, v.name, date, next), paintSmall, 12f)
+                        if (!v.notes.isNullOrBlank()) text(context.getString(R.string.report_obs, v.notes), paintSmall, 24f)
+                    }
                 }
             }
         }
@@ -508,7 +492,7 @@ object ReportGenerator {
             section(context.getString(R.string.report_section_weights))
             report.weightRecords.forEach { w ->
                 val note = if (!w.notes.isNullOrBlank()) "  (${w.notes})" else ""
-                text("• ${dateFmt.format(Date(w.date))}: ${w.weightKg} kg$note", paintBody)
+                text("• ${dateFmt.format(Date(w.date))}: ${com.meucuidado.ui.utils.formatKg(w.weightKg)} kg$note", paintBody)
             }
         }
 

@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.meucuidado.R
+import com.meucuidado.ui.utils.WaterUnits
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import com.meucuidado.ui.utils.TimeInputField
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -135,11 +136,11 @@ fun WaterConfigFormScreen(
 
             OutlinedTextField(
                 value = state.dailyTargetMl,
-                onValueChange = { viewModel.updateTargetMl(it.filter { c -> c.isDigit() }.take(5)) },
+                onValueChange = { viewModel.updateTargetMl(WaterUnits.filterLitersInput(it)) },
                 label = { Text(stringResource(R.string.water_config_daily_goal_label)) },
                 placeholder = { Text(stringResource(R.string.water_config_daily_goal_hint)) },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 suffix = { Text(stringResource(R.string.water_config_daily_goal_suffix)) }
             )
 

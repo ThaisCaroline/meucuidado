@@ -50,13 +50,14 @@ import kotlin.math.min
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.ui.utils.WaterUnits
 import com.meucuidado.ui.components.AdBanner
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
 // Formata um timestamp para exibir só a hora — ex: "14:30"
 private val hourFormat = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR"))
 
-private val quickAmounts = listOf(10.0, 20.0, 30.0, 40.0, 50.0)
+private val quickAmounts = listOf(200.0, 300.0, 500.0, 750.0, 1000.0)
 
 // Aba "Água" do dashboard — mostra o total bebido hoje, barra de progresso e histórico
 @Composable
@@ -202,12 +203,12 @@ private fun WaterProgressCard(
             // Valores: total bebido / meta
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    "${totalMl.toInt()} ml",
+                    "${WaterUnits.formatLiters(totalMl)} L",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    " / ${targetMl.toInt()} ml",
+                    " / ${WaterUnits.formatLiters(targetMl)} L",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -255,16 +256,18 @@ private fun QuickAddButtons(onAdd: (Double) -> Unit) {
                     horizontal = 4.dp, vertical = 8.dp
                 )
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${ml.toInt()}", style = MaterialTheme.typography.labelSmall)
-                    Text("ml",           style = MaterialTheme.typography.labelSmall)
-                }
+                Text(
+                        "${WaterUnits.formatLiters(ml)} L",
+                        style     = MaterialTheme.typography.labelMedium,
+                        maxLines  = 1,
+                        softWrap  = false
+                    )
             }
         }
     }
 }
 
-// Campo de quantidade personalizada — permite digitar qualquer valor em ml
+// Campo de quantidade personalizada — permite digitar qualquer valor em litros (ex.: 0,25)
 @Composable
 private fun CustomAmountInput(onAdd: (Double) -> Unit) {
     var text by remember { mutableStateOf("") }
@@ -275,22 +278,22 @@ private fun CustomAmountInput(onAdd: (Double) -> Unit) {
     ) {
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it.filter { c -> c.isDigit() } },
-            label = { Text(stringResource(R.string.water_other_amount)) },
-            suffix = { Text("ml") },
+            onValueChange = { text = WaterUnits.filterLitersInput(it) },
+            label = { Text(stringResource(R.string.water_other_amount), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+            suffix = { Text("L") },
             singleLine = true,
             modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
         Button(
             onClick = {
-                val ml = text.toDoubleOrNull()
-                if (ml != null && ml > 0) {
+                val ml = WaterUnits.parseLitersToMl(text)
+                if (ml != null) {
                     onAdd(ml)
                     text = ""
                 }
             },
-            enabled = text.toDoubleOrNull() != null && (text.toDoubleOrNull() ?: 0.0) > 0
+            enabled = WaterUnits.parseLitersToMl(text) != null
         ) { Text(stringResource(R.string.water_register_btn)) }
     }
 }
@@ -316,7 +319,7 @@ private fun WaterLogRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    "  ${log.amountMl.toInt()} ml",
+                    "  ${WaterUnits.formatLiters(log.amountMl)} L",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

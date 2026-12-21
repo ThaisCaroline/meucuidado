@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.WaterConfigEntity
 import com.meucuidado.data.repository.PetRepository
 import com.meucuidado.data.repository.WaterRepository
+import com.meucuidado.ui.utils.WaterUnits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,7 +50,7 @@ class WaterConfigFormViewModel @Inject constructor(
             if (config != null) {
                 _state.update {
                     it.copy(
-                        dailyTargetMl         = config.dailyTargetMl.toInt().toString(),
+                        dailyTargetMl         = WaterUnits.formatLiters(config.dailyTargetMl),  // guardado em ml, mostrado em litros
                         reminderIntervalHours = config.reminderIntervalHours.toString(),
                         reminderStartTime     = config.reminderStartTime,
                         reminderEndTime       = config.reminderEndTime,
@@ -71,12 +72,12 @@ class WaterConfigFormViewModel @Inject constructor(
     fun save(petId: Long) {
         val s = _state.value
 
-        val targetMl = s.dailyTargetMl.toDoubleOrNull()
-        if (targetMl == null || targetMl < 50) {
+        val targetMl = WaterUnits.parseLitersToMl(s.dailyTargetMl)  // digitado em litros
+        if (targetMl == null || targetMl < 500) {
             _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_water_target_min)) }
             return
         }
-        if (targetMl > 20_000) {
+        if (targetMl > 10_000) {
             _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_water_target_max)) }
             return
         }

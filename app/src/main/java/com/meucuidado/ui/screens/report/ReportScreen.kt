@@ -63,6 +63,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.meucuidado.R
+import com.meucuidado.domain.EventTypes
+import com.meucuidado.ui.utils.WaterUnits
 import com.meucuidado.data.db.entity.HealthPhotoEntity
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
@@ -87,7 +89,7 @@ private data class FoodDayEditState(
 
 private data class WaterDayEditState(
     val day: String,
-    val totalMl: Int,
+    val totalMl: Double,
     val logs: List<WaterLogEntity>
 )
 
@@ -273,7 +275,7 @@ private fun ReportContent(
         val currentDays = ((report.periodEnd - report.periodStart) / 86_400_000).toInt()
 
         Text(stringResource(R.string.report_period_label), style = MaterialTheme.typography.labelMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             periods.forEach { (days, label) ->
                 FilterChip(
                     selected = currentDays in (days - 1)..(days + 1),
@@ -473,9 +475,9 @@ private fun ReportContent(
                     .sortedBy { it.registeredAt }
                     .groupBy { dateFmt.format(Date(it.registeredAt)) }
                     .forEach { (day, logs) ->
-                        val totalMl = logs.sumOf { it.amountMl }.toInt()
+                        val totalMl = logs.sumOf { it.amountMl }
                         Text(
-                            "$day: $totalMl ml  ✏",
+                            "$day: ${WaterUnits.formatLiters(totalMl)} L  ✏",
                             style      = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier   = Modifier.clickable {
@@ -517,7 +519,7 @@ private fun ReportContent(
                 report.weightRecords.sortedByDescending { it.date }.forEach { w ->
                     val note = if (!w.notes.isNullOrBlank()) " — ${w.notes}" else ""
                     Text(
-                        "${dateFmt.format(Date(w.date))}: ${w.weightKg} kg$note  ✏",
+                        "${dateFmt.format(Date(w.date))}: ${com.meucuidado.ui.utils.formatKg(w.weightKg)} kg$note  ✏",
                         style    = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.clickable { editingWeightRecord = w }
                     )
@@ -527,36 +529,22 @@ private fun ReportContent(
 
         if (report.lastVaccineDoses.isNotEmpty()) {
             SummaryCard(title = stringResource(R.string.report_section_vaccines)) {
-                val vaccines  = report.lastVaccineDoses.filter { it.type == "VACCINE" }
-                val dewormers = report.lastVaccineDoses.filter { it.type == "DEWORMER" }
-                if (vaccines.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.report_vaccines_label),
-                        style    = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(bottom = 2.dp)
-                    )
-                    vaccines.forEach { v ->
-                        val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                        val next = v.nextDueDate?.let { stringResource(R.string.reportscreen_next_due, dateFmt.format(Date(it))) } ?: ""
-                        Text("${v.name} — $date$next", style = MaterialTheme.typography.bodySmall)
-                        if (!v.notes.isNullOrBlank())
-                            Text(v.notes, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (dewormers.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.report_dewormers_label),
-                        style    = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
-                    )
-                    dewormers.forEach { v ->
-                        val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
-                        val next = v.nextDueDate?.let { stringResource(R.string.reportscreen_next_due, dateFmt.format(Date(it))) } ?: ""
-                        Text("${v.name} — $date$next", style = MaterialTheme.typography.bodySmall)
-                        if (!v.notes.isNullOrBlank())
-                            Text(v.notes, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                EventTypes.displayOrder.forEachIndexed { idx, type ->
+                    val items = report.lastVaccineDoses.filter { (if (it.type in EventTypes.displayOrder) it.type else EventTypes.OTHER) == type }
+                    if (items.isNotEmpty()) {
+                        Text(
+                            stringResource(EventTypes.sectionLabel(type)) + ":",
+                            style    = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = if (idx == 0) 0.dp else 6.dp, bottom = 2.dp)
+                        )
+                        items.forEach { v ->
+                            val date = v.administeredAt?.let { dateFmt.format(Date(it)) } ?: "—"
+                            val next = v.nextDueDate?.let { stringResource(R.string.reportscreen_next_due, dateFmt.format(Date(it))) } ?: ""
+                            Text("${v.name} — $date$next", style = MaterialTheme.typography.bodySmall)
+                            if (!v.notes.isNullOrBlank())
+                                Text(v.notes, style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -699,7 +687,7 @@ private fun EditFoodDayDialog(
         text = {
             OutlinedTextField(
                 value           = valueText,
-                onValueChange   = { if (it.all { c -> c.isDigit() }) valueText = it },
+                onValueChange   = { valueText = WaterUnits.filterLitersInput(it) },
                 label           = { Text(stringResource(R.string.report_food_total_label, state.unit)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine      = true,
@@ -707,7 +695,7 @@ private fun EditFoodDayDialog(
             )
         },
         confirmButton = {
-            Button(onClick = { valueText.toDoubleOrNull()?.let { onConfirm(it) } }) { Text(stringResource(R.string.action_save)) }
+            Button(onClick = { WaterUnits.parseLitersToMl(valueText)?.let { onConfirm(it) } }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
@@ -719,7 +707,7 @@ private fun EditWaterDayDialog(
     onConfirm: (Double) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var valueText by remember { mutableStateOf(state.totalMl.toString()) }
+    var valueText by remember { mutableStateOf(WaterUnits.formatLiters(state.totalMl)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.report_edit_water_total_title, state.day)) },
@@ -728,7 +716,7 @@ private fun EditWaterDayDialog(
                 value           = valueText,
                 onValueChange   = { if (it.all { c -> c.isDigit() }) valueText = it },
                 label           = { Text(stringResource(R.string.report_water_total_label)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine      = true,
                 modifier        = Modifier.fillMaxWidth()
             )

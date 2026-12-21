@@ -62,6 +62,7 @@ import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.ui.utils.WaterUnits
 import com.meucuidado.ui.components.AdBanner
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
@@ -498,7 +499,7 @@ private fun WaterCard(
                         modifier           = Modifier.size(20.dp)
                     )
                     Text(
-                        "%.0f ml".format(totalMl),
+                        "${WaterUnits.formatLiters(totalMl)} L",
                         style      = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -506,7 +507,7 @@ private fun WaterCard(
                 if (targetMl != null) {
                     val pct = (totalMl / targetMl * 100).toInt().coerceIn(0, 100)
                     Text(
-                        stringResource(R.string.today_water_goal, targetMl, pct),
+                        stringResource(R.string.today_water_goal, WaterUnits.formatLiters(targetMl), pct),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -532,7 +533,7 @@ private fun WaterCard(
             // Botões de adição rápida
             Text(stringResource(R.string.today_register_label), style = MaterialTheme.typography.labelSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(10.0, 20.0, 30.0, 40.0, 50.0).forEach { ml ->
+                listOf(200.0, 300.0, 500.0, 750.0, 1000.0).forEach { ml ->
                     OutlinedButton(
                         onClick        = { onAdd(ml) },
                         modifier       = Modifier.weight(1f),
@@ -540,10 +541,12 @@ private fun WaterCard(
                             horizontal = 4.dp, vertical = 8.dp
                         )
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${ml.toInt()}", style = MaterialTheme.typography.labelSmall)
-                            Text("ml",           style = MaterialTheme.typography.labelSmall)
-                        }
+                        Text(
+                                "${WaterUnits.formatLiters(ml)} L",
+                                style     = MaterialTheme.typography.labelMedium,
+                                maxLines  = 1,
+                                softWrap  = false
+                            )
                     }
                 }
             }
@@ -556,25 +559,18 @@ private fun WaterCard(
             ) {
                 OutlinedTextField(
                     value         = customMl,
-                    onValueChange = { raw ->
-                        val sb = StringBuilder(); var hasSep = false
-                        for (c in raw) when {
-                            c.isDigit() -> sb.append(c)
-                            (c == '.' || c == ',') && !hasSep -> { sb.append(c); hasSep = true }
-                        }
-                        customMl = sb.toString()
-                    },
-                    label          = { Text(stringResource(R.string.today_custom_amount)) },
+                    onValueChange = { raw -> customMl = WaterUnits.filterLitersInput(raw) },
+                    label          = { Text(stringResource(R.string.today_custom_amount), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                     placeholder    = { Text(stringResource(R.string.today_custom_amount_hint)) },
-                    suffix         = { Text("ml") },
+                    suffix         = { Text("L") },
                     modifier       = Modifier.weight(1f),
                     singleLine     = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
                 Button(
                     onClick  = {
-                        val ml = customMl.replace(",", ".").toDoubleOrNull()
-                        if (ml != null && ml > 0) { onAdd(ml); customMl = "" }
+                        val ml = WaterUnits.parseLitersToMl(customMl)
+                        if (ml != null) { onAdd(ml); customMl = "" }
                     },
                     modifier = Modifier.height(56.dp)
                 ) { Text(stringResource(R.string.today_add_amount_btn)) }
