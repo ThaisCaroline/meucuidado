@@ -53,7 +53,7 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
         VaccineEntity::class,
         PetDocumentEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true
 )
 // RoomDatabase é a classe base que o Room exige.

@@ -25,6 +25,7 @@ class PetRepository @Inject constructor(
 
     suspend fun insertPet(pet: PetEntity): Long {
         val newId = petDao.insert(pet)
+        if (pet.isSelf) petDao.clearSelfExcept(newId)
         if (pet.birthDate != null) {
             birthdayAlarmScheduler.scheduleBirthday(pet.copy(id = newId))
         }
@@ -33,6 +34,7 @@ class PetRepository @Inject constructor(
 
     suspend fun updatePet(pet: PetEntity) {
         petDao.update(pet)
+        if (pet.isSelf) petDao.clearSelfExcept(pet.id)
         if (pet.birthDate != null) {
             birthdayAlarmScheduler.scheduleBirthday(pet)
         } else {

@@ -26,11 +26,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -79,6 +79,7 @@ import java.io.File
 import com.meucuidado.R
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
+@Suppress("unused")
 private val speciesOptions = listOf(
     "DOG"     to R.string.species_dog,
     "CAT"     to R.string.species_cat,
@@ -208,13 +209,13 @@ fun PetFormScreen(
                             if (uiState.photoPath != null) {
                                 AsyncImage(
                                     model              = File(uiState.photoPath),
-                                    contentDescription = "Foto de ${uiState.name}",
+                                    contentDescription = stringResource(R.string.audit_photo_of, uiState.name),
                                     contentScale       = ContentScale.Crop,
                                     modifier           = Modifier.fillMaxSize()
                                 )
                             } else {
                                 Icon(
-                                    Icons.Default.Pets,
+                                    Icons.Default.Person,
                                     contentDescription = stringResource(R.string.pet_form_photo_add_cd),
                                     modifier           = Modifier.size(40.dp),
                                     tint               = MaterialTheme.colorScheme.onSurfaceVariant
@@ -255,61 +256,21 @@ fun PetFormScreen(
                 singleLine    = true
             )
 
-            var speciesExpanded by remember { mutableStateOf(false) }
-            val selectedSpeciesLabel = when {
-                uiState.species == "OTHER" && uiState.customSpecies.isNotBlank() -> uiState.customSpecies
-                else -> speciesOptions.firstOrNull { it.first == uiState.species }?.second?.let { stringResource(it) } ?: ""
-            }
-            ExposedDropdownMenuBox(
-                expanded = speciesExpanded,
-                onExpandedChange = { speciesExpanded = it }
+            // Perfil "Você": marca se este cadastro é a própria pessoa que usa o app
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                OutlinedTextField(
-                    value = selectedSpeciesLabel,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.pet_form_species_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = speciesExpanded) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor()
-                )
-                ExposedDropdownMenu(
-                    expanded = speciesExpanded,
-                    onDismissRequest = { speciesExpanded = false }
-                ) {
-                    speciesOptions.forEach { (code, labelRes) ->
-                        DropdownMenuItem(
-                            text = { Text(stringResource(labelRes)) },
-                            onClick = {
-                                if (code == "OTHER") viewModel.onCustomSpeciesChange("")
-                                viewModel.onSpeciesChange(code)
-                                speciesExpanded = false
-                            }
-                        )
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.profile_form_is_self), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.profile_form_is_self_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Switch(checked = uiState.isSelf, onCheckedChange = viewModel::onIsSelfChange)
             }
-
-            if (uiState.species == "OTHER") {
-                OutlinedTextField(
-                    value         = uiState.customSpecies,
-                    onValueChange = { if (it.length <= 50) viewModel.onCustomSpeciesChange(it) },
-                    label         = { Text(stringResource(R.string.pet_form_custom_species_label)) },
-                    placeholder   = { Text(stringResource(R.string.pet_form_custom_species_hint)) },
-                    modifier      = Modifier.fillMaxWidth(),
-                    singleLine    = true,
-                    supportingText = { Text("${uiState.customSpecies.length}/50") }
-                )
-            }
-
-            OutlinedTextField(
-                value         = uiState.breed,
-                onValueChange = viewModel::onBreedChange,
-                label         = { Text(stringResource(R.string.pet_form_breed_label)) },
-                modifier      = Modifier.fillMaxWidth(),
-                singleLine    = true
-            )
 
             SectionTitle(stringResource(R.string.pet_form_birthdate_section))
             Text(
@@ -365,12 +326,6 @@ fun PetFormScreen(
                     onClick = { viewModel.onSexChange("MALE") }, label = { Text(stringResource(R.string.sex_male)) })
                 FilterChip(selected = uiState.sex == "FEMALE",
                     onClick = { viewModel.onSexChange("FEMALE") }, label = { Text(stringResource(R.string.sex_female)) })
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Checkbox(checked = uiState.isNeutered, onCheckedChange = viewModel::onNeuteredChange)
-                Text(stringResource(R.string.sex_neutered), style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(start = 4.dp))
             }
 
             Spacer(Modifier.height(4.dp))

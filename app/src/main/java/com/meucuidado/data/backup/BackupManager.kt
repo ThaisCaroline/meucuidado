@@ -151,7 +151,7 @@ class BackupManager @Inject constructor(
                 breed = pet.breed, birthDate = pet.birthDate, weightKg = pet.weightKg,
                 sex = pet.sex, isNeutered = pet.isNeutered,
                 clinicalStates = pet.clinicalStates,
-                photoFile = photoFile, createdAt = pet.createdAt
+                photoFile = photoFile, createdAt = pet.createdAt, isSelf = pet.isSelf
             )
         }
 
@@ -325,7 +325,7 @@ class BackupManager @Inject constructor(
                                 breed = pet.breed, birthDate = pet.birthDate, weightKg = pet.weightKg,
                                 sex = pet.sex, isNeutered = pet.isNeutered,
                                 clinicalStates = pet.clinicalStates,
-                                photoPath = photoPathByPetId[pet.id], createdAt = pet.createdAt
+                                photoPath = photoPathByPetId[pet.id], createdAt = pet.createdAt, isSelf = pet.isSelf
                             )
                         )
                     }
@@ -446,7 +446,7 @@ class BackupManager @Inject constructor(
                     breed = petBackup.breed, birthDate = petBackup.birthDate,
                     weightKg = petBackup.weightKg, sex = petBackup.sex,
                     isNeutered = petBackup.isNeutered, clinicalStates = petBackup.clinicalStates,
-                    photoPath = null, createdAt = petBackup.createdAt
+                    photoPath = null, createdAt = petBackup.createdAt, isSelf = petBackup.isSelf
                 )
             )
         }

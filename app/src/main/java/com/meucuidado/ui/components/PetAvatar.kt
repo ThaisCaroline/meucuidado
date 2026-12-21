@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -44,14 +44,14 @@ fun PetAvatar(
             // ContentScale.Crop preenche o círculo sem distorção.
             AsyncImage(
                 model              = File(photoPath),
-                contentDescription = "Foto de $petName",
+                contentDescription = androidx.compose.ui.res.stringResource(com.meucuidado.R.string.audit_photo_of, petName),
                 contentScale       = ContentScale.Crop,
                 modifier           = Modifier.fillMaxSize()
             )
         } else {
             // Placeholder com ícone de pata quando não há foto cadastrada
             Icon(
-                imageVector        = Icons.Default.Pets,
+                imageVector        = Icons.Default.Person,
                 contentDescription = null,
                 tint               = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier           = Modifier.size(size * 0.5f)

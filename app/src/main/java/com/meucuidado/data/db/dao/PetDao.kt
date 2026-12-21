@@ -21,7 +21,7 @@ interface PetDao {
     // Toda vez que um pet for adicionado, editado ou removido,
     // a tela que está observando esse Flow é atualizada automaticamente.
     // É como uma TV ao vivo em vez de uma foto tirada uma vez.
-    @Query("SELECT * FROM pets ORDER BY name ASC")
+    @Query("SELECT * FROM pets ORDER BY isSelf DESC, name ASC")
     fun getAll(): Flow<List<PetEntity>>
 
     // Busca um pet específico pelo id.
@@ -46,6 +46,10 @@ interface PetDao {
 
     // Atualiza um pet já existente no banco.
     // O Room encontra o registro pelo id e atualiza os outros campos.
+    // Só um perfil pode ser "Você": ao marcar um, desmarca os outros.
+    @Query("UPDATE pets SET isSelf = 0 WHERE id != :exceptId AND isSelf = 1")
+    suspend fun clearSelfExcept(exceptId: Long)
+
     @Update
     suspend fun update(pet: PetEntity)
 

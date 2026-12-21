@@ -50,6 +50,9 @@ data class PetEntity(
     // Ex: "/data/user/0/com.meucuidado/files/pet_1.jpg"
     val photoPath: String? = null,
 
+    // true quando este perfil é a própria pessoa que usa o app (aparece como "(Você)" e sempre primeiro na lista)
+    val isSelf: Boolean = false,
+
     // Data de cadastro — preenchida automaticamente com o momento atual
     // System.currentTimeMillis() retorna o timestamp atual em milissegundos
     val createdAt: Long = System.currentTimeMillis()

@@ -54,7 +54,7 @@ class CareReminderWorker(
                 val hasWater  = entryPoint.waterDao().hasLogSince(pet.id, midnightToday)
                 val hasHealth = entryPoint.healthDao().hasEntrySince(pet.id, midnightToday)
                 if (!hasWater && !hasHealth) {
-                    showCareReminder(pet.name, pet.id, pet.sex)
+                    showCareReminder(pet.name, pet.id, pet.sex, pet.isSelf)
                 }
             }
         }
@@ -62,16 +62,19 @@ class CareReminderWorker(
         return Result.success()
     }
 
-    private fun showCareReminder(petName: String, petId: Long, sex: String) {
-        val variant = (1..4).random()
+    private fun showCareReminder(petName: String, petId: Long, sex: String, isSelf: Boolean) {
+        // Perfil "Você": texto próprio, sem "dele/dela" nem o nome na frase
+        val variant = if (isSelf) 0 else (1..4).random()
 
         val titleRes = when (variant) {
+            0 -> R.string.notif_care_self_title
             1 -> R.string.notif_care_1_title
             2 -> R.string.notif_care_2_title
             3 -> R.string.notif_care_3_title
             else -> R.string.notif_care_4_title
         }
         val bodyRes = when (variant) {
+            0 -> R.string.notif_care_self_body
             4 -> R.string.notif_care_4_body
             else -> if (sex == "MALE") when (variant) {
                 1 -> R.string.notif_care_m1_body

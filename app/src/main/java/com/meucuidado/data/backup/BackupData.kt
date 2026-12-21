@@ -53,7 +53,9 @@ data class PetBackup(
     val isNeutered: Boolean,
     val clinicalStates: String,
     val photoFile: String?,
-    val createdAt: Long
+    val createdAt: Long,
+    // default false: backups antigos (sem o campo) continuam restaurando
+    val isSelf: Boolean = false
 )
 
 // Versão de HealthPhotoEntity para backup: filePath é substituído por imageFile (nome no ZIP)

@@ -135,3 +135,10 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         )
     }
 }
+
+// Perfil "Você": marca qual perfil é a própria pessoa que usa o app. Perfis existentes ficam como terceiros.
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE pets ADD COLUMN isSelf INTEGER NOT NULL DEFAULT 0")
+    }
+}

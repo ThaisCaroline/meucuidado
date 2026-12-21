@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,6 +34,7 @@ data class PetFormState(
     val isNeutered: Boolean = false,
     val clinicalStates: Set<String> = setOf("ACTIVE_TREATMENT"),
     val photoPath: String? = null,
+    val isSelf: Boolean = false,
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val errorMessage: String? = null
@@ -47,6 +49,15 @@ class PetFormViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(PetFormState())
     val uiState: StateFlow<PetFormState> = _uiState.asStateFlow()
+
+    // Primeiro perfil do app: sugere "sou eu" já marcado (a pessoa pode desmarcar).
+    init {
+        viewModelScope.launch {
+            if (petRepository.getAllPets().first().isEmpty()) {
+                _uiState.update { if (it.name.isEmpty()) it.copy(isSelf = true) else it }
+            }
+        }
+    }
 
     fun loadPet(petId: Long) {
         viewModelScope.launch {
@@ -63,7 +74,8 @@ class PetFormViewModel @Inject constructor(
                             sex            = pet.sex,
                             isNeutered     = pet.isNeutered,
                             clinicalStates = parseClinicalStates(pet.clinicalStates),
-                            photoPath      = pet.photoPath
+                            photoPath      = pet.photoPath,
+                            isSelf         = pet.isSelf
                         )
                     }
                 }
@@ -71,7 +83,12 @@ class PetFormViewModel @Inject constructor(
         }
     }
 
-    fun onNameChange(value: String)         = _uiState.update { it.copy(name = value) }
+    // Filtro de digitação: só letras (com acento), espaço, hífen, apóstrofo e ponto; máx. 60.
+    fun onNameChange(value: String) {
+        val clean = value.filter { it.isLetter() || it == ' ' || it == '-' || it == '\'' || it == '.' }.take(60)
+        _uiState.update { it.copy(name = clean) }
+    }
+    fun onIsSelfChange(value: Boolean)       = _uiState.update { it.copy(isSelf = value) }
     fun onSpeciesChange(value: String)      = _uiState.update { it.copy(species = value) }
     fun onCustomSpeciesChange(value: String)= _uiState.update { it.copy(customSpecies = value) }
     fun onBreedChange(value: String)        = _uiState.update { it.copy(breed = value) }
@@ -173,7 +190,8 @@ class PetFormViewModel @Inject constructor(
                 sex            = state.sex,
                 isNeutered     = state.isNeutered,
                 clinicalStates = formatClinicalStates(state.clinicalStates),
-                photoPath      = state.photoPath
+                photoPath      = state.photoPath,
+                isSelf         = state.isSelf
             )
 
             val petId = if (existingPetId != null) {
