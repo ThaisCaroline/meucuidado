@@ -1,6 +1,9 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.meucuidado.ui.screens.vaccine
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meucuidado.R
+import com.meucuidado.domain.EventTypes
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -147,24 +151,23 @@ fun VaccineFormScreen(
         ) {
 
             SectionTitle(stringResource(R.string.vaccine_form_type_section))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = uiState.type == "VACCINE",
-                    onClick  = { viewModel.onTypeChange("VACCINE") },
-                    label    = { Text(stringResource(R.string.vaccine_type_vaccine)) }
-                )
-                FilterChip(
-                    selected = uiState.type == "DEWORMER",
-                    onClick  = { viewModel.onTypeChange("DEWORMER") },
-                    label    = { Text(stringResource(R.string.vaccine_type_dewormer)) }
-                )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Consulta, Exame, Outro. Se o registro for antigo (Vacina/Vermífugo), o tipo dele aparece junto para não se perder.
+                val chipTypes = if (uiState.type in EventTypes.selectable) EventTypes.selectable else EventTypes.selectable + uiState.type
+                chipTypes.forEach { t ->
+                    FilterChip(
+                        selected = uiState.type == t,
+                        onClick  = { viewModel.onTypeChange(t) },
+                        label    = { Text(stringResource(EventTypes.chipLabel(t))) }
+                    )
+                }
             }
 
             OutlinedTextField(
                 value         = uiState.name,
                 onValueChange = { if (it.length <= 30) viewModel.onNameChange(it) },
-                label         = { Text(stringResource(if (uiState.type == "VACCINE") R.string.vaccine_name_vaccine_label else R.string.vaccine_name_dewormer_label)) },
-                placeholder   = { Text(stringResource(if (uiState.type == "VACCINE") R.string.vaccine_name_vaccine_hint else R.string.vaccine_name_dewormer_hint)) },
+                label         = { Text(stringResource(R.string.vaccine_name_vaccine_label)) },
+                placeholder   = { Text(stringResource(EventTypes.nameHint(uiState.type))) },
                 modifier      = Modifier.fillMaxWidth(),
                 singleLine    = true,
                 supportingText = { Text("${uiState.name.length}/30") }

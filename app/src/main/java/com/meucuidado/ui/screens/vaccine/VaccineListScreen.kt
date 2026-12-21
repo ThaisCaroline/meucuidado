@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.Vaccines
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.domain.EventTypes
 import com.meucuidado.data.db.entity.VaccineEntity
 import com.meucuidado.ui.components.AdBanner
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
@@ -114,9 +115,12 @@ fun VaccineListScreen(
                 modifier         = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Icon(
-                        Icons.Default.Vaccines,
+                        Icons.Default.Event,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -125,55 +129,39 @@ fun VaccineListScreen(
                     Text(
                         stringResource(R.string.vaccine_list_empty),
                         style = MaterialTheme.typography.bodyLarge,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         stringResource(R.string.vaccine_list_empty_hint),
                         style = MaterialTheme.typography.bodyMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         } else {
-            val vaccinesList  = vaccines.filter { it.type == "VACCINE" }
-            val dewormersList = vaccines.filter { it.type == "DEWORMER" }
+            // Agrupa por tipo, na ordem Consultas, Exames, Outros (+ Vacinas/Vermífugos de registros antigos)
+            val groups = EventTypes.displayOrder.map { t ->
+                t to vaccines.filter { (if (it.type in EventTypes.displayOrder) it.type else EventTypes.OTHER) == t }
+            }.filter { it.second.isNotEmpty() }
 
             LazyColumn(
                 modifier            = Modifier.padding(innerPadding).padding(horizontal = adaptiveHorizontalPadding()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding      = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp)
             ) {
-                if (vaccinesList.isNotEmpty()) {
-                    item {
+                groups.forEachIndexed { index, (type, list) ->
+                    item(key = "header_$type") {
+                        if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                         Text(
-                            stringResource(R.string.vaccine_section_vaccines),
+                            stringResource(EventTypes.sectionLabel(type)),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(bottom = 4.dp)
                         )
                     }
-                    items(vaccinesList, key = { it.id }) { vaccine ->
-                        VaccineCard(
-                            vaccine  = vaccine,
-                            onEdit   = { onEditVaccine(vaccine.id) },
-                            onDelete = { deleteTarget = vaccine }
-                        )
-                    }
-                }
-
-                if (dewormersList.isNotEmpty()) {
-                    item {
-                        if (vaccinesList.isNotEmpty()) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                        }
-                        Text(
-                            stringResource(R.string.vaccine_section_dewormers),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(bottom = 4.dp)
-                        )
-                    }
-                    items(dewormersList, key = { it.id }) { vaccine ->
+                    items(list, key = { it.id }) { vaccine ->
                         VaccineCard(
                             vaccine  = vaccine,
                             onEdit   = { onEditVaccine(vaccine.id) },

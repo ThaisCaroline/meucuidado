@@ -18,7 +18,7 @@ import androidx.room.PrimaryKey
 data class VaccineEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val petId: Long,
-    val type: String,           // "VACCINE" or "DEWORMER"
+    val type: String,           // "APPOINTMENT", "EXAM", "OTHER" (legado: "VACCINE", "DEWORMER")
     val name: String,
     val administeredAt: Long?,  // null = ainda não administrada (só agendada)
     val nextDueDate: Long?,     // data da próxima dose para lembrete

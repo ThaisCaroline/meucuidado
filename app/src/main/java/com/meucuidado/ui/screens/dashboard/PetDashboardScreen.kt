@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,7 +18,7 @@ import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Summarize
-import androidx.compose.material.icons.filled.Vaccines
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,6 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -130,7 +134,7 @@ fun PetDashboardScreen(
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     IconButton(onClick = onVaccines) {
-                        Icon(Icons.Default.Vaccines, contentDescription = stringResource(R.string.dashboard_vaccines_cd),
+                        Icon(Icons.Default.Event, contentDescription = stringResource(R.string.dashboard_vaccines_cd),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     IconButton(onClick = onReport) {
@@ -152,7 +156,13 @@ fun PetDashboardScreen(
                             selected = selectedTab == tab.index,
                             onClick  = { selectedTab = tab.index },
                             icon     = tab.icon,
-                            label    = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false) }
+                            label    = {
+                                // Limita a escala de fonte só do rótulo: com fonte grande o texto era cortado ("Medica…")
+                                val d = LocalDensity.current
+                                CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale = minOf(d.fontScale, 1.0f))) {
+                                    Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), maxLines = 1, softWrap = false)
+                                }
+                            }
                         )
                     }
                 }
@@ -171,7 +181,7 @@ fun PetDashboardScreen(
                             selected = selectedTab == tab.index,
                             onClick  = { selectedTab = tab.index },
                             icon     = tab.icon,
-                            label    = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false) }
+                            label    = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), maxLines = 1, softWrap = false) }
                         )
                     }
                 }

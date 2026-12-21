@@ -19,7 +19,7 @@ import java.util.TimeZone
 import javax.inject.Inject
 
 data class VaccineFormUiState(
-    val type: String = "VACCINE",               // "VACCINE" | "DEWORMER"
+    val type: String = "APPOINTMENT",           // "APPOINTMENT" | "EXAM" | "OTHER" (+ legado "VACCINE" | "DEWORMER")
     val name: String = "",
     val isAdministered: Boolean = true,
     val administeredAt: Long? = null,           // null = today if isAdministered

@@ -25,15 +25,13 @@ class VaccineReminderWorker(
     override suspend fun doWork(): Result {
         val vaccineId   = inputData.getLong(KEY_VACCINE_ID, -1L)
         val vaccineName = inputData.getString(KEY_VACCINE_NAME) ?: return Result.failure()
-        val vaccineType = inputData.getString(KEY_VACCINE_TYPE) ?: "VACCINE"
+        val vaccineType = inputData.getString(KEY_VACCINE_TYPE) ?: "OTHER"
         val petName     = inputData.getString(KEY_PET_NAME) ?: "seu pet"
         val daysBefore  = inputData.getInt(KEY_DAYS_BEFORE, 0)
 
         if (vaccineId == -1L) return Result.failure()
 
-        val typeLabel = context.getString(
-            if (vaccineType == "VACCINE") R.string.notif_vaccine_type_vaccine else R.string.notif_vaccine_type_dewormer
-        )
+        val typeLabel = context.getString(com.meucuidado.domain.EventTypes.notifLabel(vaccineType))
         val body = when (daysBefore) {
             7    -> context.getString(R.string.notif_vaccine_7days, vaccineName)
             3    -> context.getString(R.string.notif_vaccine_3days, vaccineName)
