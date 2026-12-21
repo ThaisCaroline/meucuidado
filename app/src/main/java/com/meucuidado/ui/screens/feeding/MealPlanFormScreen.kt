@@ -1,6 +1,9 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.meucuidado.ui.screens.feeding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -201,7 +204,7 @@ fun MealPlanFormScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = state.quantityUnit == "g",
                     onClick  = { viewModel.updateQuantityUnit("g") },
@@ -290,19 +293,17 @@ private fun FoodTypeSelector(
     selected: String,
     onSelect: (String) -> Unit
 ) {
-    val chunked = foodTypeOptions.chunked(3)
-    chunked.forEach { row ->
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            row.forEach { (key, labelRes) ->
-                FilterChip(
-                    selected = selected == key,
-                    onClick = { onSelect(key) },
-                    label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
-                )
-            }
+    // FlowRow: os chips quebram de linha conforme a largura (antes ficavam espremidos em fila fixa de 3)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        foodTypeOptions.forEach { (key, labelRes) ->
+            FilterChip(
+                selected = selected == key,
+                onClick = { onSelect(key) },
+                label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
+            )
         }
     }
 }

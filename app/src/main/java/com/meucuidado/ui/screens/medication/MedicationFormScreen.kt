@@ -288,7 +288,7 @@ fun MedicationFormScreen(
             )
 
             SectionLabel(stringResource(R.string.med_form_route_section))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     "ORAL"       to R.string.dose_form_oral,
                     "TOPICAL"    to R.string.dose_form_topical,
@@ -304,30 +304,32 @@ fun MedicationFormScreen(
             }
 
             SectionLabel(stringResource(R.string.med_form_dose_section))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            // Tela estreita ou fonte grande: quantidade e unidade ficam uma embaixo da outra (antes o texto quebrava no meio da palavra)
+            val stackDoseFields = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f ||
+                androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
+            val doseQtyField: @Composable (Modifier) -> Unit = { mod ->
                 OutlinedTextField(
                     value = uiState.dose,
                     onValueChange = viewModel::onDoseChange,
-                    label = { Text(stringResource(R.string.med_form_dose_qty_label)) },
+                    label = { Text(stringResource(R.string.med_form_dose_qty_label), maxLines = 1) },
                     placeholder = { Text(stringResource(R.string.med_form_dose_qty_hint)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = mod,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
-
+            }
+            val doseUnitField: @Composable (Modifier) -> Unit = { mod ->
                 ExposedDropdownMenuBox(
                     expanded = doseUnitExpanded,
                     onExpandedChange = { doseUnitExpanded = it },
-                    modifier = Modifier.weight(1f)
+                    modifier = mod
                 ) {
                     OutlinedTextField(
                         value = uiState.doseUnit,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(stringResource(R.string.med_form_dose_unit_label)) },
+                        singleLine = true,
                         trailingIcon = {
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = doseUnitExpanded)
                         },
@@ -352,9 +354,20 @@ fun MedicationFormScreen(
                     }
                 }
             }
+            if (stackDoseFields) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    doseQtyField(Modifier.fillMaxWidth())
+                    doseUnitField(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    doseQtyField(Modifier.weight(1f))
+                    doseUnitField(Modifier.weight(1f))
+                }
+            }
 
             SectionLabel(stringResource(R.string.med_form_frequency_section))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = uiState.frequencyType == "INTERVAL",
                     onClick = { viewModel.onFrequencyTypeChange("INTERVAL") },

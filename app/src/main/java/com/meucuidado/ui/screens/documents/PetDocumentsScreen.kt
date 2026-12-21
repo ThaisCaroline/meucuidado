@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,7 +88,7 @@ private data class DocumentDraft(
     val date: Long
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PetDocumentsScreen(
     petId: Long,
@@ -242,27 +243,26 @@ fun PetDocumentsScreen(
             }
 
             item {
-                Row(
+                // FlowRow: os dois botões ficam lado a lado quando cabem; em tela estreita / fonte grande empilham (sem cortar o texto)
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    OutlinedButton(onClick = { fromPickerOpen = true }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { fromPickerOpen = true }) {
                         Text(
                             state.filter.fromDate?.let {
                                 stringResource(R.string.docs_filter_from, dateFormat.format(Date(it)))
                             } ?: stringResource(R.string.docs_filter_from, stringResource(R.string.docs_filter_unset)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 1
                         )
                     }
-                    OutlinedButton(onClick = { toPickerOpen = true }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { toPickerOpen = true }) {
                         Text(
                             state.filter.toDate?.let {
                                 stringResource(R.string.docs_filter_to, dateFormat.format(Date(it)))
                             } ?: stringResource(R.string.docs_filter_to, stringResource(R.string.docs_filter_unset)),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 1
                         )
                     }
                 }
@@ -293,24 +293,27 @@ fun PetDocumentsScreen(
             if (state.documents.isEmpty()) {
                 item {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         if (state.totalCount == 0) {
                             Text(
                                 stringResource(R.string.docs_empty_title),
                                 style = MaterialTheme.typography.bodyLarge,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 stringResource(R.string.docs_empty_hint),
                                 style = MaterialTheme.typography.bodyMedium,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
                             Text(
                                 stringResource(R.string.docs_empty_filtered),
                                 style = MaterialTheme.typography.bodyMedium,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
