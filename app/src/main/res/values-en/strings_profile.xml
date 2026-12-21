@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "You" profile -->
+    <string name="profile_self_suffix">(You)</string>
+    <string name="profile_form_is_self">This profile is me</string>
+    <string name="profile_form_is_self_hint">Turn off if you are caring for someone else. Only one profile can be \"You\" and it always shows first.</string>
+
+    <!-- Onboarding (new slides) -->
+    <string name="onboarding_docs_title">Your exams, always at hand</string>
+    <string name="onboarding_docs_body">Keep PDFs of exams, prescriptions and reports for each person in the app and take everything to the appointment.</string>
+    <string name="onboarding_vitals_title">Glucose, pressure and heart rate</string>
+    <string name="onboarding_vitals_body">Coming soon: log and track glucose, blood pressure, heart rate and other measurements.</string>
+</resources>

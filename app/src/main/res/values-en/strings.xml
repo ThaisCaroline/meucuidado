@@ -22,12 +22,12 @@
     <string name="home_menu_be_premium">Go Premium</string>
     <string name="home_menu_settings">Settings</string>
     <string name="home_menu_privacy">Privacy policy</string>
-    <string name="home_add_pet_cd">Add pet</string>
-    <string name="home_pet_options_cd">Pet options</string>
-    <string name="home_no_pets_title">No pets registered</string>
-    <string name="home_no_pets_hint">Tap + to add\nyour first pet</string>
-    <string name="dialog_delete_pet_title">Delete pet?</string>
-    <string name="dialog_delete_pet_msg">\"%1$s\" and all linked data (medications, health records, water and feeding) will be permanently deleted.</string>
+    <string name="home_add_pet_cd">Add profile</string>
+    <string name="home_pet_options_cd">Profile options</string>
+    <string name="home_no_pets_title">No profiles yet</string>
+    <string name="home_no_pets_hint">Tap + to add\nyour first profile</string>
+    <string name="dialog_delete_pet_title">Delete profile?</string>
+    <string name="dialog_delete_pet_msg">\"%1$s\" and all linked data (medications, health records, hydration, meals and documents) will be permanently deleted.</string>
 
     <!-- ── Species ───────────────────────────────────────────── -->
     <string name="species_dog">Dog</string>
@@ -57,8 +57,8 @@
     <string name="tab_meals">Meals</string>
     <string name="tab_water">Water</string>
     <string name="tab_health">Health</string>
-    <string name="dashboard_edit_pet_cd">Edit pet</string>
-    <string name="dashboard_vaccines_cd">Vaccines &amp; dewormers</string>
+    <string name="dashboard_edit_pet_cd">Edit profile</string>
+    <string name="dashboard_vaccines_cd">Events</string>
     <string name="dashboard_report_cd">Report</string>
 
     <!-- ── Today tab ─────────────────────────────────────────── -->
@@ -66,18 +66,18 @@
     <string name="today_meals_section">Meals today</string>
     <string name="today_water_section">Hydration today</string>
     <string name="today_no_doses">No doses scheduled for today.</string>
-    <string name="today_no_meal_plan">No feeding plan configured.\nConfigure it in the Meals tab.</string>
+    <string name="today_no_meal_plan">No meal plan configured.\nConfigure it in the Meals tab.</string>
     <string name="today_snack_default">Snack</string>
     <string name="today_remove_extra_cd">Remove extra</string>
     <string name="today_add_extra">+ Extra</string>
     <string name="today_to_register">TO LOG</string>
-    <string name="today_water_goal">goal: %.0f ml (%d%%)</string>
+    <string name="today_water_goal">goal: %1$s L (%2$d%%)</string>
     <string name="today_register_label">Log:</string>
     <string name="today_custom_amount">Custom amount</string>
-    <string name="today_custom_amount_hint">E.g. 80</string>
+    <string name="today_custom_amount_hint">E.g. 0.25</string>
     <string name="today_add_amount_btn">+ Add</string>
     <string name="today_meal_pct_eaten">%d%% eaten</string>
-    <string name="today_meal_refused">Refused</string>
+    <string name="today_meal_refused">Skipped</string>
 
     <!-- ── Dose / Medication ─────────────────────────────────── -->
     <string name="dose_form_oral">Oral</string>
@@ -85,31 +85,31 @@
     <string name="dose_form_injectable">Injectable</string>
     <string name="dose_form_eye_drop">Eye drop</string>
     <string name="dose_form_other">Other</string>
-    <string name="dose_guideline_with_food">Give with food</string>
-    <string name="dose_guideline_fasting">Give on empty stomach</string>
-    <string name="dose_guideline_with_water">Dilute in water</string>
+    <string name="dose_guideline_with_food">Take with food</string>
+    <string name="dose_guideline_fasting">Take on an empty stomach</string>
+    <string name="dose_guideline_with_water">Dissolve in water</string>
     <string name="dose_obs_prefix">Note: %1$s</string>
     <string name="dose_question">What happened with this dose?</string>
-    <string name="dose_action_taken">  Administered</string>
-    <string name="dose_action_vomited">Administered and vomited</string>
-    <string name="dose_action_not_taken">Not administered</string>
-    <string name="dose_status_taken">Administered</string>
-    <string name="dose_status_not_taken">Not administered</string>
-    <string name="dose_status_vomited">Administered (vomited)</string>
+    <string name="dose_action_taken">  Taken</string>
+    <string name="dose_action_vomited">Taken and vomited</string>
+    <string name="dose_action_not_taken">Not taken</string>
+    <string name="dose_status_taken">Taken</string>
+    <string name="dose_status_not_taken">Not taken</string>
+    <string name="dose_status_vomited">Taken (vomited)</string>
     <string name="dose_status_pending">Pending</string>
-    <string name="dose_status_taken_icon">✓ Administered</string>
-    <string name="dose_status_not_taken_icon">✗ Not administered</string>
-    <string name="dose_status_vomited_icon">⚠ Administered (vomited)</string>
-    <string name="dose_taken_cd">Administered</string>
-    <string name="dose_not_taken_cd">Not administered</string>
+    <string name="dose_status_taken_icon">✓ Taken</string>
+    <string name="dose_status_not_taken_icon">✗ Not taken</string>
+    <string name="dose_status_vomited_icon">⚠ Taken (vomited)</string>
+    <string name="dose_taken_cd">Taken</string>
+    <string name="dose_not_taken_cd">Not taken</string>
     <string name="dose_vomited_cd">Vomited after dose</string>
 
     <!-- ── Food types ────────────────────────────────────────── -->
-    <string name="food_type_dry_kibble">Dry kibble</string>
-    <string name="food_type_wet_food">Wet food</string>
-    <string name="food_type_natural">Natural food</string>
-    <string name="food_type_natural_homemade">Natural/home-cooked food</string>
-    <string name="food_type_therapeutic">Therapeutic diet</string>
+    <string name="food_type_dry_kibble">Main meal</string>
+    <string name="food_type_wet_food">Snack</string>
+    <string name="food_type_natural">Home-cooked food</string>
+    <string name="food_type_natural_homemade">Home-cooked food</string>
+    <string name="food_type_therapeutic">Special diet</string>
     <string name="food_type_other">Other</string>
 
     <!-- ── Meal ──────────────────────────────────────────────── -->
@@ -118,10 +118,10 @@
     <string name="meal_75pct">Ate most (75%)</string>
     <string name="meal_50pct">Ate half (50%)</string>
     <string name="meal_25pct">Ate little (25%)</string>
-    <string name="meal_refused">Refused</string>
+    <string name="meal_refused">Skipped</string>
     <string name="meal_extra_dialog_title">Log extra</string>
     <string name="meal_extra_description_label">Description (optional)</string>
-    <string name="meal_extra_description_hint">E.g. treat</string>
+    <string name="meal_extra_description_hint">E.g. fruit, coffee</string>
     <string name="meal_extra_amount_label">Amount (optional)</string>
     <string name="meal_extra_amount_hint">E.g. 30</string>
 
@@ -151,12 +151,12 @@
     <string name="med_form_new_title">New medication</string>
     <string name="med_form_edit_title">Edit medication</string>
     <string name="med_form_section_med">Medication</string>
-    <string name="med_form_disclaimer">⚠ Medications must be prescribed by a veterinarian. This app does not suggest or recommend medications.</string>
-    <string name="med_form_name_label">Name (e.g. Amoxicillin, Prednisolone) *</string>
+    <string name="med_form_disclaimer">⚠ Medications must be prescribed by a doctor. This app does not suggest or recommend medications.</string>
+    <string name="med_form_name_label">Name (e.g. Dipyrone, Losartan) *</string>
     <string name="med_form_route_section">Administration route *</string>
     <string name="med_form_dose_section">Dose *</string>
     <string name="med_form_dose_qty_label">Amount</string>
-    <string name="med_form_dose_qty_hint">E.g. 0.5</string>
+    <string name="med_form_dose_qty_hint">E.g. 1</string>
     <string name="med_form_dose_unit_label">Unit</string>
     <string name="med_form_frequency_section">Frequency *</string>
     <string name="med_form_freq_interval">Every X hours</string>
@@ -175,46 +175,46 @@
     <string name="med_form_start_date_hint">Adjust if the treatment started before today</string>
     <string name="med_form_duration_label">Duration *</string>
     <string name="med_form_duration_suffix">days</string>
-    <string name="med_form_guideline_section">Administration guideline</string>
+    <string name="med_form_guideline_section">Intake guideline</string>
     <string name="med_form_guideline_with_food">With food</string>
     <string name="med_form_guideline_fasting">On empty stomach</string>
     <string name="med_form_guideline_with_water">With water</string>
     <string name="med_form_guideline_other">Other</string>
     <string name="med_form_guideline_detail_label">Describe the guideline</string>
     <string name="med_form_obs_label">Notes (optional)</string>
-    <string name="med_form_obs_hint">E.g. hide in food, bitter — use syringe</string>
+    <string name="med_form_obs_hint">E.g. take after breakfast, bitter taste</string>
     <string name="med_form_save_btn">Add medication</string>
     <string name="med_form_update_btn">Save changes</string>
     <string name="med_form_notif_title">Enable alerts?</string>
-    <string name="med_form_notif_msg">The app will send a notification at the configured times to remind you to administer the medication. Do you want to enable alerts?</string>
+    <string name="med_form_notif_msg">The app will send a notification at the scheduled times to remind you about this medication. Do you want to enable alerts?</string>
     <string name="med_form_notif_enable">Enable and save</string>
     <string name="med_form_notif_skip">Save without alerts</string>
 
     <!-- ── Feeding ───────────────────────────────────────────── -->
-    <string name="feeding_no_plan_title">No feeding plan configured</string>
-    <string name="feeding_no_plan_msg">Configure a plan to log meals and track your pet\'s feeding.</string>
-    <string name="feeding_configure_plan_btn">Configure feeding plan</string>
+    <string name="feeding_no_plan_title">No meal plan configured</string>
+    <string name="feeding_no_plan_msg">Set up a plan to log meals and keep track of eating habits.</string>
+    <string name="feeding_configure_plan_btn">Configure meal plan</string>
     <string name="feeding_restrictions">Restrictions: %1$s</string>
     <string name="feeding_edit_btn"> Edit</string>
-    <string name="feeding_add_plan_btn"> Add feeding plan</string>
+    <string name="feeding_add_plan_btn"> Add meal plan</string>
     <string name="dialog_feeding_plan_limit_msg">You have reached the 5-plan limit of the free plan.</string>
-    <string name="dialog_delete_plan_title">Delete feeding plan?</string>
+    <string name="dialog_delete_plan_title">Delete meal plan?</string>
     <string name="dialog_delete_plan_msg">The plan and all configured meals will be removed. Historical records will be kept.</string>
 
     <!-- ── Meal plan form ────────────────────────────────────── -->
     <string name="meal_plan_edit_title">Edit plan for %1$s</string>
     <string name="meal_plan_new_title">New plan for %1$s</string>
     <string name="meal_plan_food_type_section">Food type</string>
-    <string name="meal_plan_food_details_label">Brand / food details (optional)</string>
+    <string name="meal_plan_food_details_label">Details (optional)</string>
     <string name="meal_plan_restrictions_label">Dietary restrictions (optional)</string>
     <string name="meal_plan_restrictions_hint">E.g. low sodium, no chicken…</string>
-    <string name="meal_plan_goals_note">All values below are daily goals. Always follow your veterinarian\'s instructions.</string>
+    <string name="meal_plan_goals_note">All values below are daily goals. Always follow your doctor\'s or nutritionist\'s guidance.</string>
     <string name="meal_plan_unit_grams">Grams (g)</string>
-    <string name="meal_plan_unit_ml">Millilitres (ml)</string>
+    <string name="meal_plan_unit_ml">Milliliters (ml)</string>
     <string name="meal_plan_daily_qty_label">Daily food goal (%1$s)</string>
-    <string name="meal_plan_daily_qty_hint">E.g. 300</string>
+    <string name="meal_plan_daily_qty_hint">E.g. 1500</string>
     <string name="meal_plan_daily_kcal_label">Daily calorie goal (optional)</string>
-    <string name="meal_plan_daily_kcal_hint">E.g. 450</string>
+    <string name="meal_plan_daily_kcal_hint">E.g. 2000</string>
     <string name="meal_plan_daily_kcal_suffix">kcal/day</string>
     <string name="meal_plan_meals_section">Meals of the day</string>
     <string name="meal_plan_meals_hint">Set the times and amounts for each meal.</string>
@@ -225,17 +225,17 @@
     <string name="meal_plan_time_hint">07:00</string>
     <string name="meal_plan_ml_label">Millilitres</string>
     <string name="meal_plan_grams_label">Grams</string>
-    <string name="meal_plan_qty_hint">150</string>
+    <string name="meal_plan_qty_hint">300</string>
     <string name="meal_plan_remove_meal_cd">Remove meal</string>
-    <string name="meal_plan_food_details_hint_dry">E.g. Royal Canin Adult Medium, Hill\'s…</string>
-    <string name="meal_plan_food_details_hint_wet">E.g. Hill\'s canned, Royal Canin pouch…</string>
-    <string name="meal_plan_food_details_hint_natural">E.g. chicken with sweet potato and carrot…</string>
-    <string name="meal_plan_food_details_hint_therapeutic">E.g. Hill\'s Prescription k/d, Royal Canin Renal…</string>
+    <string name="meal_plan_food_details_hint_dry">E.g. oats, cereal, granola…</string>
+    <string name="meal_plan_food_details_hint_wet">E.g. soup, stew, purée…</string>
+    <string name="meal_plan_food_details_hint_natural">E.g. grilled chicken with sweet potato and salad…</string>
+    <string name="meal_plan_food_details_hint_therapeutic">E.g. low-sodium diet, diabetic diet…</string>
     <string name="meal_plan_food_details_hint_other">Describe the food…</string>
 
     <!-- ── Water ─────────────────────────────────────────────── -->
     <string name="water_not_configured_title">Hydration not configured</string>
-    <string name="water_not_configured_msg">Configure the daily water goal to track your pet\'s hydration.</string>
+    <string name="water_not_configured_msg">Configure the daily water goal to track hydration.</string>
     <string name="water_configure_btn">Configure hydration</string>
     <string name="water_configure_cd">Configure hydration</string>
     <string name="water_today_title">Water today</string>
@@ -248,19 +248,19 @@
 
     <!-- ── Hydration status ──────────────────────────────────── -->
     <string name="hydration_sufficient">Adequate hydration</string>
-    <string name="hydration_partial">Below goal — keep offering water</string>
+    <string name="hydration_partial">Below goal — keep drinking water</string>
     <string name="hydration_below_minimum">Very little water today — monitor closely</string>
-    <string name="hydration_above_recommended">High intake — consult your vet if it persists</string>
+    <string name="hydration_above_recommended">High intake — talk to your doctor if it persists</string>
     <string name="hydration_no_record">No logs today</string>
 
     <!-- ── Water config form ─────────────────────────────────── -->
     <string name="water_config_title">Configure water — %1$s</string>
-    <string name="water_config_daily_goal_label">Daily water goal (ml)</string>
-    <string name="water_config_daily_goal_hint">E.g. 300</string>
-    <string name="water_config_daily_goal_suffix">ml/day</string>
+    <string name="water_config_daily_goal_label">Daily water goal (L)</string>
+    <string name="water_config_daily_goal_hint">E.g. 2.0</string>
+    <string name="water_config_daily_goal_suffix">L/day</string>
     <string name="water_config_reminders_section">Reminders</string>
     <string name="water_config_enable_reminders">Enable reminders</string>
-    <string name="water_config_enable_reminders_desc">The app will remind you to offer water</string>
+    <string name="water_config_enable_reminders_desc">The app will remind you to drink water</string>
     <string name="water_config_interval_label">Remind every (hours)</string>
     <string name="water_config_interval_suffix">h</string>
     <string name="water_config_interval_hint">E.g. 2 = reminder every 2 hours. Minimum recommended: 2h.</string>
@@ -275,38 +275,38 @@
     <string name="dialog_delete_water_config_msg">The water configuration and reminders will be removed. Historical records will be kept.</string>
 
     <!-- ── Vaccines ──────────────────────────────────────────── -->
-    <string name="vaccine_list_title">Vaccines &amp; Dewormers</string>
+    <string name="vaccine_list_title">Events</string>
     <string name="vaccine_list_add_cd">Add</string>
-    <string name="vaccine_list_empty">No records yet.</string>
-    <string name="vaccine_list_empty_hint">Tap + to add.</string>
+    <string name="vaccine_list_empty">No events here yet.</string>
+    <string name="vaccine_list_empty_hint">Tap + to log or schedule appointments, exams and other events.</string>
     <string name="vaccine_section_vaccines">Vaccines</string>
     <string name="vaccine_section_dewormers">Dewormers</string>
     <string name="vaccine_alerts_on_cd">Alerts on</string>
     <string name="vaccine_alerts_off_cd">Alerts off</string>
-    <string name="vaccine_applied_date">Applied: %1$s</string>
-    <string name="vaccine_not_applied">Not yet administered</string>
-    <string name="vaccine_next_dose">Next dose: %1$s</string>
-    <string name="dialog_delete_vaccine_title">Delete record</string>
+    <string name="vaccine_applied_date">Done on: %1$s</string>
+    <string name="vaccine_not_applied">Not done yet</string>
+    <string name="vaccine_next_dose">Next date: %1$s</string>
+    <string name="dialog_delete_vaccine_title">Delete entry</string>
     <string name="dialog_delete_vaccine_msg">Delete \"%1$s\"?</string>
-    <string name="vaccine_form_new_title">New vaccine/dewormer</string>
-    <string name="vaccine_form_edit_title">Edit record</string>
+    <string name="vaccine_form_new_title">New entry</string>
+    <string name="vaccine_form_edit_title">Edit entry</string>
     <string name="vaccine_type_vaccine">Vaccine</string>
     <string name="vaccine_type_dewormer">Dewormer</string>
     <string name="vaccine_form_type_section">Type</string>
-    <string name="vaccine_name_vaccine_label">Vaccine name *</string>
-    <string name="vaccine_name_dewormer_label">Dewormer name *</string>
-    <string name="vaccine_name_vaccine_hint">E.g. Rabies, DHPP…</string>
-    <string name="vaccine_name_dewormer_hint">E.g. Drontal Plus…</string>
-    <string name="vaccine_application_section">Application</string>
-    <string name="vaccine_administered">Already administered</string>
-    <string name="vaccine_applied_date_btn">Application date: %1$s</string>
+    <string name="vaccine_name_vaccine_label">Event name *</string>
+    <string name="vaccine_name_dewormer_label">Event name *</string>
+    <string name="vaccine_name_vaccine_hint">E.g. appointment, exam, flu shot…</string>
+    <string name="vaccine_name_dewormer_hint">E.g. appointment, exam, Albendazole…</string>
+    <string name="vaccine_application_section">Date done</string>
+    <string name="vaccine_administered">Already happened</string>
+    <string name="vaccine_applied_date_btn">Date done: %1$s</string>
     <string name="vaccine_applied_date_select">Tap to select</string>
-    <string name="vaccine_next_dose_section">Next dose (optional)</string>
-    <string name="vaccine_set_next_dose_btn">Set next dose date</string>
-    <string name="vaccine_next_dose_btn">Next dose: %1$s</string>
-    <string name="vaccine_reminder_label">Reminder on next dose date</string>
+    <string name="vaccine_next_dose_section">Next date (optional)</string>
+    <string name="vaccine_set_next_dose_btn">Set next event date</string>
+    <string name="vaccine_next_dose_btn">Next date: %1$s</string>
+    <string name="vaccine_reminder_label">Reminder on the next date</string>
     <string name="vaccine_notes_section">Notes (optional)</string>
-    <string name="vaccine_notes_hint">Batch, clinic, reactions…</string>
+    <string name="vaccine_notes_hint">Place, doctor, result, batch…</string>
 
     <!-- ── Health ────────────────────────────────────────────── -->
     <string name="health_diary_title">Health diary</string>
@@ -316,15 +316,15 @@
     <string name="health_no_weight">Not recorded</string>
     <string name="health_weight_history_btn"> Weight history</string>
     <string name="health_remove_entry_cd">Remove entry</string>
-    <string name="health_behavior_prefix">Behaviour: %1$s</string>
-    <string name="health_feces_prefix">Feces: %1$s</string>
-    <string name="health_urine_prefix">Urine: %1$s</string>
+    <string name="health_behavior_prefix">General state: %1$s</string>
+    <string name="health_feces_prefix">Bowel movement: %1$s</string>
+    <string name="health_urine_prefix">Urination: %1$s</string>
     <string name="health_vomit_count">Vomiting: %1$d episode(s)</string>
     <string name="health_mobility_prefix">Mobility: %1$s</string>
     <string name="health_pain_prefix">Pain: %1$s</string>
     <string name="health_obs_prefix">Note: %1$s</string>
     <string name="health_behavior_normal">Normal, active</string>
-    <string name="health_behavior_lethargic">Lethargic</string>
+    <string name="health_behavior_lethargic">Low energy</string>
     <string name="health_behavior_agitated">Agitated</string>
     <string name="health_behavior_sleepy">Sleepy</string>
     <string name="health_feces_normal">Normal</string>
@@ -347,18 +347,18 @@
     <!-- ── Health entry form ─────────────────────────────────── -->
     <string name="health_entry_new_title">New diary entry</string>
     <string name="health_entry_edit_title">Edit entry</string>
-    <string name="health_entry_behavior_section">General behaviour</string>
-    <string name="health_entry_feces_section">Feces</string>
-    <string name="health_entry_urine_section">Urine</string>
+    <string name="health_entry_behavior_section">General state</string>
+    <string name="health_entry_feces_section">Bowel movements</string>
+    <string name="health_entry_urine_section">Urination</string>
     <string name="health_entry_vomit_label">Number of vomiting episodes</string>
     <string name="health_entry_vomit_hint">0 = no vomiting</string>
     <string name="health_entry_mobility_section">Mobility</string>
     <string name="health_entry_pain_section">Pain signs</string>
     <string name="health_entry_obs_label">Observations (free text)</string>
-    <string name="health_entry_obs_hint">E.g. slept all day, wouldn\'t play…</string>
+    <string name="health_entry_obs_hint">E.g. slept all day, low energy…</string>
     <string name="health_entry_photos_section">Observation photos</string>
     <string name="health_entry_add_photo_btn">Add photo</string>
-    <string name="health_entry_disclaimer">This diary is for the owner\'s observations. It does not replace veterinary evaluation.</string>
+    <string name="health_entry_disclaimer">This diary is for your own observations. It does not replace medical evaluation.</string>
     <string name="health_entry_save_btn">Save entry</string>
     <string name="health_entry_delete_photo_cd">Delete photo</string>
     <string name="health_entry_close_cd">Close</string>
@@ -378,23 +378,23 @@
     <string name="weight_history_remove_cd">Remove</string>
     <string name="weight_dialog_title">Log weight</string>
     <string name="weight_dialog_label">Weight</string>
-    <string name="weight_dialog_hint">E.g. 4.3</string>
-    <string name="weight_dialog_error">Enter a valid weight (e.g. 4.3).</string>
+    <string name="weight_dialog_hint">E.g. 68.5</string>
+    <string name="weight_dialog_error">Enter a valid weight (e.g. 68.5).</string>
     <string name="weight_dialog_notes_label">Note (optional)</string>
-    <string name="weight_dialog_notes_hint">E.g. weighed at clinic</string>
+    <string name="weight_dialog_notes_hint">E.g. weighed at the clinic</string>
 
     <!-- ── Pet form ──────────────────────────────────────────── -->
-    <string name="pet_form_new_title">New pet</string>
-    <string name="pet_form_edit_title">Edit pet</string>
-    <string name="pet_form_photo_section">Pet photo</string>
+    <string name="pet_form_new_title">New profile</string>
+    <string name="pet_form_edit_title">Edit profile</string>
+    <string name="pet_form_photo_section">Photo</string>
     <string name="pet_form_photo_tap_hint">Tap to change</string>
     <string name="pet_form_photo_add_cd">Add photo</string>
     <string name="pet_form_basic_section">Basic information</string>
-    <string name="pet_form_name_label">Pet name *</string>
-    <string name="pet_form_species_label">Species *</string>
-    <string name="pet_form_custom_species_label">Which species? *</string>
-    <string name="pet_form_custom_species_hint">E.g. Chinchilla, Ferret, Guinea pig…</string>
-    <string name="pet_form_breed_label">Breed (optional)</string>
+    <string name="pet_form_name_label">Name *</string>
+    <string name="pet_form_species_label">Relationship *</string>
+    <string name="pet_form_custom_species_label">Which relationship? *</string>
+    <string name="pet_form_custom_species_hint">E.g. Friend, Neighbor…</string>
+    <string name="pet_form_breed_label">Notes (optional)</string>
     <string name="pet_form_birthdate_section">Date of birth (optional)</string>
     <string name="pet_form_birthdate_approx">An approximate date is fine.</string>
     <string name="pet_form_birthdate_set_btn">Set date of birth</string>
@@ -403,7 +403,7 @@
     <string name="pet_form_age_display">Age: %1$s</string>
     <string name="pet_form_weight_label">Current weight (kg) *</string>
     <string name="pet_form_sex_label">Sex *</string>
-    <string name="pet_form_neutered">Neutered/Spayed</string>
+    <string name="pet_form_neutered">This profile is me</string>
     <string name="pet_form_clinical_section">Current clinical status</string>
     <string name="pet_form_clinical_select_all">Select all that apply:</string>
     <string name="pet_form_clinical_active_treatment">Active treatment</string>
@@ -411,10 +411,10 @@
     <string name="pet_form_clinical_post_surgical">Post-surgical</string>
     <string name="pet_form_clinical_recovery">Recovery</string>
     <string name="pet_form_clinical_preventive">Preventive monitoring</string>
-    <string name="pet_form_save_btn">Add pet</string>
+    <string name="pet_form_save_btn">Add profile</string>
     <string name="pet_form_update_btn">Save changes</string>
-    <string name="pet_form_disclaimer">⚠ This app is an organisation tool and does not replace veterinary consultation. Always follow your vet\'s advice.</string>
-    <string name="pet_form_photo_dialog_title">Pet photo</string>
+    <string name="pet_form_disclaimer">⚠ This app is an organization tool and does not replace medical consultation. Always follow your doctor\'s advice.</string>
+    <string name="pet_form_photo_dialog_title">Profile photo</string>
     <string name="pet_form_photo_dialog_msg">How do you want to add the photo?</string>
     <string name="pet_form_photo_gallery">  Gallery</string>
     <string name="pet_form_photo_camera">  Camera</string>
@@ -423,12 +423,12 @@
     <string name="settings_title">Settings</string>
     <string name="settings_premium_badge">You are Premium</string>
     <string name="settings_premium_title">MeuCuidado Premium</string>
-    <string name="settings_premium_benefit_plans">Unlimited feeding plans</string>
+    <string name="settings_premium_benefit_plans">Unlimited meal plans</string>
     <string name="settings_premium_benefit_meds">Unlimited medications</string>
     <string name="settings_premium_benefit_no_ads">No ads</string>
     <string name="settings_premium_view_plans">View plans</string>
     <string name="settings_backup_title">Backup &amp; Restore</string>
-    <string name="settings_backup_desc">Export a full backup with all pets, medications, records and photos. Use import to restore data on another installation.</string>
+    <string name="settings_backup_desc">Export a full backup with all profiles, medications, events, records and photos. Use import to restore data on another installation.</string>
     <string name="settings_export_btn">Export backup</string>
     <string name="settings_import_btn">Import backup</string>
     <string name="settings_how_to_title">How to transfer your data to another phone</string>
@@ -436,7 +436,7 @@
     <string name="settings_how_to_step2">2. Send the file to the new phone (WhatsApp, email, Google Drive…)</string>
     <string name="settings_how_to_step3">3. On the new phone, open MeuCuidado and go to Settings</string>
     <string name="settings_how_to_step4">4. Tap \"Import backup\" and select the file you sent</string>
-    <string name="settings_how_to_step5">5. Done! All your pets and records will be restored</string>
+    <string name="settings_how_to_step5">5. Done! All your profiles and records will be restored</string>
     <string name="settings_save_backup_chooser">Save backup</string>
 
     <!-- ── Paywall ───────────────────────────────────────────── -->
@@ -458,22 +458,22 @@
     <string name="report_header">%1$s\'s report</string>
     <string name="report_section_medications">Active medications</string>
     <string name="report_no_medications">None</string>
-    <string name="report_section_feeding">Feeding</string>
+    <string name="report_section_feeding">Meals</string>
     <string name="report_no_plan">No plan configured.</string>
     <string name="report_restrictions">Restrictions: %1$s</string>
-    <string name="report_section_feeding_period">Feeding in period</string>
+    <string name="report_section_feeding_period">Meals in period</string>
     <string name="report_no_meals">No meals logged in this period.</string>
     <string name="report_section_water">Hydration in period</string>
     <string name="report_no_water">No records.</string>
     <string name="report_section_health">Health diary</string>
-    <string name="report_health_entries_no_notes">%1$d records — no text notes.</string>
+    <string name="report_health_entries_no_notes">%1$d entries — no text notes.</string>
     <string name="report_section_weight">Weight history</string>
     <string name="report_no_weight">No weight records.</string>
-    <string name="report_section_vaccines">Vaccines &amp; Dewormers — last dose</string>
+    <string name="report_section_vaccines">Events — last date</string>
     <string name="report_vaccines_label">Vaccines:</string>
     <string name="report_dewormers_label">Dewormers:</string>
     <string name="report_section_photos">Recorded photos</string>
-    <string name="report_disclaimer">⚠️ This report is a record of the owner\'s observations and does not replace veterinary evaluation, diagnosis or prescription.</string>
+    <string name="report_disclaimer">⚠️ This report is a record of personal observations and does not replace medical evaluation, diagnosis or prescription.</string>
     <string name="report_share_text_btn">Share as text (WhatsApp)</string>
     <string name="report_generating_pdf">  Generating PDF…</string>
     <string name="report_generate_pdf_btn">Generate and share PDF</string>
@@ -482,8 +482,8 @@
     <string name="report_edit_food_total_title">Edit total — %1$s</string>
     <string name="report_food_total_label">Day total (%1$s)</string>
     <string name="report_edit_water_total_title">Edit total — %1$s</string>
-    <string name="report_water_total_label">Day total (ml)</string>
-    <string name="report_edit_weight_title">Edit weight record</string>
+    <string name="report_water_total_label">Day total (L)</string>
+    <string name="report_edit_weight_title">Edit weight entry</string>
     <string name="report_weight_label">Weight (kg)</string>
     <string name="report_weight_notes_label">Notes (optional)</string>
     <string name="report_share_chooser">Share report</string>
@@ -491,17 +491,17 @@
 
     <!-- ── Notification channels ─────────────────────────────── -->
     <string name="notif_channel_medications">Medication reminders</string>
-    <string name="notif_channel_medications_desc">Alerts for your pet\'s medication times</string>
-    <string name="notif_channel_meals">Feeding reminders</string>
-    <string name="notif_channel_meals_desc">Reminders for your pet\'s meal times</string>
+    <string name="notif_channel_medications_desc">Alerts for medication times</string>
+    <string name="notif_channel_meals">Meal reminders</string>
+    <string name="notif_channel_meals_desc">Reminders for meal times</string>
     <string name="notif_channel_water">Hydration reminders</string>
-    <string name="notif_channel_water_desc">Reminders to offer water to your pet</string>
+    <string name="notif_channel_water_desc">Reminders to drink water</string>
     <string name="notif_channel_daily">Daily alerts</string>
-    <string name="notif_channel_daily_desc">Daily feeding and hydration summary</string>
-    <string name="notif_channel_vaccines">Vaccine &amp; dewormer reminders</string>
-    <string name="notif_channel_vaccines_desc">Alerts for upcoming vaccines and dewormers</string>
+    <string name="notif_channel_daily_desc">Daily meals and hydration summary</string>
+    <string name="notif_channel_vaccines">Event reminders</string>
+    <string name="notif_channel_vaccines_desc">Alerts for upcoming appointments, exams, vaccines and other events</string>
     <string name="notif_channel_birthdays">Birthdays</string>
-    <string name="notif_channel_birthdays_desc">Reminders for your pets\' birthdays</string>
+    <string name="notif_channel_birthdays_desc">Reminders for the birthdays of the people you care for</string>
     <string name="notif_channel_super">Super Reminders</string>
     <string name="notif_channel_super_desc">Insistent alerts with full screen, sound and vibration</string>
 
@@ -509,9 +509,9 @@
     <string name="super_reminder_label">Super Reminder</string>
     <string name="super_reminder_desc">Full screen popup with intense sound and vibration</string>
     <string name="super_reminder_notif_title">🔔 Time to care for %1$s!</string>
-    <string name="super_reminder_administered">Already given</string>
-    <string name="super_reminder_water_given">Already gave water</string>
-    <string name="super_reminder_meal_given">Already fed</string>
+    <string name="super_reminder_administered">Already taken</string>
+    <string name="super_reminder_water_given">Already drank water</string>
+    <string name="super_reminder_meal_given">Already had the meal</string>
     <string name="super_reminder_snooze">Remind me in 10 min</string>
 
     <!-- ── Alert dialog — Meal Plan ────────────────────────────── -->
@@ -521,10 +521,10 @@
     <string name="meal_plan_notif_skip">Save without alerts</string>
 
     <!-- ── Notification texts ────────────────────────────────── -->
-    <string name="notif_water_title">Time to offer water to %1$s</string>
-    <string name="notif_water_body">Remember to hydrate your pet%1$s</string>
-    <string name="notif_water_target"> (goal: %1$d ml/day)</string>
-    <string name="notif_meal_title">Time to feed %1$s 🍽️</string>
+    <string name="notif_water_title">Time for %1$s to drink water</string>
+    <string name="notif_water_body">Remember to stay hydrated%1$s</string>
+    <string name="notif_water_target"> (goal: %1$s L/day)</string>
+    <string name="notif_meal_title">Time for %1$s to eat 🍽️</string>
     <string name="notif_meal_body">Meal at %1$s%2$s</string>
     <string name="notif_meal_quantity"> (%1$dg)</string>
     <string name="notif_medication_title">Medication time!</string>
@@ -534,45 +534,45 @@
     <string name="notif_vaccine_title">%1$s reminder — %2$s</string>
     <string name="notif_vaccine_type_vaccine">vaccine</string>
     <string name="notif_vaccine_type_dewormer">dewormer</string>
-    <string name="notif_birthday_title">Today is your pet\'s birthday!</string>
-    <string name="notif_birthday_body">%s is celebrating a birthday today. Give them some extra love!</string>
+    <string name="notif_birthday_title">Today is a birthday!</string>
+    <string name="notif_birthday_body">%s is celebrating a birthday today. Send some love! 💜</string>
     <string name="birthday_banner_title">Happy birthday, %s!</string>
-    <string name="birthday_banner_subtitle">Give them some extra love today.</string>
+    <string name="birthday_banner_subtitle">Send some extra love today.</string>
     <string name="action_dismiss">Dismiss</string>
-    <string name="action_administered">Administered</string>
-    <string name="widget_description">Your pets\' active medications</string>
+    <string name="action_administered">Taken</string>
+    <string name="widget_description">Active medications of the people you care for</string>
     <string name="home_profile_incomplete">Add a photo and date of birth</string>
     <!-- Care Reminder - titles -->
     <string name="notif_care_1_title">Is %s doing okay?</string>
     <string name="notif_care_2_title">Hey, how is %s today?</string>
     <string name="notif_care_3_title">Did you take care of %s today?</string>
-    <string name="notif_care_4_title">Hey, how are you two doing?</string>
+    <string name="notif_care_4_title">Hey, how are you doing?</string>
     <!-- Care Reminder - male bodies -->
-    <string name="notif_care_m1_body">No care logs for him today. Is everything alright?</string>
-    <string name="notif_care_m2_body">Nothing logged yet. How about updating his care diary?</string>
+    <string name="notif_care_m1_body">No care logged for him today. Is everything alright?</string>
+    <string name="notif_care_m2_body">Nothing logged yet. How about updating his health diary?</string>
     <string name="notif_care_m3_body">No care recorded for him today. Everything okay?</string>
     <!-- Care Reminder - female bodies -->
-    <string name="notif_care_f1_body">No care logs for her today. Is everything alright?</string>
-    <string name="notif_care_f2_body">Nothing logged yet. How about updating her care diary?</string>
+    <string name="notif_care_f1_body">No care logged for her today. Is everything alright?</string>
+    <string name="notif_care_f2_body">Nothing logged yet. How about updating her health diary?</string>
     <string name="notif_care_f3_body">No care recorded for her today. Everything okay?</string>
     <!-- Care Reminder - neutral -->
     <string name="notif_care_4_body">No care logged for %s today. Is everything alright?</string>
     <!-- Re-engagement journey -->
     <string name="notif_reengagement_d7_title">Hey, everything okay?</string>
     <string name="notif_reengagement_d7_1">Is everything okay with %1$s? It\'s been a week since we heard from you.</string>
-    <string name="notif_reengagement_d7_2">A week without news from %1$s. Is everything alright with you two?</string>
+    <string name="notif_reengagement_d7_2">A week without news about %1$s. Is everything alright?</string>
     <string name="notif_reengagement_d7_3">Hey, all good? %1$s\'s care logs have been quiet this week.</string>
     <string name="notif_reengagement_d11_title">We miss you!</string>
     <string name="notif_reengagement_d11_1">Don\'t forget about %1$s! We\'re here to help with their care.</string>
     <string name="notif_reengagement_d11_2">Over a week now… how about logging how %1$s is doing today?</string>
-    <string name="notif_reengagement_d11_3">%1$s deserves all the attention. How about getting back to their care today?</string>
+    <string name="notif_reengagement_d11_3">%1$s deserves attention. How about getting back to their care today?</string>
     <string name="notif_reengagement_d15_title">Goodbye for now!</string>
     <string name="notif_reengagement_d15_1">Seems like these notifications aren\'t working. We\'ll pause them for now.</string>
     <string name="notif_reengagement_d15_2">No pressure! We\'ll take a break. Whenever you\'re ready, MeuCuidado will be here for %1$s.</string>
     <string name="notif_reengagement_d15_3">We don\'t want to bother you. If you ever come back, %1$s will be waiting.</string>
-    <string name="reengagement_pets_fallback">your pets</string>
+    <string name="reengagement_pets_fallback">the people you love</string>
     <string name="reengagement_pets_two">%1$s and %2$s</string>
-    <string name="reengagement_pets_multiple">%1$s and your other pets</string>
+    <string name="reengagement_pets_multiple">%1$s and the other people you care for</string>
 
     <!-- ── Widget ───────────────────────────────────────────────── -->
     <string name="widget_all_up_to_date">All caught up!</string>
@@ -587,19 +587,19 @@
     <string name="privacy_title">Privacy Policy</string>
     <string name="privacy_last_update">Last updated: May 2026</string>
     <string name="privacy_s1_title">1. About the app</string>
-    <string name="privacy_s1_body">MeuCuidado is a pet care organisation app. The app is local — all data is stored exclusively on the user\'s device. There are no servers, user accounts or cloud sync.</string>
+    <string name="privacy_s1_body">MeuCuidado is an app to organize your health and the health of the people you love. The app is local — all data is stored exclusively on your device. There are no servers, user accounts or cloud sync.</string>
     <string name="privacy_s2_title">2. Data collected</string>
-    <string name="privacy_s2_body">MeuCuidado does not collect or transmit any personal or health data to external servers.\n\nThe following data is created and stored ONLY locally on the device:\n• Pet name, species, breed and weight\n• Medication records and administration times\n• Feeding plans and meal logs\n• Hydration records\n• Health diary entries and weight history\n• Pet photo (saved in the app\'s internal storage)</string>
+    <string name="privacy_s2_body">Health data is sensitive personal data. MeuCuidado does not collect or transmit it to external servers.\n\nThe following data is created and stored ONLY locally on the device, in an encrypted database:\n• Profile name, date of birth and weight\n• Medication records and intake times\n• Health events (appointments, exams and others) and their scheduled dates\n• Meal plans and meal logs\n• Hydration records\n• Health diary entries and weight history\n• Profile photos and exam documents (saved in the app\'s internal storage)\n\nThe app shows ads through Google AdMob, which may process data such as the advertising ID according to Google\'s own policies. Health records are never shared with advertisers.</string>
     <string name="privacy_s3_title">3. App permissions</string>
-    <string name="privacy_s3_body">• Notifications: to send medication and meal reminders\n• Exact alarms: to ensure reminders are on time\n• Camera: to take a pet photo (optional)\n• Image access: to choose a photo from the gallery (optional)\n• Boot receiver: to reschedule alarms after restart</string>
+    <string name="privacy_s3_body">• Notifications: to send medication, meal and scheduled-event reminders\n• Exact alarms: to ensure reminders are on time\n• Camera: to take a profile photo or scan a prescription (optional)\n• Image access: to choose a photo from the gallery (optional)\n• Boot receiver: to reschedule alarms after restart</string>
     <string name="privacy_s4_title">4. Data sharing</string>
-    <string name="privacy_s4_body">The app does not share data with third parties automatically.\n\nOwners may choose to share reports manually (WhatsApp, email, etc.) using the export functions. This sharing is always initiated by the user\'s explicit action.</string>
-    <string name="privacy_s5_title">5. Veterinary disclaimer</string>
-    <string name="privacy_s5_body">MeuCuidado is a personal organisation tool and does NOT replace veterinary evaluation, diagnosis or prescription. Information recorded in the app represents the owner\'s observations and must not be used as a basis for medical decisions without professional guidance.</string>
+    <string name="privacy_s4_body">The app does not share your data with third parties automatically.\n\nYou may choose to share reports manually (WhatsApp, email, with your doctor, etc.) using the export functions. This sharing is always started by your explicit action.</string>
+    <string name="privacy_s5_title">5. Medical disclaimer</string>
+    <string name="privacy_s5_body">MeuCuidado is a personal organization tool and does NOT replace medical evaluation, diagnosis or prescription. Information recorded in the app represents your own observations and must not be used as a basis for medical decisions without professional guidance.</string>
     <string name="privacy_s6_title">6. Data retention and deletion</string>
-    <string name="privacy_s6_body">All data stays on the device. To delete data, the user can uninstall the app, which removes all files and the local database.</string>
+    <string name="privacy_s6_body">All data stays on the device. To delete it, you can remove profiles inside the app or uninstall the app, which removes all files and the local database. Backups you export are your responsibility.</string>
     <string name="privacy_s7_title">7. Minors</string>
-    <string name="privacy_s7_body">The app does not collect data from minors. It is intended for adult owners responsible for their animals.</string>
+    <string name="privacy_s7_body">The app is intended for adults. Adults may record the health of minors under their care, but the app does not collect data from anyone.</string>
     <string name="privacy_s8_title">8. Contact</string>
     <string name="privacy_s8_body">Questions about this policy can be sent to the developer\'s support email available on the app\'s Google Play page.</string>
 
@@ -614,13 +614,13 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get started</string>
     <string name="onboarding_1_title">Welcome to MeuCuidado</string>
-    <string name="onboarding_1_body">Everything your pet needs in one place. Simple, organised and always at hand.</string>
+    <string name="onboarding_1_body">Everything you need for your health and the health of the people you love, in one place. Simple, organized and always at hand.</string>
     <string name="onboarding_2_title">Medications on time</string>
-    <string name="onboarding_2_body">Register your pet\'s medications and get reminders at the right time so you never miss a dose.</string>
-    <string name="onboarding_3_title">Feeding &amp; hydration</string>
-    <string name="onboarding_3_body">Track meals, treats and your pet\'s daily water intake.</string>
+    <string name="onboarding_2_body">Register your medications and those of the people you care for, and get reminders at the right time so you never miss a dose.</string>
+    <string name="onboarding_3_title">Meals &amp; hydration</string>
+    <string name="onboarding_3_body">Track meals and daily water intake for each person.</string>
     <string name="onboarding_4_title">Health diary</string>
-    <string name="onboarding_4_body">Record symptoms, weight and photos to monitor your pet\'s health and share with your vet.</string>
+    <string name="onboarding_4_body">Log symptoms, weight and photos to follow each person\'s health and share with the doctor.</string>
 
     <!-- ── Language ───────────────────────────────────────────── -->
     <string name="settings_language_title">Language</string>
@@ -660,9 +660,9 @@
     <string name="scan_disclaimer_title">Before you start</string>
     <string name="scan_disclaimer_text">Reading is automatic and can make mistakes, especially with handwriting, blurry photos or cropped prescriptions. Check name, dose, times and duration before saving. You are the one who confirms the data.</string>
     <string name="scan_disclaimer_ok">Got it</string>
-    <string name="scan_limit_error">This pet already has %1$d active medications. Deactivate some before importing the prescription.</string>
+    <string name="scan_limit_error">This profile already has %1$d active medications. Deactivate some before importing the prescription.</string>
     <string name="scan_invalid_items">Check the selected medications: name, dose and duration (1 to 3650 days) are required.</string>
-    <string name="scan_default_pet_name">your pet</string>
+    <string name="scan_default_pet_name">this person</string>
     <string name="scan_save_button">Save %1$d medication(s)</string>
     <string name="scan_fixed_times">Times: %1$s</string>
     <string name="scan_name_label">Medication</string>
@@ -677,7 +677,7 @@
 
     <!-- Exams and documents (PDF) -->
     <string name="docs_entry_title">Exams and documents</string>
-    <string name="docs_entry_desc">PDF exams and other pet documents, with search.</string>
+    <string name="docs_entry_desc">PDF exams and other health documents, with search.</string>
     <string name="docs_screen_title">Exams and documents</string>
     <string name="docs_search_hint">Search by title</string>
     <string name="docs_filter_from">From: %1$s</string>
@@ -712,15 +712,15 @@
     <string name="docs_file_missing_label">File not found</string>
 
     <!-- Search and filter on the home screen -->
-    <string name="home_search_hint">Search by name, breed or species</string>
+    <string name="home_search_hint">Search by name</string>
     <string name="home_filter_all">All</string>
-    <string name="home_no_results">No pets match these filters.</string>
+    <string name="home_no_results">No profiles match these filters.</string>
     <string name="home_clear_filters">Clear filters</string>
-    <string name="home_results_count">%1$d of %2$d pets</string>
+    <string name="home_results_count">%1$d of %2$d profiles</string>
 
     <!-- Backup restore -->
     <string name="settings_restore_confirm_title">Restore backup?</string>
-    <string name="settings_restore_confirm_msg">Restoring replaces all current app data (pets, medications, records, photos and documents) with the backup data. Current data cannot be recovered afterwards.</string>
+    <string name="settings_restore_confirm_msg">Restoring replaces all current app data (profiles, medications, events, records, photos and documents) with the backup data. Current data cannot be recovered afterwards.</string>
     <string name="settings_restore_confirm_btn">Replace data</string>
     <string name="docs_date_range_invalid">The \"From\" date is after the \"To\" date.</string>
     <string name="scan_frequency_required">Enter the interval. The prescription doesn\'t show the frequency.</string>
@@ -743,5 +743,5 @@
     <string name="error_save_photo_detail">Couldn\'t save photo: %1$s</string>
     <string name="error_delete_photo_detail">Couldn\'t delete photo: %1$s</string>
     <string name="paywall_no_purchase_found">No purchase found.</string>
-    <string name="home_species_all">All species (%1$d)</string>
+    <string name="home_species_all">All relationships (%1$d)</string>
 </resources>

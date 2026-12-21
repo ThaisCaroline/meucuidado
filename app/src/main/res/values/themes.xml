@@ -14,7 +14,7 @@
 
     <!-- Tema da Splash Screen — exibido pelo sistema enquanto o app está iniciando.
          postSplashScreenTheme: tema aplicado logo depois que a splash desaparece.
-         windowSplashScreenBackground: cor de fundo da splash (teal do app).
+         windowSplashScreenBackground: cor de fundo da splash (lilás da logo).
          windowSplashScreenAnimatedIcon: ícone centralizado na splash (ícone do Canva). -->
     <style name="Theme.MeuCuidado.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>

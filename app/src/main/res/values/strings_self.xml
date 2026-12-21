@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lembrete de cuidado quando o perfil é a própria pessoa (Você) -->
+    <string name="notif_care_self_title">Como você está hoje?</string>
+    <string name="notif_care_self_body">Você ainda não registrou nada hoje. Está tudo bem por aí?</string>
+</resources>

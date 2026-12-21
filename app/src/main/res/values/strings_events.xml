@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tipos de evento -->
+    <string name="vaccine_type_appointment">Consulta</string>
+    <string name="vaccine_type_exam">Exame</string>
+    <string name="vaccine_type_other">Outro</string>
+    <string name="event_section_appointment">Consultas</string>
+    <string name="event_section_exam">Exames</string>
+    <string name="event_section_other">Outros</string>
+    <string name="event_name_hint_appointment">Ex: cardiologista, retorno, dentista…</string>
+    <string name="event_name_hint_exam">Ex: hemograma, raio-X, ultrassom…</string>
+    <string name="event_name_hint_other">Ex: vacina da gripe, fisioterapia, procedimento…</string>
+    <string name="notif_event_type_appointment">consulta</string>
+    <string name="notif_event_type_exam">exame</string>
+    <string name="notif_event_type_other">evento</string>
+</resources>

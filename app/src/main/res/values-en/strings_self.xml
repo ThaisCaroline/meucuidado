@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Care reminder when the profile is the user themselves ("You") -->
+    <string name="notif_care_self_title">How are you doing today?</string>
+    <string name="notif_care_self_body">You haven\'t logged anything today. Is everything alright?</string>
+</resources>

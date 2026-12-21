@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Perfil "Você" -->
+    <string name="profile_self_suffix">(Você)</string>
+    <string name="profile_form_is_self">Este perfil sou eu</string>
+    <string name="profile_form_is_self_hint">Desligue se você está cuidando de outra pessoa. Só um perfil pode ser \"Você\" e ele sempre aparece primeiro.</string>
+
+    <!-- Onboarding (slides novos) -->
+    <string name="onboarding_docs_title">Seus exames sempre à mão</string>
+    <string name="onboarding_docs_body">Guarde no app os PDFs de exames, receitas e laudos de cada pessoa e leve tudo para a consulta.</string>
+    <string name="onboarding_vitals_title">Glicose, pressão e batimentos</string>
+    <string name="onboarding_vitals_body">Em breve: registre e acompanhe glicose, pressão arterial, batimentos cardíacos e outras medições.</string>
+</resources>

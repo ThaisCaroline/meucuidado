@@ -10,8 +10,8 @@
 
     <!-- Registro de saúde -->
     <string name="form_health_fill_one">Preencha ao menos um campo antes de salvar.</string>
-    <string name="form_health_vomit_invalid">Número de vômitos inválido</string>
-    <string name="form_health_vomit_too_high">Número de vômitos muito alto — verifique o valor</string>
+    <string name="form_health_vomit_invalid">Número de episódios de vômito inválido</string>
+    <string name="form_health_vomit_too_high">Número de episódios de vômito muito alto — verifique o valor</string>
     <string name="form_health_notes_too_long">Observações muito longas (máx. 2.000 caracteres)</string>
 
     <!-- Premium -->
@@ -28,30 +28,30 @@
     <string name="form_med_max_fixed_times">Máximo de 10 horários fixos por medicamento</string>
     <string name="form_med_duration_min">Duração mínima: 1 dia</string>
     <string name="form_med_duration_max">Duração máxima: 3.650 dias (10 anos)</string>
-    <string name="form_med_default_pet_name">seu pet</string>
+    <string name="form_med_default_pet_name">a pessoa</string>
 
     <!-- Pet -->
-    <string name="form_pet_name_required">O nome do pet é obrigatório</string>
-    <string name="form_pet_breed_too_long">A raça deve ter no máximo 100 caracteres</string>
+    <string name="form_pet_name_required">O nome da pessoa é obrigatório</string>
+    <string name="form_pet_breed_too_long">O campo de detalhes deve ter no máximo 100 caracteres</string>
     <string name="form_pet_weight_invalid">Informe um peso válido (mínimo 0,1 kg)</string>
     <string name="form_pet_weight_max">Peso máximo permitido: 200 kg</string>
     <string name="form_pet_clinical_state_required">Selecione ao menos um estado clínico</string>
 
     <!-- Vacina / vermífugo -->
-    <string name="form_vaccine_name_required">Informe o nome da vacina/vermífugo.</string>
+    <string name="form_vaccine_name_required">Informe o nome do evento.</string>
 
     <!-- Água -->
-    <string name="form_water_target_min">Meta mínima: 50 ml</string>
-    <string name="form_water_target_max">Meta máxima: 20.000 ml</string>
+    <string name="form_water_target_min">Meta mínima: 0,5 L</string>
+    <string name="form_water_target_max">Meta máxima: 10 L</string>
     <string name="form_water_interval_min">Intervalo mínimo de lembrete: 1 hora</string>
     <string name="form_water_interval_max">Intervalo máximo de lembrete: 24 horas</string>
     <string name="form_water_end_after_start">Horário de fim deve ser depois do início</string>
 
     <!-- Resumo energético (EnergyCalculator) -->
-    <string name="form_energy_sufficient">✅ Comeu o suficiente</string>
+    <string name="form_energy_sufficient">✅ Alimentação suficiente</string>
     <string name="form_energy_below_min">⚠️ Abaixo do mínimo recomendado</string>
     <string name="form_energy_above">⚠️ Acima do recomendado</string>
-    <string name="form_energy_did_not_eat">❌ Não comeu hoje</string>
+    <string name="form_energy_did_not_eat">❌ Sem registro de alimentação hoje</string>
 
     <!-- Relatório (ReportScreen) -->
     <string name="reportscreen_med_every_hours">A cada %1$sh</string>
