@@ -61,6 +61,8 @@ import com.patrykandpatrick.vico.compose.chart.line.lineChart
 import com.patrykandpatrick.vico.compose.component.shape.shader.fromBrush
 import com.patrykandpatrick.vico.compose.m3.style.m3ChartStyle
 import com.patrykandpatrick.vico.compose.style.ProvideChartStyle
+import com.patrykandpatrick.vico.core.axis.AxisItemPlacer
+import com.patrykandpatrick.vico.core.chart.values.AxisValuesOverrider
 import com.patrykandpatrick.vico.core.chart.line.LineChart
 import com.patrykandpatrick.vico.core.component.shape.ShapeComponent
 import com.patrykandpatrick.vico.core.component.shape.Shapes
@@ -223,15 +225,30 @@ private fun WeightChart(
         )
     }
 
+    // Eixo Y ajustado aos dados: mínimo e máximo com folga de 2 kg e passo inteiro (5 marcações).
+    // Antes ia de 0 até o peso e mostrava valores quebrados (51,67 / 41,33 …).
+    val yMin = remember(records) { (records.minOfOrNull { it.weightKg } ?: 0.0).let { kotlin.math.floor(it) - 2 }.coerceAtLeast(0.0) }
+    val yMax = remember(records, yMin) {
+        val top = (records.maxOfOrNull { it.weightKg } ?: 0.0).let { kotlin.math.ceil(it) + 2 }
+        val span = kotlin.math.ceil((top - yMin) / 4.0) * 4.0   // múltiplo de 4 => 4 intervalos inteiros
+        yMin + span
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         ProvideChartStyle(m3ChartStyle()) {
             Chart(
-                chart              = lineChart(lines = listOf(lineSpec)),
+                chart              = lineChart(
+                    lines = listOf(lineSpec),
+                    axisValuesOverrider = AxisValuesOverrider.fixed(minY = yMin.toFloat(), maxY = yMax.toFloat())
+                ),
                 chartModelProducer = chartModelProducer,
-                startAxis          = rememberStartAxis(),
+                startAxis          = rememberStartAxis(
+                    valueFormatter = { value, _ -> value.toInt().toString() },
+                    itemPlacer     = AxisItemPlacer.Vertical.default(maxItemCount = 5)
+                ),
                 bottomAxis         = rememberBottomAxis(
                     valueFormatter = { value, _ ->
                         val idx = value.toInt()
@@ -289,8 +306,8 @@ private fun WeightRecordRow(
 
             if (delta != null) {
                 val (label, color) = when {
-                    delta > 0.05  -> stringResource(R.string.weight_history_delta_up, delta)   to MaterialTheme.colorScheme.primary
-                    delta < -0.05 -> stringResource(R.string.weight_history_delta_down, -delta) to MaterialTheme.colorScheme.error
+                    delta > 0.05  -> stringResource(R.string.weight_history_delta_up, com.meucuidado.ui.utils.formatKg(delta))   to MaterialTheme.colorScheme.primary
+                    delta < -0.05 -> stringResource(R.string.weight_history_delta_down, com.meucuidado.ui.utils.formatKg(-delta)) to MaterialTheme.colorScheme.error
                     else          -> stringResource(R.string.weight_history_delta_same)          to MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 Text(

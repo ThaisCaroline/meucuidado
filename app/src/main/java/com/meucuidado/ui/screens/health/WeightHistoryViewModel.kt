@@ -53,7 +53,16 @@ class WeightHistoryViewModel @Inject constructor(
 
     fun deleteRecord(recordId: Long) {
         viewModelScope.launch {
+            val petId = _state.value.records.firstOrNull { it.id == recordId }?.petId
+            val remaining = _state.value.records.filter { it.id != recordId }
             healthRepository.deleteWeightRecord(recordId)
+            // Mantém o peso atual do perfil igual ao último registro que sobrou (antes ficava preso no valor apagado)
+            val latest = remaining.maxWithOrNull(compareBy({ it.date }, { it.id }))
+            if (petId != null && latest != null) {
+                petRepository.getPetById(petId).first()?.let { pet ->
+                    petRepository.updatePet(pet.copy(weightKg = latest.weightKg))
+                }
+            }
         }
     }
 

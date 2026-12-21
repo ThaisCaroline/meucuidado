@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,8 +92,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             modifier = Modifier.weight(1f)
         ) { index ->
             val page = pages[index]
+            // verticalScroll: em tela baixa (paisagem) ou fonte muito grande o texto rola em vez de ser cortado
             Column(
-                modifier            = Modifier.fillMaxSize(),
+                modifier            = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {

@@ -372,8 +372,8 @@
     <string name="weight_history_chart_title">Evolução do peso</string>
     <string name="weight_history_records_title">Registros</string>
     <string name="weight_history_min_note">O histórico precisa ter ao menos um registro.</string>
-    <string name="weight_history_delta_up">▲ +%.2f kg</string>
-    <string name="weight_history_delta_down">▼ %.2f kg</string>
+    <string name="weight_history_delta_up">▲ +%1$s kg</string>
+    <string name="weight_history_delta_down">▼ %1$s kg</string>
     <string name="weight_history_delta_same">— igual</string>
     <string name="weight_history_remove_cd">Remover</string>
     <string name="weight_dialog_title">Registrar peso</string>
@@ -621,7 +621,7 @@
     <string name="onboarding_1_title">Bem-vindo ao MeuCuidado</string>
     <string name="onboarding_1_body">Tudo o que você precisa para a sua saúde e a de quem você ama, em um só lugar. Simples, organizado e sempre à mão.</string>
     <string name="onboarding_2_title">Medicamentos em dia</string>
-    <string name="onboarding_2_body">Cadastre os remédios seus e de quem você cuida e receba lembretes no horário certo para não perder nenhuma dose.</string>
+    <string name="onboarding_2_body">Cadastre os remédios seus e de quem você ama e receba lembretes no horário certo para não perder nenhuma dose.</string>
     <string name="onboarding_3_title">Alimentação e hidratação</string>
     <string name="onboarding_3_body">Acompanhe as refeições e a ingestão de água de cada pessoa, dia a dia.</string>
     <string name="onboarding_4_title">Diário de saúde</string>

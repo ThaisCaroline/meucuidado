@@ -372,8 +372,8 @@
     <string name="weight_history_chart_title">Weight trend</string>
     <string name="weight_history_records_title">Records</string>
     <string name="weight_history_min_note">History needs at least one record.</string>
-    <string name="weight_history_delta_up">▲ +%.2f kg</string>
-    <string name="weight_history_delta_down">▼ %.2f kg</string>
+    <string name="weight_history_delta_up">▲ +%1$s kg</string>
+    <string name="weight_history_delta_down">▼ %1$s kg</string>
     <string name="weight_history_delta_same">— unchanged</string>
     <string name="weight_history_remove_cd">Remove</string>
     <string name="weight_dialog_title">Log weight</string>
@@ -616,7 +616,7 @@
     <string name="onboarding_1_title">Welcome to MeuCuidado</string>
     <string name="onboarding_1_body">Everything you need for your health and the health of the people you love, in one place. Simple, organized and always at hand.</string>
     <string name="onboarding_2_title">Medications on time</string>
-    <string name="onboarding_2_body">Register your medications and those of the people you care for, and get reminders at the right time so you never miss a dose.</string>
+    <string name="onboarding_2_body">Register your medications and those of the people you love, and get reminders at the right time so you never miss a dose.</string>
     <string name="onboarding_3_title">Meals &amp; hydration</string>
     <string name="onboarding_3_body">Track meals and daily water intake for each person.</string>
     <string name="onboarding_4_title">Health diary</string>
