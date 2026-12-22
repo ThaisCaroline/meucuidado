@@ -103,6 +103,7 @@ fun PetDashboardScreen(
     onAddVaccine: () -> Unit = {},
     onEditVaccine: (Long) -> Unit = {},
     onOpenReportArea: (ReportArea) -> Unit = {},
+    onOpenMeasurementChart: (String) -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     viewModel: PetDashboardViewModel = hiltViewModel()
 ) {
@@ -207,7 +208,7 @@ fun PetDashboardScreen(
                         onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
                         onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
                         onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
-                        onOpenReportArea = onOpenReportArea, onOpenPaywall = onOpenPaywall
+                        onOpenReportArea = onOpenReportArea, onOpenMeasurementChart = onOpenMeasurementChart, onOpenPaywall = onOpenPaywall
                     )
                 }
             }
@@ -218,7 +219,7 @@ fun PetDashboardScreen(
                 onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
                 onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
                 onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
-                onOpenReportArea = onOpenReportArea, onOpenPaywall = onOpenPaywall
+                onOpenReportArea = onOpenReportArea, onOpenMeasurementChart = onOpenMeasurementChart, onOpenPaywall = onOpenPaywall
             )
         }
     }
@@ -239,6 +240,7 @@ private fun DashboardTabContent(
     onAddVaccine: () -> Unit,
     onEditVaccine: (Long) -> Unit,
     onOpenReportArea: (ReportArea) -> Unit,
+    onOpenMeasurementChart: (String) -> Unit,
     onOpenPaywall: () -> Unit
 ) {
     when (selectedTab) {
@@ -260,7 +262,8 @@ private fun DashboardTabContent(
             MeasurementsScreen(
                 petId          = petId,
                 embedded       = true,
-                onOpenHealth   = onOpenHealth
+                onOpenHealth   = onOpenHealth,
+                onOpenChart    = { onOpenMeasurementChart(it.code) }
             )
         }
         3 -> Box(modifier) {

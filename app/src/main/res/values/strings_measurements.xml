@@ -71,4 +71,12 @@
     <string name="today_no_measure_slots">Nenhum horário de medição. Crie em Medições, em "Lembretes para medir", ou use a medição avulsa.</string>
     <string name="today_add_measure">Medição avulsa</string>
     <string name="today_pick_measure_type">O que você mediu?</string>
+
+    <string name="measure_chart_expand_hint">Toque no gráfico para ampliar</string>
+    <string name="measure_chart_close_cd">Fechar gráfico</string>
+    <string name="measure_chart_no_data">Sem medições neste período.</string>
+    <string name="measure_chart_touch_hint">Toque ou arraste sobre o gráfico para ver cada medição.</string>
+
+    <string name="today_open_meals_plan">Plano de refeições</string>
+    <string name="today_open_water_history">Histórico de água</string>
 </resources>

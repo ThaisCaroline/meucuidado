@@ -71,4 +71,12 @@
     <string name="today_no_measure_slots">No measurement times. Create them in Measurements, under "Measurement reminders", or log one on its own.</string>
     <string name="today_add_measure">Extra measurement</string>
     <string name="today_pick_measure_type">What did you measure?</string>
+
+    <string name="measure_chart_expand_hint">Tap the chart to enlarge</string>
+    <string name="measure_chart_close_cd">Close chart</string>
+    <string name="measure_chart_no_data">No measurements in this period.</string>
+    <string name="measure_chart_touch_hint">Tap or drag over the chart to see each measurement.</string>
+
+    <string name="today_open_meals_plan">Meal plan</string>
+    <string name="today_open_water_history">Water history</string>
 </resources>

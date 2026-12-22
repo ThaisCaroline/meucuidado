@@ -25,6 +25,7 @@ import com.meucuidado.ui.screens.health.WeightHistoryScreen
 import com.meucuidado.ui.screens.measurements.MeasurementsScreen
 import com.meucuidado.ui.screens.report.ReportScreen
 import com.meucuidado.ui.screens.settings.ManageDataScreen
+import com.meucuidado.ui.screens.measurements.MeasurementChartScreen
 import com.meucuidado.ui.screens.report.ReportHubScreen
 import com.meucuidado.domain.ReportArea
 import com.meucuidado.ui.components.SubScreen
@@ -61,6 +62,7 @@ object Routes {
     const val MEALS          = "meals/{petId}"           // plano e consumo das refeições
     const val WATER          = "water/{petId}"           // água
     const val HEALTH         = "health/{petId}"          // peso, exames e diário
+    const val MEASUREMENT_CHART = "measurement_chart/{petId}/{type}"   // gráfico de medições em tela cheia
     const val PRIVACY_POLICY = "privacy_policy"           // política de privacidade
     const val SETTINGS       = "settings"                  // configurações / backup
     const val MANAGE_DATA    = "manage_data"               // limpar histórico dos relatórios
@@ -91,6 +93,7 @@ object Routes {
     fun meals(petId: Long)            = "meals/$petId"
     fun water(petId: Long)            = "water/$petId"
     fun health(petId: Long)           = "health/$petId"
+    fun measurementChart(petId: Long, type: String) = "measurement_chart/$petId/$type"
     fun vaccineList(petId: Long)      = "vaccine_list/$petId"
     fun vaccineForm(petId: Long, vaccineId: Long? = null) =
         if (vaccineId != null) "vaccine_form/$petId?vaccineId=$vaccineId"
@@ -207,6 +210,7 @@ fun AppNavigation(
                 onAddVaccine         = { navController.navigate(Routes.vaccineForm(petId)) },
                 onEditVaccine        = { vaccineId -> navController.navigate(Routes.vaccineForm(petId, vaccineId)) },
                 onOpenReportArea     = { area -> navController.navigate(Routes.reportArea(petId, area.code)) },
+                onOpenMeasurementChart = { type -> navController.navigate(Routes.measurementChart(petId, type)) },
                 onOpenPaywall        = {}
             )
         }
@@ -321,6 +325,21 @@ fun AppNavigation(
             val petId = entry.arguments!!.getLong("petId")
             WeightHistoryScreen(
                 petId          = petId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // ── Gráfico de medições ampliado ──────────────────────────────────────
+        composable(
+            route = Routes.MEASUREMENT_CHART,
+            arguments = listOf(
+                navArgument("petId") { type = NavType.LongType },
+                navArgument("type")  { type = NavType.StringType }
+            )
+        ) { entry ->
+            MeasurementChartScreen(
+                petId          = entry.arguments!!.getLong("petId"),
+                typeCode       = entry.arguments!!.getString("type").orEmpty(),
                 onNavigateBack = { navController.popBackStack() }
             )
         }

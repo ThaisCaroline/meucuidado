@@ -2,6 +2,7 @@ package com.meucuidado.ui.screens.measurements
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -98,6 +99,7 @@ fun MeasurementsScreen(
     onNavigateBack: () -> Unit = {},
     embedded: Boolean = false,                 // true = dentro da aba (sem barra de título)
     onOpenHealth: (() -> Unit)? = null,        // atalho para peso, exames e diário
+    onOpenChart: ((MeasurementType) -> Unit)? = null,   // abre o gráfico em tela cheia
     viewModel: MeasurementsViewModel = hiltViewModel()
 ) {
     LaunchedEffect(petId) { viewModel.load(petId) }
@@ -185,7 +187,15 @@ fun MeasurementsScreen(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
-                MeasurementChart(type = state.type, records = state.records)
+                // Toque no gráfico: abre em tela cheia (período, toque no ponto mostra valor e data)
+                Box(modifier = Modifier.clickable { onOpenChart?.invoke(state.type) }) {
+                    MeasurementChart(type = state.type, records = state.records)
+                }
+                Text(
+                    stringResource(R.string.measure_chart_expand_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 if (state.type == MeasurementType.PRESSURE) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(

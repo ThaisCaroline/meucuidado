@@ -251,12 +251,3 @@ fun TodayMeasurementsSection(petId: Long, viewModel: TodayMeasurementsViewModel 
     }
 }
 
-
-// Acesso rápido às telas de refeições e água (que deixaram de ser abas)
-@Composable
-fun TodayMoreRow(onOpenMeals: () -> Unit, onOpenWater: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = onOpenMeals, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.today_open_meals)) }
-        OutlinedButton(onClick = onOpenWater, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.today_open_water)) }
-    }
-}

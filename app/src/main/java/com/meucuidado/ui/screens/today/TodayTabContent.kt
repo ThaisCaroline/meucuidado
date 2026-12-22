@@ -36,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -200,6 +201,12 @@ fun TodayTabContent(
                 onDismiss = { showSporadicDialog = false }
             )
         }
+        FilledTonalButton(onClick = onOpenMeals, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Restaurant, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.today_open_meals_plan))
+        }
+
 
         // ── Hidratação do dia ─────────────────────────────────────────────────
         SectionHeader(stringResource(R.string.today_water_section))
@@ -210,7 +217,11 @@ fun TodayTabContent(
             onAdd    = { ml -> viewModel.addWater(petId, ml) }
         )
 
-        TodayMoreRow(onOpenMeals = onOpenMeals, onOpenWater = onOpenWater)
+        FilledTonalButton(onClick = onOpenWater, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.WaterDrop, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.today_open_water_history))
+        }
 
         AdBanner()
         Spacer(Modifier.height(16.dp))

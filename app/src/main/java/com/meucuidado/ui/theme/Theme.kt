@@ -32,17 +32,17 @@ private val MeuCuidadoColorScheme = lightColorScheme(
     // onPrimaryContainer: texto em cima do primaryContainer
     onPrimaryContainer = LilacDark,
 
-    // secondary: cor de destaque secundária — badges, chips, ações alternativas
-    secondary = Amber,
+    // secondary: também lilás (identidade da marca) — chips marcados, barra de baixo e cards de destaque
+    secondary = Lilac,
 
     // onSecondary: texto em cima do secondary
-    onSecondary = CharcoalGray,
+    onSecondary = WarmWhite,
 
     // secondaryContainer: versão suave do secondary
-    secondaryContainer = AmberLight,
+    secondaryContainer = LilacLight,
 
     // onSecondaryContainer: texto em cima do secondaryContainer
-    onSecondaryContainer = AmberDark,
+    onSecondaryContainer = LilacDark,
 
     // tertiary: terceira cor — usada para sucesso e indicadores positivos
     tertiary = GreenSage,
