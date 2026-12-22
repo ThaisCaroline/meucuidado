@@ -17,6 +17,10 @@ class MeasurementRepository @Inject constructor(
 
     fun getByType(petId: Long, type: String): Flow<List<MeasurementEntity>> = dao.getByType(petId, type)
 
+    fun getRecent(petId: Long, type: String, since: Long): Flow<List<MeasurementEntity>> = dao.getByTypeSince(petId, type, since)
+
+    fun countBefore(petId: Long, type: String, before: Long): Flow<Int> = dao.countBefore(petId, type, before)
+
     suspend fun getForPeriod(petId: Long, startDate: Long, endDate: Long): List<MeasurementEntity> =
         dao.getForPeriod(petId, startDate, endDate)
 

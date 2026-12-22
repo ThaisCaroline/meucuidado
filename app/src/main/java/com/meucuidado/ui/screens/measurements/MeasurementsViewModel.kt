@@ -6,6 +6,7 @@ import com.meucuidado.data.db.entity.MeasurementEntity
 import com.meucuidado.data.db.entity.MeasurementReminderEntity
 import com.meucuidado.data.repository.MeasurementRepository
 import com.meucuidado.domain.GlucoseContext
+import com.meucuidado.domain.HistoryWindow
 import com.meucuidado.domain.MeasurementLimits
 import com.meucuidado.domain.MeasurementRules
 import com.meucuidado.domain.MeasurementType
@@ -24,6 +25,7 @@ data class MeasurementsUiState(
     val type: MeasurementType = MeasurementType.GLUCOSE,
     val records: List<MeasurementEntity> = emptyList(),   // cronológico (mais antigo primeiro)
     val reminders: List<MeasurementReminderEntity> = emptyList(),
+    val hasOlder: Boolean = false,                         // existem medições além da janela de 12 meses
     val isLoading: Boolean = true
 )
 
@@ -41,11 +43,14 @@ class MeasurementsViewModel @Inject constructor(
 
     val state: StateFlow<MeasurementsUiState> = combine(petId, type) { p, t -> p to t }
         .flatMapLatest { (p, t) ->
+            // Janela de 12 meses (lista, gráfico e médias do app); o que é mais antigo fica no banco e nos relatórios
+            val cutoff = HistoryWindow.cutoff()
             combine(
-                repository.getByType(p, t.code),
-                repository.getReminders(p, t.code)
-            ) { records, reminders ->
-                MeasurementsUiState(type = t, records = records, reminders = reminders, isLoading = false)
+                repository.getRecent(p, t.code, cutoff),
+                repository.getReminders(p, t.code),
+                repository.countBefore(p, t.code, cutoff)
+            ) { records, reminders, olderCount ->
+                MeasurementsUiState(type = t, records = records, reminders = reminders, hasOlder = olderCount > 0, isLoading = false)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MeasurementsUiState())

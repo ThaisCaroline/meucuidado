@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import com.meucuidado.data.repository.HealthRepository
 import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.domain.HistoryWindow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,7 @@ import javax.inject.Inject
 
 data class WeightHistoryUiState(
     val records: List<WeightRecordEntity> = emptyList(),
+    val hasOlder: Boolean = false,                       // há pesagens além dos últimos 12 meses
     val isLoading: Boolean = true
 )
 
@@ -33,8 +36,12 @@ class WeightHistoryViewModel @Inject constructor(
     fun load(petId: Long) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            healthRepository.getAllWeightRecords(petId).collect { records ->
-                _state.update { it.copy(records = records, isLoading = false) }
+            val cutoff = HistoryWindow.cutoff()
+            combine(
+                healthRepository.getWeightRecordsSince(petId, cutoff),
+                healthRepository.countWeightsBefore(petId, cutoff)
+            ) { records, older -> records to (older > 0) }.collect { (records, hasOlder) ->
+                _state.update { it.copy(records = records, hasOlder = hasOlder, isLoading = false) }
             }
         }
     }

@@ -62,7 +62,7 @@ private enum class ChartPeriod(val days: Int?, val labelRes: Int) {
     D7(7, R.string.report_period_7d),
     D30(30, R.string.report_period_30d),
     D90(90, R.string.report_period_90d),
-    ALL(null, R.string.report_period_all)
+    Y1(365, R.string.report_period_1y)
 }
 
 // Tela do gráfico ampliado: botões de período e, tocando (ou arrastando) sobre o gráfico, mostra a medição mais próxima.

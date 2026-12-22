@@ -285,6 +285,15 @@ fun MeasurementsScreen(
                 )
             }
 
+            // Aviso: o app mostra só os últimos 12 meses; o resto continua guardado e vai nos relatórios
+            if (state.hasOlder) {
+                Text(
+                    stringResource(R.string.history_limit_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             // Atalho para os outros registros de saúde (peso, exames e diário)
             onOpenHealth?.let { open ->
                 Card(

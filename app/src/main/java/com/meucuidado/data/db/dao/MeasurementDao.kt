@@ -29,6 +29,13 @@ interface MeasurementDao {
     @Query("SELECT * FROM measurements WHERE petId = :petId AND measuredAt BETWEEN :start AND :end ORDER BY measuredAt ASC, id ASC")
     fun getForDayFlow(petId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>>
 
+    // Só a janela recente (lista e gráfico do app) + quantos existem antes dela
+    @Query("SELECT * FROM measurements WHERE petId = :petId AND type = :type AND measuredAt >= :since ORDER BY measuredAt ASC, id ASC")
+    fun getByTypeSince(petId: Long, type: String, since: Long): Flow<List<MeasurementEntity>>
+
+    @Query("SELECT COUNT(*) FROM measurements WHERE petId = :petId AND type = :type AND measuredAt < :before")
+    fun countBefore(petId: Long, type: String, before: Long): Flow<Int>
+
     @Query("SELECT * FROM measurements")
     suspend fun getAllForBackup(): List<MeasurementEntity>
 

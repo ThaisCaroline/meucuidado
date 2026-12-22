@@ -42,7 +42,7 @@ class DebugSeedReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                seed()
+                if (intent.getBooleanExtra("older", false)) seedOlder() else seed()
             } catch (e: Exception) {
                 Log.e(TAG, "falhou", e)
             } finally {
@@ -144,5 +144,20 @@ class DebugSeedReceiver : BroadcastReceiver() {
         }
 
         Log.i(TAG, "populado: 31 dias no perfil ${pet.name}")
+    }
+
+    // Registros ANTIGOS (13 a 18 meses atrás) para testar o limite de 12 meses das telas.
+    // Uso: adb shell am broadcast -n com.meucuidado.debug/com.meucuidado.debug.DebugSeedReceiver --ez older true
+    private suspend fun seedOlder() {
+        val pet = db.petDao().getAllOnce().firstOrNull() ?: return
+        val rnd = Random(7)
+        for (week in 0 until 24) {
+            val daysAgo = 400 + week * 7   // ~13 a ~18 meses
+            db.measurementDao().insert(MeasurementEntity(petId = pet.id, type = "GLUCOSE", measuredAt = at(daysAgo, 7), value = rnd.nextInt(85, 140), context = "FASTING"))
+            db.measurementDao().insert(MeasurementEntity(petId = pet.id, type = "PRESSURE", measuredAt = at(daysAgo, 8), value = rnd.nextInt(112, 150), value2 = rnd.nextInt(70, 95)))
+            if (week % 4 == 0) db.healthDao().insertEntry(HealthEntryEntity(petId = pet.id, registeredAt = at(daysAgo, 21), observations = "Anotação antiga (teste)."))
+            if (week % 3 == 0) db.healthDao().insertWeightRecord(WeightRecordEntity(petId = pet.id, date = at(daysAgo, 0), weightKg = 74.0 - week * 0.1))
+        }
+        Log.i(TAG, "registros antigos criados")
     }
 }

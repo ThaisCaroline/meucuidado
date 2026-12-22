@@ -19,6 +19,13 @@ interface HealthDao {
     @Query("SELECT * FROM health_entries WHERE petId = :petId ORDER BY registeredAt DESC")
     fun getAllEntries(petId: Long): Flow<List<HealthEntryEntity>>
 
+    // Janela recente do diário (lista do app) e quantas entradas existem antes dela
+    @Query("SELECT * FROM health_entries WHERE petId = :petId AND registeredAt >= :since ORDER BY registeredAt DESC")
+    fun getEntriesSince(petId: Long, since: Long): Flow<List<HealthEntryEntity>>
+
+    @Query("SELECT COUNT(*) FROM health_entries WHERE petId = :petId AND registeredAt < :before")
+    fun countEntriesBefore(petId: Long, before: Long): Flow<Int>
+
     // Busca entradas de um período específico — para o relatório
     @Query("""
         SELECT * FROM health_entries
@@ -57,6 +64,13 @@ interface HealthDao {
     // mostrar a evolução da esquerda para a direita
     @Query("SELECT * FROM weight_records WHERE petId = :petId ORDER BY date ASC")
     fun getAllWeightRecords(petId: Long): Flow<List<WeightRecordEntity>>
+
+    // Janela recente do histórico de peso (tela do app) e quantos registros existem antes dela
+    @Query("SELECT * FROM weight_records WHERE petId = :petId AND date >= :since ORDER BY date ASC")
+    fun getWeightRecordsSince(petId: Long, since: Long): Flow<List<WeightRecordEntity>>
+
+    @Query("SELECT COUNT(*) FROM weight_records WHERE petId = :petId AND date < :before")
+    fun countWeightsBefore(petId: Long, before: Long): Flow<Int>
 
     // Busca o peso mais recente — exibido no perfil do pet
     @Query("SELECT * FROM weight_records WHERE petId = :petId ORDER BY date DESC, id DESC LIMIT 1")

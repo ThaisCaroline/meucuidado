@@ -185,6 +185,14 @@ fun WeightHistoryScreen(
                 }
             }
 
+            if (state.hasOlder) {
+                Text(
+                    stringResource(R.string.history_limit_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             AdBanner()
             Spacer(Modifier.height(16.dp))
         }

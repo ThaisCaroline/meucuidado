@@ -79,4 +79,6 @@
 
     <string name="today_open_meals_plan">Meal plan</string>
     <string name="today_open_water_history">Water history</string>
+
+    <string name="history_limit_note">Showing the last 12 months. Older records are still saved and appear in the reports.</string>
 </resources>

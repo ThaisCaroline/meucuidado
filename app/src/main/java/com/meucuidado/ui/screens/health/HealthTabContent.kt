@@ -211,6 +211,16 @@ fun HealthTabContent(
             }
         }
 
+        if (state.hasOlderEntries) {
+            item {
+                Text(
+                    stringResource(R.string.history_limit_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
         item { AdBanner() }
         item { Spacer(Modifier.height(16.dp)) }
     }
