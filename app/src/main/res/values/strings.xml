@@ -58,7 +58,7 @@
     <string name="tab_water">Água</string>
     <string name="tab_health">Saúde</string>
     <string name="dashboard_edit_pet_cd">Editar perfil</string>
-    <string name="dashboard_vaccines_cd">Eventos</string>
+    <string name="dashboard_vaccines_cd">Lembretes</string>
     <string name="dashboard_report_cd">Relatório</string>
 
     <!-- ── Aba Hoje ──────────────────────────────────────────── -->
@@ -66,7 +66,7 @@
     <string name="today_meals_section">Refeições hoje</string>
     <string name="today_water_section">Hidratação hoje</string>
     <string name="today_no_doses">Nenhuma dose programada para hoje.</string>
-    <string name="today_no_meal_plan">Nenhum plano alimentar configurado.\nConfigure na aba Refeições.</string>
+    <string name="today_no_meal_plan">Nenhum plano alimentar configurado.\nToque em Refeições, logo abaixo, para configurar.</string>
     <string name="today_snack_default">Lanche</string>
     <string name="today_remove_extra_cd">Remover extra</string>
     <string name="today_add_extra">+ Extra</string>
@@ -275,10 +275,10 @@
     <string name="dialog_delete_water_config_msg">A configuração de água e os lembretes serão removidos. Os registros do histórico serão mantidos.</string>
 
     <!-- ── Vacinas ────────────────────────────────────────────── -->
-    <string name="vaccine_list_title">Eventos</string>
+    <string name="vaccine_list_title">Lembretes</string>
     <string name="vaccine_list_add_cd">Adicionar</string>
     <string name="vaccine_list_empty">Nenhum evento por aqui ainda.</string>
-    <string name="vaccine_list_empty_hint">Toque em + para registrar ou agendar consultas, exames e outros eventos.</string>
+    <string name="vaccine_list_empty_hint">Toque em "Criar lembrete" para ser avisada de uma consulta, um exame ou outro compromisso.</string>
     <string name="vaccine_section_vaccines">Vacinas</string>
     <string name="vaccine_section_dewormers">Vermífugos</string>
     <string name="vaccine_alerts_on_cd">Alertas ativos</string>

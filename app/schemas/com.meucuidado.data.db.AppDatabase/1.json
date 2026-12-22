@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "30f650674917a8028ebed0729e2fa8cd",
+    "identityHash": "33a4c008cf3aab25b4457167378d3ada",
     "entities": [
       {
         "tableName": "pets",
@@ -1205,7 +1205,7 @@
       },
       {
         "tableName": "measurements",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `petId` INTEGER NOT NULL, `type` TEXT NOT NULL, `measuredAt` INTEGER NOT NULL, `value` INTEGER NOT NULL, `value2` INTEGER, `pulse` INTEGER, `context` TEXT, `notes` TEXT, FOREIGN KEY(`petId`) REFERENCES `pets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `petId` INTEGER NOT NULL, `type` TEXT NOT NULL, `measuredAt` INTEGER NOT NULL, `value` INTEGER NOT NULL, `value2` INTEGER, `pulse` INTEGER, `context` TEXT, `notes` TEXT, `reminderId` INTEGER, FOREIGN KEY(`petId`) REFERENCES `pets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -1259,6 +1259,12 @@
             "fieldPath": "notes",
             "columnName": "notes",
             "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "reminderId",
+            "columnName": "reminderId",
+            "affinity": "INTEGER",
             "notNull": false
           }
         ],
@@ -1365,7 +1371,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '30f650674917a8028ebed0729e2fa8cd')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33a4c008cf3aab25b4457167378d3ada')"
     ]
   }
 }

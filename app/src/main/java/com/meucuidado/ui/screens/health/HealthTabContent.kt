@@ -62,7 +62,7 @@ fun HealthTabContent(
     onEditEntry: (Long) -> Unit,
     onWeightHistory: () -> Unit,
     onDocuments: () -> Unit = {},
-    onMeasurements: () -> Unit = {},
+    onMeasurements: (() -> Unit)? = null,   // null = esconde o atalho (Medições agora é uma aba)
     modifier: Modifier = Modifier,
     viewModel: HealthViewModel = hiltViewModel()
 ) {
@@ -93,11 +93,12 @@ fun HealthTabContent(
         }
 
         // Atalho para medições: glicemia, pressão arterial e batimentos
+        if (onMeasurements != null) {
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onMeasurements),
+                    .clickable(onClick = { onMeasurements?.invoke() }),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Row(
@@ -128,6 +129,7 @@ fun HealthTabContent(
                     )
                 }
             }
+        }
         }
 
         // Atalho para a tela de exames e documentos (PDF)

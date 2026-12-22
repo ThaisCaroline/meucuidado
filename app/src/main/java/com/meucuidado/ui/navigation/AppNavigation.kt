@@ -27,6 +27,12 @@ import com.meucuidado.ui.screens.report.ReportScreen
 import com.meucuidado.ui.screens.settings.ManageDataScreen
 import com.meucuidado.ui.screens.report.ReportHubScreen
 import com.meucuidado.domain.ReportArea
+import com.meucuidado.ui.components.SubScreen
+import com.meucuidado.ui.screens.feeding.FeedingTabContent
+import com.meucuidado.ui.screens.water.WaterTabContent
+import com.meucuidado.ui.screens.health.HealthTabContent
+import androidx.compose.ui.res.stringResource
+import com.meucuidado.R
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
 import com.meucuidado.ui.screens.documents.PetDocumentsScreen
 import com.meucuidado.ui.screens.vaccine.VaccineListScreen
@@ -52,6 +58,9 @@ object Routes {
     const val MEASUREMENTS   = "measurements/{petId}"   // glicemia, pressão, batimentos
     const val REPORT         = "report/{petId}"          // tela inicial dos relatórios
     const val REPORT_AREA    = "report/{petId}/{area}"   // relatório de uma área
+    const val MEALS          = "meals/{petId}"           // plano e consumo das refeições
+    const val WATER          = "water/{petId}"           // água
+    const val HEALTH         = "health/{petId}"          // peso, exames e diário
     const val PRIVACY_POLICY = "privacy_policy"           // política de privacidade
     const val SETTINGS       = "settings"                  // configurações / backup
     const val MANAGE_DATA    = "manage_data"               // limpar histórico dos relatórios
@@ -79,6 +88,9 @@ object Routes {
     fun measurements(petId: Long)     = "measurements/$petId"
     fun report(petId: Long)           = "report/$petId"
     fun reportArea(petId: Long, area: String) = "report/$petId/$area"
+    fun meals(petId: Long)            = "meals/$petId"
+    fun water(petId: Long)            = "water/$petId"
+    fun health(petId: Long)           = "health/$petId"
     fun vaccineList(petId: Long)      = "vaccine_list/$petId"
     fun vaccineForm(petId: Long, vaccineId: Long? = null) =
         if (vaccineId != null) "vaccine_form/$petId?vaccineId=$vaccineId"
@@ -189,30 +201,13 @@ fun AppNavigation(
                 onAddMedication      = { navController.navigate(Routes.medForm(petId)) },
                 onScanPrescription   = { navController.navigate(Routes.prescriptionScan(petId)) },
                 onEditMedication     = { medId -> navController.navigate(Routes.medForm(petId, medId)) },
-                onConfigureMealPlan  = { planId -> navController.navigate(Routes.mealPlan(petId, planId)) },
-                onConfigureWater     = { navController.navigate(Routes.waterConfig(petId)) },
-                onNewHealthEntry     = { navController.navigate(Routes.healthEntry(petId)) },
-                onEditHealthEntry    = { navController.navigate(Routes.healthEntry(petId, it)) },
-                onWeightHistory      = { navController.navigate(Routes.weightHistory(petId)) },
-                onReport             = { navController.navigate(Routes.report(petId)) },
-                onVaccines           = { navController.navigate(Routes.vaccineList(petId)) },
-                onDocuments          = { navController.navigate(Routes.petDocuments(petId)) },
-                onMeasurements       = { navController.navigate(Routes.measurements(petId)) },
+                onOpenMeals          = { navController.navigate(Routes.meals(petId)) },
+                onOpenWater          = { navController.navigate(Routes.water(petId)) },
+                onOpenHealth         = { navController.navigate(Routes.health(petId)) },
+                onAddVaccine         = { navController.navigate(Routes.vaccineForm(petId)) },
+                onEditVaccine        = { vaccineId -> navController.navigate(Routes.vaccineForm(petId, vaccineId)) },
+                onOpenReportArea     = { area -> navController.navigate(Routes.reportArea(petId, area.code)) },
                 onOpenPaywall        = {}
-            )
-        }
-
-        // ── Lista de vacinas e vermífugos ─────────────────────────────────────
-        composable(
-            route = Routes.VACCINE_LIST,
-            arguments = listOf(navArgument("petId") { type = NavType.LongType })
-        ) { entry ->
-            val petId = entry.arguments!!.getLong("petId")
-            VaccineListScreen(
-                petId          = petId,
-                onNavigateBack = { navController.popBackStack() },
-                onAddVaccine   = { navController.navigate(Routes.vaccineForm(petId)) },
-                onEditVaccine  = { vaccineId -> navController.navigate(Routes.vaccineForm(petId, vaccineId)) }
             )
         }
 
@@ -330,28 +325,52 @@ fun AppNavigation(
             )
         }
 
-        // ── Medições: glicemia, pressão e batimentos ──────────────────────
+        // ── Refeições, água e saúde (peso, exames, diário): deixaram de ser abas ──
         composable(
-            route = Routes.MEASUREMENTS,
+            route = Routes.MEALS,
             arguments = listOf(navArgument("petId") { type = NavType.LongType })
         ) { entry ->
             val petId = entry.arguments!!.getLong("petId")
-            MeasurementsScreen(
-                petId          = petId,
-                onNavigateBack = { navController.popBackStack() }
-            )
+            SubScreen(title = stringResource(R.string.tab_meals), onBack = { navController.popBackStack() }) { mod ->
+                FeedingTabContent(
+                    petId = petId,
+                    onConfigurePlan = { planId -> navController.navigate(Routes.mealPlan(petId, planId)) },
+                    onOpenPaywall = {},
+                    modifier = mod
+                )
+            }
         }
 
-        // ── Relatórios: tela inicial (escolher a área) ────────────────────────
         composable(
-            route = Routes.REPORT,
+            route = Routes.WATER,
             arguments = listOf(navArgument("petId") { type = NavType.LongType })
         ) { entry ->
             val petId = entry.arguments!!.getLong("petId")
-            ReportHubScreen(
-                onNavigateBack = { navController.popBackStack() },
-                onOpenArea     = { area -> navController.navigate(Routes.reportArea(petId, area.code)) }
-            )
+            SubScreen(title = stringResource(R.string.tab_water), onBack = { navController.popBackStack() }) { mod ->
+                WaterTabContent(
+                    petId = petId,
+                    onConfigureWater = { navController.navigate(Routes.waterConfig(petId)) },
+                    modifier = mod
+                )
+            }
+        }
+
+        composable(
+            route = Routes.HEALTH,
+            arguments = listOf(navArgument("petId") { type = NavType.LongType })
+        ) { entry ->
+            val petId = entry.arguments!!.getLong("petId")
+            SubScreen(title = stringResource(R.string.tab_health), onBack = { navController.popBackStack() }) { mod ->
+                HealthTabContent(
+                    petId = petId,
+                    onNewEntry = { navController.navigate(Routes.healthEntry(petId)) },
+                    onEditEntry = { navController.navigate(Routes.healthEntry(petId, it)) },
+                    onWeightHistory = { navController.navigate(Routes.weightHistory(petId)) },
+                    onDocuments = { navController.navigate(Routes.petDocuments(petId)) },
+                    onMeasurements = null,
+                    modifier = mod
+                )
+            }
         }
 
         // ── Relatório de uma área (medicação, água, medições...) ──────────────

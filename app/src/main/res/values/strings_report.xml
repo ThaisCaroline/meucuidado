@@ -153,8 +153,8 @@
     <string name="report_area_weight_desc">Evolução do peso</string>
     <string name="report_area_diary">Diário de saúde</string>
     <string name="report_area_diary_desc">Anotações e fotos</string>
-    <string name="report_area_events">Eventos</string>
-    <string name="report_area_events_desc">Consultas, exames e outros</string>
+    <string name="report_area_events">Consultas e exames</string>
+    <string name="report_area_events_desc">Lembretes de consultas, exames e outros</string>
     <string name="report_hub_title">Relatórios</string>
     <string name="report_hub_hint">Escolha qual relatório você quer ver ou compartilhar.</string>
     <string name="report_measure_types_label">Incluir no relatório:</string>
@@ -210,4 +210,20 @@
     <string name="report_tbl_range">Faixa</string>
     <string name="report_tbl_notes">Observação</string>
     <string name="report_table_more_text">... e mais %1$d medições na tabela completa do PDF.</string>
+
+    <!-- Nova barra de baixo e aba Hoje -->
+    <string name="tab_measurements">Medições</string>
+    <string name="tab_reminders">Lembretes</string>
+    <string name="tab_reports">Relatórios</string>
+    <string name="measure_register_btn">Registrar medição</string>
+    <string name="measure_more_health_title">Peso, exames e diário de saúde</string>
+    <string name="measure_more_health_desc">Histórico de peso, exames em PDF e anotações do dia a dia</string>
+    <string name="reminder_create_btn">Criar lembrete</string>
+    <string name="today_measure_section">Medições</string>
+    <string name="today_measure_none">Ainda sem medições. Registre a primeira para ver o histórico e o gráfico.</string>
+    <string name="today_next_reminder_section">Próximo lembrete</string>
+    <string name="today_no_reminder">Nenhum lembrete de consulta ou exame.</string>
+    <string name="today_see_reminders">Ver lembretes</string>
+    <string name="today_open_meals">Refeições</string>
+    <string name="today_open_water">Água</string>
 </resources>

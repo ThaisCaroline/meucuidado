@@ -60,4 +60,15 @@
     <string name="measure_status_normal_short">Na faixa</string>
     <string name="measure_status_elevated_short">Pouco acima</string>
     <string name="measure_status_high_short">Acima</string>
+
+    <string name="measure_last_days">Últimos %1$d dias</string>
+    <string name="measure_none_recent">Nenhuma medição nos últimos %1$d dias.</string>
+    <string name="measure_month_count">%1$s · %2$d medições</string>
+    <string name="measure_month_open_cd">Abrir o mês</string>
+    <string name="measure_month_close_cd">Fechar o mês</string>
+
+    <string name="today_measures_section">Medições hoje</string>
+    <string name="today_no_measure_slots">Nenhum horário de medição. Crie em Medições, em "Lembretes para medir", ou use a medição avulsa.</string>
+    <string name="today_add_measure">Medição avulsa</string>
+    <string name="today_pick_measure_type">O que você mediu?</string>
 </resources>

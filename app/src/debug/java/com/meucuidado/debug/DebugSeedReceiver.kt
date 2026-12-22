@@ -138,6 +138,11 @@ class DebugSeedReceiver : BroadcastReceiver() {
         db.vaccineDao().insert(VaccineEntity(petId = pid, type = "APPOINTMENT", name = "Consulta cardiologista (teste)", administeredAt = at(10, 15), nextDueDate = at(-20, 15), notes = "Manter a dose atual.", reminderEnabled = false))
         db.vaccineDao().insert(VaccineEntity(petId = pid, type = "EXAM", name = "Hemograma (teste)", administeredAt = at(15, 8), nextDueDate = null, notes = null, reminderEnabled = false))
 
+        // Horários de "Lembretes para medir" (sem alarme): alguns cumpridos pelos dados de hoje, outros pendentes
+        listOf("GLUCOSE" to "07:00", "PRESSURE" to "07:30", "GLUCOSE" to "14:30", "HEART_RATE" to "21:00", "PRESSURE" to "23:00").forEach { (type, time) ->
+            db.measurementDao().insertReminder(com.meucuidado.data.db.entity.MeasurementReminderEntity(petId = pid, type = type, timeOfDay = time))
+        }
+
         Log.i(TAG, "populado: 31 dias no perfil ${pet.name}")
     }
 }

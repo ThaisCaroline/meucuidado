@@ -1,5 +1,6 @@
 package com.meucuidado.ui.screens.measurements
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -92,7 +95,9 @@ private fun timeFormat() = SimpleDateFormat("HH:mm", Locale.getDefault())
 @Composable
 fun MeasurementsScreen(
     petId: Long,
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
+    embedded: Boolean = false,                 // true = dentro da aba (sem barra de título)
+    onOpenHealth: (() -> Unit)? = null,        // atalho para peso, exames e diário
     viewModel: MeasurementsViewModel = hiltViewModel()
 ) {
     LaunchedEffect(petId) { viewModel.load(petId) }
@@ -101,7 +106,9 @@ fun MeasurementsScreen(
     var showReminderDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        contentWindowInsets = if (embedded) androidx.compose.foundation.layout.WindowInsets(0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
+            if (!embedded)
             TopAppBar(
                 title = { Text(stringResource(R.string.measure_title)) },
                 navigationIcon = {
@@ -136,6 +143,13 @@ fun MeasurementsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Spacer(Modifier.height(4.dp))
+            // Na aba, o botão de registrar fica sempre à vista (não só no "+" da barra)
+            if (embedded) {
+                Button(onClick = { showAddDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Text(stringResource(R.string.measure_register_btn))
+                }
+            }
 
             // Seletor do tipo de medição
             FlowRow(
@@ -187,21 +201,9 @@ fun MeasurementsScreen(
                     }
                 }
 
-                HorizontalDivider()
-
-                Text(
-                    stringResource(R.string.measure_records_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                state.records.reversed().forEach { record ->
-                    MeasurementRow(record = record, onDelete = { viewModel.deleteMeasurement(record.id) })
-                }
             }
 
-            HorizontalDivider()
-
-            // Lembretes de medir (do tipo selecionado)
+            // Lembretes para medir: logo depois do gráfico (criar e ligar/desligar horários)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -253,6 +255,39 @@ fun MeasurementsScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+
+            if (state.records.isNotEmpty()) {
+                HorizontalDivider()
+
+                Text(
+                    stringResource(R.string.measure_records_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                RecordsSection(
+                    type = state.type,
+                    records = state.records,
+                    onDelete = { viewModel.deleteMeasurement(it) }
+                )
+            }
+
+            // Atalho para os outros registros de saúde (peso, exames e diário)
+            onOpenHealth?.let { open ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = open),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.measure_more_health_title), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(R.string.measure_more_health_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -509,7 +544,7 @@ private fun digitsOnly(raw: String): String =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddMeasurementDialog(
+internal fun AddMeasurementDialog(
     type: MeasurementType,
     onConfirm: (Int?, Int?, Int?, GlucoseContext, String) -> Unit,
     onDismiss: () -> Unit
@@ -679,4 +714,73 @@ private fun AddReminderDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
+}
+
+// ── Lista de registros: últimos 15 dias abertos; meses anteriores recolhidos ──────────────
+
+private const val RECENT_DAYS = 7
+
+@Composable
+private fun RecordsSection(
+    type: MeasurementType,
+    records: List<MeasurementEntity>,   // cronológico (mais antiga primeiro)
+    onDelete: (Long) -> Unit
+) {
+    val cutoff = remember(records) {
+        java.util.Calendar.getInstance().apply {
+            add(java.util.Calendar.DAY_OF_YEAR, -(RECENT_DAYS - 1))
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+    }
+    val recent = remember(records, cutoff) { records.filter { it.measuredAt >= cutoff }.asReversed() }
+    val olderByMonth = remember(records, cutoff) {
+        val keyFmt = SimpleDateFormat("yyyy-MM", Locale.US)
+        records.filter { it.measuredAt < cutoff }
+            .groupBy { keyFmt.format(Date(it.measuredAt)) }
+            .toSortedMap(compareByDescending { it })
+    }
+    // Meses abertos pela pessoa (chave inclui o tipo para não misturar glicemia com pressão)
+    var openMonths by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(setOf<String>()) }
+    val monthLabelFmt = remember { SimpleDateFormat("LLLL yyyy", Locale.getDefault()) }
+
+    Text(
+        stringResource(R.string.measure_last_days, RECENT_DAYS),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    if (recent.isEmpty()) {
+        Text(
+            stringResource(R.string.measure_none_recent, RECENT_DAYS),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+    recent.forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }) }
+
+    olderByMonth.forEach { (monthKey, list) ->
+        val id = "${type.code}:$monthKey"
+        val open = id in openMonths
+        val label = monthLabelFmt.format(Date(list.first().measuredAt)).replaceFirstChar { it.uppercase() }
+        Card(
+            modifier = Modifier.fillMaxWidth().clickable { openMonths = if (open) openMonths - id else openMonths + id },
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f))
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.measure_month_count, label, list.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = stringResource(if (open) R.string.measure_month_close_cd else R.string.measure_month_open_cd)
+                )
+            }
+        }
+        if (open) list.asReversed().forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }) }
+    }
 }

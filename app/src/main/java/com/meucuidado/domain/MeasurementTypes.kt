@@ -81,3 +81,21 @@ object MeasurementRanges {
         else -> RangeStatus.HIGH
     }
 }
+
+// Regra de validação única (tela de Medições e seção "Medições hoje" usam a mesma)
+object MeasurementRules {
+    fun isValid(type: MeasurementType, value: Int?, value2: Int?, pulse: Int?): Boolean {
+        if (value == null) return false
+        return when (type) {
+            MeasurementType.GLUCOSE ->
+                value in MeasurementLimits.GLUCOSE_MIN..MeasurementLimits.GLUCOSE_MAX
+            MeasurementType.PRESSURE ->
+                value in MeasurementLimits.SYSTOLIC_MIN..MeasurementLimits.SYSTOLIC_MAX &&
+                    value2 != null && value2 in MeasurementLimits.DIASTOLIC_MIN..MeasurementLimits.DIASTOLIC_MAX &&
+                    value2 < value &&
+                    (pulse == null || pulse in MeasurementLimits.HEART_MIN..MeasurementLimits.HEART_MAX)
+            MeasurementType.HEART_RATE ->
+                value in MeasurementLimits.HEART_MIN..MeasurementLimits.HEART_MAX
+        }
+    }
+}

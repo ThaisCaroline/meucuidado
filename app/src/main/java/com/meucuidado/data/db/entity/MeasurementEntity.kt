@@ -42,5 +42,8 @@ data class MeasurementEntity(
     // Só para glicemia: FASTING, BEFORE_MEAL, AFTER_MEAL ou OTHER
     val context: String? = null,
 
-    val notes: String? = null
+    val notes: String? = null,
+
+    // Horário de "Lembretes para medir" que esta medição cumpriu (quando registrada pelo cartão da aba Hoje)
+    val reminderId: Long? = null
 )

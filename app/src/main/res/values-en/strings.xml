@@ -58,7 +58,7 @@
     <string name="tab_water">Water</string>
     <string name="tab_health">Health</string>
     <string name="dashboard_edit_pet_cd">Edit profile</string>
-    <string name="dashboard_vaccines_cd">Events</string>
+    <string name="dashboard_vaccines_cd">Reminders</string>
     <string name="dashboard_report_cd">Report</string>
 
     <!-- ── Today tab ─────────────────────────────────────────── -->
@@ -66,7 +66,7 @@
     <string name="today_meals_section">Meals today</string>
     <string name="today_water_section">Hydration today</string>
     <string name="today_no_doses">No doses scheduled for today.</string>
-    <string name="today_no_meal_plan">No meal plan configured.\nConfigure it in the Meals tab.</string>
+    <string name="today_no_meal_plan">No meal plan configured.\nTap Meals, just below, to set one up.</string>
     <string name="today_snack_default">Snack</string>
     <string name="today_remove_extra_cd">Remove extra</string>
     <string name="today_add_extra">+ Extra</string>
@@ -275,10 +275,10 @@
     <string name="dialog_delete_water_config_msg">The water configuration and reminders will be removed. Historical records will be kept.</string>
 
     <!-- ── Vaccines ──────────────────────────────────────────── -->
-    <string name="vaccine_list_title">Events</string>
+    <string name="vaccine_list_title">Reminders</string>
     <string name="vaccine_list_add_cd">Add</string>
     <string name="vaccine_list_empty">No events here yet.</string>
-    <string name="vaccine_list_empty_hint">Tap + to log or schedule appointments, exams and other events.</string>
+    <string name="vaccine_list_empty_hint">Tap "Create reminder" to be notified about an appointment, an exam or another commitment.</string>
     <string name="vaccine_section_vaccines">Vaccines</string>
     <string name="vaccine_section_dewormers">Dewormers</string>
     <string name="vaccine_alerts_on_cd">Alerts on</string>

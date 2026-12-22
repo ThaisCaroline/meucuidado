@@ -25,6 +25,10 @@ interface MeasurementDao {
     """)
     suspend fun getForPeriod(petId: Long, startDate: Long, endDate: Long): List<MeasurementEntity>
 
+    // Medições de um intervalo (ex.: hoje), de todos os tipos
+    @Query("SELECT * FROM measurements WHERE petId = :petId AND measuredAt BETWEEN :start AND :end ORDER BY measuredAt ASC, id ASC")
+    fun getForDayFlow(petId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>>
+
     @Query("SELECT * FROM measurements")
     suspend fun getAllForBackup(): List<MeasurementEntity>
 
@@ -38,6 +42,9 @@ interface MeasurementDao {
 
     @Query("SELECT * FROM measurement_reminders WHERE petId = :petId AND type = :type ORDER BY timeOfDay ASC")
     fun getReminders(petId: Long, type: String): Flow<List<MeasurementReminderEntity>>
+
+    @Query("SELECT * FROM measurement_reminders WHERE petId = :petId AND enabled = 1 ORDER BY timeOfDay ASC")
+    fun getEnabledRemindersFor(petId: Long): Flow<List<MeasurementReminderEntity>>
 
     @Query("SELECT * FROM measurement_reminders WHERE id = :id")
     suspend fun getReminderById(id: Long): MeasurementReminderEntity?

@@ -38,11 +38,14 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportHubScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
+    embedded: Boolean = false,   // true = dentro da aba Relatórios (sem barra de título)
     onOpenArea: (ReportArea) -> Unit
 ) {
     Scaffold(
+        contentWindowInsets = if (embedded) androidx.compose.foundation.layout.WindowInsets(0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
+            if (!embedded)
             TopAppBar(
                 title = { Text(stringResource(R.string.report_hub_title)) },
                 navigationIcon = {

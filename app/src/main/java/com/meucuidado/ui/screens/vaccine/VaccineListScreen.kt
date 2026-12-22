@@ -24,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,7 +60,8 @@ import java.util.Locale
 @Composable
 fun VaccineListScreen(
     petId: Long,
-    onNavigateBack: () -> Unit,
+    onNavigateBack: () -> Unit = {},
+    embedded: Boolean = false,   // true = dentro da aba Lembretes (sem barra de título)
     onAddVaccine: () -> Unit,
     onEditVaccine: (Long) -> Unit,
     viewModel: VaccineListViewModel = hiltViewModel()
@@ -86,7 +88,9 @@ fun VaccineListScreen(
     }
 
     Scaffold(
+        contentWindowInsets = if (embedded) androidx.compose.foundation.layout.WindowInsets(0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
+            if (!embedded)
             TopAppBar(
                 title = { Text(stringResource(R.string.vaccine_list_title)) },
                 navigationIcon = {
@@ -105,9 +109,11 @@ fun VaccineListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddVaccine) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.vaccine_list_add_cd))
-            }
+            ExtendedFloatingActionButton(
+                onClick = onAddVaccine,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text(stringResource(R.string.reminder_create_btn)) }
+            )
         }
     ) { innerPadding ->
         if (vaccines.isEmpty()) {

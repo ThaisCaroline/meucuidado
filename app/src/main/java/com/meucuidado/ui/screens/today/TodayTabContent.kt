@@ -69,6 +69,8 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 @Composable
 fun TodayTabContent(
     petId: Long,
+    onOpenMeals: () -> Unit = {},
+    onOpenWater: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel()
 ) {
@@ -116,6 +118,10 @@ fun TodayTabContent(
                 )
             }
         }
+
+
+        // ── Medições de hoje (horários de "Lembretes para medir") ───────────────
+        TodayMeasurementsSection(petId = petId)
 
         // ── Refeições do dia ──────────────────────────────────────────────────
         SectionHeader(stringResource(R.string.today_meals_section))
@@ -203,6 +209,8 @@ fun TodayTabContent(
             targetMl = state.waterTargetMl,
             onAdd    = { ml -> viewModel.addWater(petId, ml) }
         )
+
+        TodayMoreRow(onOpenMeals = onOpenMeals, onOpenWater = onOpenWater)
 
         AdBanner()
         Spacer(Modifier.height(16.dp))

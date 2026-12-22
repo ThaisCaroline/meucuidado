@@ -62,6 +62,15 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.domain.ReportArea
+import com.meucuidado.ui.screens.measurements.MeasurementsScreen
+import com.meucuidado.ui.screens.report.ReportHubScreen
+import com.meucuidado.ui.screens.vaccine.VaccineListScreen
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.Summarize
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Box
 
 private data class DashboardTab(
     val index: Int,
@@ -69,13 +78,14 @@ private data class DashboardTab(
     val icon: @Composable () -> Unit
 )
 
+// Barra de baixo: o que é o diferencial do app (medições, lembretes, relatórios) fica à vista.
+// Refeições, água e saúde (peso, exames, diário) abrem a partir da aba Hoje e da aba Medições.
 private val dashboardTabs = listOf(
-    DashboardTab(0, R.string.tab_today,      { Icon(Icons.Default.Home,            contentDescription = stringResource(R.string.tab_today)) }),
-    DashboardTab(1, R.string.tab_medication, { Icon(Icons.Default.
-    Medication,       contentDescription = stringResource(R.string.tab_medication)) }),
-    DashboardTab(2, R.string.tab_meals,      { Icon(Icons.Default.Restaurant,       contentDescription = stringResource(R.string.tab_meals)) }),
-    DashboardTab(3, R.string.tab_water,      { Icon(Icons.Default.WaterDrop,        contentDescription = stringResource(R.string.tab_water)) }),
-    DashboardTab(4, R.string.tab_health,     { Icon(Icons.Default.Favorite,         contentDescription = stringResource(R.string.tab_health)) })
+    DashboardTab(0, R.string.tab_today,        { Icon(Icons.Default.Home,         contentDescription = stringResource(R.string.tab_today)) }),
+    DashboardTab(1, R.string.tab_medication,   { Icon(Icons.Default.Medication,   contentDescription = stringResource(R.string.tab_medication)) }),
+    DashboardTab(2, R.string.tab_measurements, { Icon(Icons.Default.MonitorHeart, contentDescription = stringResource(R.string.tab_measurements)) }),
+    DashboardTab(3, R.string.tab_reminders,    { Icon(Icons.Default.Event,        contentDescription = stringResource(R.string.tab_reminders)) }),
+    DashboardTab(4, R.string.tab_reports,      { Icon(Icons.Default.Summarize,    contentDescription = stringResource(R.string.tab_reports)) })
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,15 +97,12 @@ fun PetDashboardScreen(
     onAddMedication: () -> Unit = {},
     onScanPrescription: () -> Unit = {},
     onEditMedication: (Long) -> Unit = {},
-    onConfigureMealPlan: (Long?) -> Unit = {},
-    onConfigureWater: () -> Unit = {},
-    onNewHealthEntry: () -> Unit = {},
-    onEditHealthEntry: (Long) -> Unit = {},
-    onWeightHistory: () -> Unit = {},
-    onReport: () -> Unit = {},
-    onVaccines: () -> Unit = {},
-    onDocuments: () -> Unit = {},
-    onMeasurements: () -> Unit = {},
+    onOpenMeals: () -> Unit = {},
+    onOpenWater: () -> Unit = {},
+    onOpenHealth: () -> Unit = {},
+    onAddVaccine: () -> Unit = {},
+    onEditVaccine: (Long) -> Unit = {},
+    onOpenReportArea: (ReportArea) -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     viewModel: PetDashboardViewModel = hiltViewModel()
 ) {
@@ -137,14 +144,6 @@ fun PetDashboardScreen(
                 actions = {
                     IconButton(onClick = { onEditPet(petId) }) {
                         Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.dashboard_edit_pet_cd),
-                            tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                    IconButton(onClick = onVaccines) {
-                        Icon(Icons.Default.Event, contentDescription = stringResource(R.string.dashboard_vaccines_cd),
-                            tint = MaterialTheme.colorScheme.onPrimary)
-                    }
-                    IconButton(onClick = onReport) {
-                        Icon(Icons.Default.Summarize, contentDescription = stringResource(R.string.dashboard_report_cd),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
@@ -203,39 +202,23 @@ fun PetDashboardScreen(
                 }
                 Box(Modifier.weight(1f)) {
                     DashboardTabContent(
-                        selectedTab         = selectedTab,
-                        petId               = petId,
-                        modifier            = Modifier.fillMaxSize(),
-                        onAddMedication     = onAddMedication,
-                        onScanPrescription  = onScanPrescription,
-                        onEditMedication    = onEditMedication,
-                        onConfigureMealPlan = onConfigureMealPlan,
-                        onConfigureWater    = onConfigureWater,
-                        onNewHealthEntry    = onNewHealthEntry,
-                        onEditHealthEntry   = onEditHealthEntry,
-                        onWeightHistory     = onWeightHistory,
-                        onDocuments         = onDocuments,
-                        onMeasurements      = onMeasurements,
-                        onOpenPaywall       = onOpenPaywall
+                        selectedTab = selectedTab, petId = petId, modifier = Modifier.fillMaxSize(),
+                        onSelectTab = { selectedTab = it },
+                        onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
+                        onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
+                        onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
+                        onOpenReportArea = onOpenReportArea, onOpenPaywall = onOpenPaywall
                     )
                 }
             }
         } else {
             DashboardTabContent(
-                selectedTab         = selectedTab,
-                petId               = petId,
-                modifier            = Modifier.padding(innerPadding),
-                onAddMedication     = onAddMedication,
-                onScanPrescription  = onScanPrescription,
-                onEditMedication    = onEditMedication,
-                onConfigureMealPlan = onConfigureMealPlan,
-                onConfigureWater    = onConfigureWater,
-                onNewHealthEntry    = onNewHealthEntry,
-                onEditHealthEntry   = onEditHealthEntry,
-                onWeightHistory     = onWeightHistory,
-                onDocuments         = onDocuments,
-                onMeasurements      = onMeasurements,
-                onOpenPaywall       = onOpenPaywall
+                selectedTab = selectedTab, petId = petId, modifier = Modifier.padding(innerPadding),
+                onSelectTab = { selectedTab = it },
+                onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
+                onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
+                onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
+                onOpenReportArea = onOpenReportArea, onOpenPaywall = onOpenPaywall
             )
         }
     }
@@ -246,20 +229,25 @@ private fun DashboardTabContent(
     selectedTab: Int,
     petId: Long,
     modifier: Modifier = Modifier,
+    onSelectTab: (Int) -> Unit,
     onAddMedication: () -> Unit,
-    onScanPrescription: () -> Unit = {},
+    onScanPrescription: () -> Unit,
     onEditMedication: (Long) -> Unit,
-    onConfigureMealPlan: (Long?) -> Unit,
-    onConfigureWater: () -> Unit,
-    onNewHealthEntry: () -> Unit,
-    onEditHealthEntry: (Long) -> Unit,
-    onWeightHistory: () -> Unit,
-    onDocuments: () -> Unit = {},
-    onMeasurements: () -> Unit = {},
-    onOpenPaywall: () -> Unit = {}
+    onOpenMeals: () -> Unit,
+    onOpenWater: () -> Unit,
+    onOpenHealth: () -> Unit,
+    onAddVaccine: () -> Unit,
+    onEditVaccine: (Long) -> Unit,
+    onOpenReportArea: (ReportArea) -> Unit,
+    onOpenPaywall: () -> Unit
 ) {
     when (selectedTab) {
-        0 -> TodayTabContent(petId = petId, modifier = modifier)
+        0 -> TodayTabContent(
+            petId                 = petId,
+            modifier              = modifier,
+            onOpenMeals           = onOpenMeals,
+            onOpenWater           = onOpenWater
+        )
         1 -> MedicationListScreen(
             petId         = petId,
             modifier      = modifier,
@@ -268,26 +256,24 @@ private fun DashboardTabContent(
             onEditClick   = onEditMedication,
             onOpenPaywall = onOpenPaywall
         )
-        2 -> FeedingTabContent(
-            petId           = petId,
-            onConfigurePlan = { planId -> onConfigureMealPlan(planId) },
-            onOpenPaywall   = onOpenPaywall,
-            modifier        = modifier
-        )
-        3 -> WaterTabContent(
-            petId            = petId,
-            onConfigureWater = onConfigureWater,
-            modifier         = modifier
-        )
-        4 -> HealthTabContent(
-            petId           = petId,
-            onNewEntry      = onNewHealthEntry,
-            onEditEntry     = onEditHealthEntry,
-            onWeightHistory = onWeightHistory,
-            onDocuments     = onDocuments,
-            onMeasurements  = onMeasurements,
-            modifier        = modifier
-        )
+        2 -> Box(modifier) {
+            MeasurementsScreen(
+                petId          = petId,
+                embedded       = true,
+                onOpenHealth   = onOpenHealth
+            )
+        }
+        3 -> Box(modifier) {
+            VaccineListScreen(
+                petId         = petId,
+                embedded      = true,
+                onAddVaccine  = onAddVaccine,
+                onEditVaccine = onEditVaccine
+            )
+        }
+        4 -> Box(modifier) {
+            ReportHubScreen(embedded = true, onOpenArea = onOpenReportArea)
+        }
     }
 }
 

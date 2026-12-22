@@ -7,6 +7,7 @@ import com.meucuidado.data.db.entity.MeasurementReminderEntity
 import com.meucuidado.data.repository.MeasurementRepository
 import com.meucuidado.domain.GlucoseContext
 import com.meucuidado.domain.MeasurementLimits
+import com.meucuidado.domain.MeasurementRules
 import com.meucuidado.domain.MeasurementType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,18 +61,7 @@ class MeasurementsViewModel @Inject constructor(
     ): Boolean {
         val pid = petId.value
         if (pid <= 0 || value == null) return false
-        val ok = when (t) {
-            MeasurementType.GLUCOSE ->
-                value in MeasurementLimits.GLUCOSE_MIN..MeasurementLimits.GLUCOSE_MAX
-            MeasurementType.PRESSURE ->
-                value in MeasurementLimits.SYSTOLIC_MIN..MeasurementLimits.SYSTOLIC_MAX &&
-                    value2 != null && value2 in MeasurementLimits.DIASTOLIC_MIN..MeasurementLimits.DIASTOLIC_MAX &&
-                    value2 < value &&
-                    (pulse == null || pulse in MeasurementLimits.HEART_MIN..MeasurementLimits.HEART_MAX)
-            MeasurementType.HEART_RATE ->
-                value in MeasurementLimits.HEART_MIN..MeasurementLimits.HEART_MAX
-        }
-        if (!ok) return false
+        if (!MeasurementRules.isValid(t, value, value2, pulse)) return false
 
         viewModelScope.launch {
             repository.save(

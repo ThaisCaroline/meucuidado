@@ -20,6 +20,10 @@ class MeasurementRepository @Inject constructor(
     suspend fun getForPeriod(petId: Long, startDate: Long, endDate: Long): List<MeasurementEntity> =
         dao.getForPeriod(petId, startDate, endDate)
 
+    fun getForRange(petId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>> = dao.getForDayFlow(petId, start, end)
+
+    fun getEnabledRemindersFor(petId: Long): Flow<List<MeasurementReminderEntity>> = dao.getEnabledRemindersFor(petId)
+
     suspend fun save(measurement: MeasurementEntity): Long = dao.insert(measurement)
 
     suspend fun delete(id: Long) = dao.delete(id)

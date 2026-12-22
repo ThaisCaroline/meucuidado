@@ -153,8 +153,8 @@
     <string name="report_area_weight_desc">Weight over time</string>
     <string name="report_area_diary">Health diary</string>
     <string name="report_area_diary_desc">Notes and photos</string>
-    <string name="report_area_events">Events</string>
-    <string name="report_area_events_desc">Appointments, exams and others</string>
+    <string name="report_area_events">Appointments and exams</string>
+    <string name="report_area_events_desc">Reminders for appointments, exams and others</string>
     <string name="report_hub_title">Reports</string>
     <string name="report_hub_hint">Choose which report you want to view or share.</string>
     <string name="report_measure_types_label">Include in the report:</string>
@@ -210,4 +210,20 @@
     <string name="report_tbl_range">Range</string>
     <string name="report_tbl_notes">Note</string>
     <string name="report_table_more_text">... and %1$d more measurements in the full table in the PDF.</string>
+
+    <!-- New bottom bar and Today tab -->
+    <string name="tab_measurements">Measurements</string>
+    <string name="tab_reminders">Reminders</string>
+    <string name="tab_reports">Reports</string>
+    <string name="measure_register_btn">Log measurement</string>
+    <string name="measure_more_health_title">Weight, exams and health diary</string>
+    <string name="measure_more_health_desc">Weight history, PDF exams and day-to-day notes</string>
+    <string name="reminder_create_btn">Create reminder</string>
+    <string name="today_measure_section">Measurements</string>
+    <string name="today_measure_none">No measurements yet. Log the first one to see history and chart.</string>
+    <string name="today_next_reminder_section">Next reminder</string>
+    <string name="today_no_reminder">No appointment or exam reminders.</string>
+    <string name="today_see_reminders">See reminders</string>
+    <string name="today_open_meals">Meals</string>
+    <string name="today_open_water">Water</string>
 </resources>

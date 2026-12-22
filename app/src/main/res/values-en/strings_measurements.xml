@@ -60,4 +60,15 @@
     <string name="measure_status_normal_short">In range</string>
     <string name="measure_status_elevated_short">Slightly above</string>
     <string name="measure_status_high_short">Above</string>
+
+    <string name="measure_last_days">Last %1$d days</string>
+    <string name="measure_none_recent">No measurements in the last %1$d days.</string>
+    <string name="measure_month_count">%1$s · %2$d measurements</string>
+    <string name="measure_month_open_cd">Open month</string>
+    <string name="measure_month_close_cd">Close month</string>
+
+    <string name="today_measures_section">Measurements today</string>
+    <string name="today_no_measure_slots">No measurement times. Create them in Measurements, under "Measurement reminders", or log one on its own.</string>
+    <string name="today_add_measure">Extra measurement</string>
+    <string name="today_pick_measure_type">What did you measure?</string>
 </resources>
