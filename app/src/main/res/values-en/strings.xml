@@ -678,7 +678,7 @@
     <string name="scan_review_warning">Please check: some information was not found and was filled in by default.</string>
     <string name="scan_source_label">Prescription text: %1$s</string>
     <!-- Backup: content size -->
-    <string name="settings_backup_size">Current content: %1$s of %2$s (photos and documents).</string>
+    <string name="settings_backup_size">Current content: %1$s of %2$s (photos, documents and records).</string>
     <string name="settings_backup_size_warning">Close to the backup limit. Consider deleting old documents or photos.</string>
 
     <!-- Exams and documents (PDF) -->

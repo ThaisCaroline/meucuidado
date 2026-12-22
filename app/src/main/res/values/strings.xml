@@ -683,7 +683,7 @@
     <string name="scan_review_warning">Confira: parte das informações não foi encontrada e foi preenchida por padrão.</string>
     <string name="scan_source_label">Texto da receita: %1$s</string>
     <!-- Backup: tamanho do conteúdo -->
-    <string name="settings_backup_size">Conteúdo atual: %1$s de %2$s (fotos e documentos).</string>
+    <string name="settings_backup_size">Conteúdo atual: %1$s de %2$s (fotos, documentos e registros).</string>
     <string name="settings_backup_size_warning">Perto do limite do backup. Considere excluir documentos ou fotos antigos.</string>
 
     <!-- Exames e documentos (PDF) -->

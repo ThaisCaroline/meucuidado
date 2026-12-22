@@ -9,6 +9,10 @@ import androidx.room.Query
 @Dao
 interface HistoryDao {
 
+    // Total de linhas dos registros que mais crescem com o tempo (para estimar o tamanho do arquivo de dados do backup)
+    @Query("SELECT (SELECT COUNT(*) FROM medication_logs) + (SELECT COUNT(*) FROM meal_logs) + (SELECT COUNT(*) FROM sporadic_meal_logs) + (SELECT COUNT(*) FROM water_logs) + (SELECT COUNT(*) FROM measurements) + (SELECT COUNT(*) FROM weight_records) + (SELECT COUNT(*) FROM health_entries)")
+    suspend fun countHistoryRows(): Int
+
     // ── Medicação (doses) ───────────────────────────────────────────
     @Query("SELECT COUNT(*) FROM medication_logs WHERE medicationId IN (SELECT id FROM medications WHERE petId IN (:petIds)) AND scheduledAt < :before")
     suspend fun countMedicationLogs(petIds: List<Long>, before: Long): Int

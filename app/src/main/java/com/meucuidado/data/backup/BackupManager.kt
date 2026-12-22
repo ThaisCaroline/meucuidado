@@ -8,6 +8,7 @@ import com.meucuidado.data.db.dao.BackupRestoreDao
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
+import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.dao.PetDao
@@ -64,6 +65,7 @@ class BackupManager @Inject constructor(
     private val vaccineDao: VaccineDao,
     private val petDocumentDao: PetDocumentDao,
     private val measurementDao: MeasurementDao,
+    private val historyDao: HistoryDao,
     private val measurementReminderScheduler: MeasurementReminderScheduler,
     private val vaccineRepository: VaccineRepository,
     private val waterRepository: WaterRepository,
@@ -80,16 +82,20 @@ class BackupManager @Inject constructor(
     companion object {
         private const val MAX_ZIP_ENTRIES = 5_000               // máximo de arquivos no ZIP
         private const val MAX_ENTRY_BYTES = 30L * 1024 * 1024   // 30 MB por arquivo (PDFs são limitados a 20 MB)
+        // O arquivo de dados (data.json) cresce com os anos de registros e tem teto próprio, bem maior que o dos PDFs
+        private const val MAX_DATA_JSON_BYTES = 150L * 1024 * 1024
+        private const val DATA_JSON_NAME = "data.json"
+        private const val BYTES_PER_HISTORY_ROW = 220L   // estimativa por linha (medições, doses, água...)
         private const val MAX_TOTAL_BYTES = PetDocumentRules.BACKUP_LIMIT_BYTES  // 500 MB no total
         private const val SPACE_MARGIN_BYTES = 50L * 1024 * 1024
     }
 
-    // Tamanho do conteúdo que entraria no backup (fotos e PDFs). A tela de backup usa para avisar o limite.
+    // Tamanho do conteúdo que entraria no backup (fotos, PDFs e registros). A tela de backup usa para avisar o limite.
     suspend fun estimateBackupBytes(): Long = withContext(Dispatchers.IO) {
         val photos = petDao.getAllOnce().mapNotNull { it.photoPath }.sumOf { sizeOf(it) }
         val healthPhotos = healthPhotoDao.getAllForBackup().sumOf { sizeOf(it.filePath) }
         val documents = petDocumentDao.getAllForBackup().sumOf { sizeOf(it.filePath) }
-        photos + healthPhotos + documents
+        photos + healthPhotos + documents + historyDao.countHistoryRows() * BYTES_PER_HISTORY_ROW
     }
 
     private fun sizeOf(path: String): Long = File(path).let { if (it.exists()) it.length() else 0L }
@@ -172,6 +178,7 @@ class BackupManager @Inject constructor(
         val zipFile = File(context.cacheDir, "backups/MeuCuidado_backup_$timestamp.zip")
         zipFile.parentFile?.mkdirs()
 
+        try {
         ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zip ->
             images.forEach { (name, file) -> addFile(zip, "images/$name", file) }
 
@@ -208,9 +215,30 @@ class BackupManager @Inject constructor(
                 }
             )
 
-            zip.putNextEntry(ZipEntry("data.json"))
-            zip.write(gson.toJson(backupData).toByteArray(Charsets.UTF_8))
+            // Grava o JSON direto no ZIP (sem montar um texto gigante na memória) e recusa passar do teto,
+            // para nunca gerar um backup que a restauração não aceitaria.
+            zip.putNextEntry(ZipEntry(DATA_JSON_NAME))
+            val limited = object : java.io.OutputStream() {
+                var written = 0L
+                override fun write(b: Int) {
+                    if (++written > MAX_DATA_JSON_BYTES) throw BackupException(BackupException.Reason.BACKUP_TOO_LARGE)
+                    zip.write(b)
+                }
+                override fun write(b: ByteArray, off: Int, len: Int) {
+                    written += len
+                    if (written > MAX_DATA_JSON_BYTES) throw BackupException(BackupException.Reason.BACKUP_TOO_LARGE)
+                    zip.write(b, off, len)
+                }
+            }
+            java.io.OutputStreamWriter(limited, Charsets.UTF_8).let { writer ->
+                gson.toJson(backupData, writer)
+                writer.flush()
+            }
             zip.closeEntry()
+        }
+        } catch (e: Exception) {
+            zipFile.delete()   // não deixa um ZIP incompleto no cache
+            throw e
         }
 
         zipFile
@@ -250,7 +278,8 @@ class BackupManager @Inject constructor(
                                 while (zip.read(buf).also { read = it } != -1) {
                                     fileBytes  += read
                                     totalBytes += read
-                                    if (fileBytes > MAX_ENTRY_BYTES) throw BackupException(BackupException.Reason.INVALID)
+                                    val entryLimit = if (entry.name == DATA_JSON_NAME) MAX_DATA_JSON_BYTES else MAX_ENTRY_BYTES
+                                    if (fileBytes > entryLimit) throw BackupException(BackupException.Reason.INVALID)
                                     if (totalBytes > MAX_TOTAL_BYTES) throw BackupException(BackupException.Reason.INVALID)
                                     out.write(buf, 0, read)
                                 }
@@ -262,10 +291,10 @@ class BackupManager @Inject constructor(
                 }
             } ?: throw BackupException(BackupException.Reason.INVALID)
 
-            val jsonFile = File(tempDir, "data.json")
+            val jsonFile = File(tempDir, DATA_JSON_NAME)
             if (!jsonFile.exists()) throw BackupException(BackupException.Reason.INVALID)
 
-            val backup = gson.fromJson(jsonFile.readText(), BackupData::class.java)
+            val backup = jsonFile.bufferedReader(Charsets.UTF_8).use { gson.fromJson(it, BackupData::class.java) }
                 ?: throw BackupException(BackupException.Reason.INVALID)
 
             // Dados atuais: guardamos IDs e arquivos para cancelar alarmes e apagar arquivos só depois da troca
