@@ -134,7 +134,7 @@
     <string name="report_section_measurements">Medições</string>
     <string name="report_text_section_measurements">*📈 Medições*</string>
     <string name="report_meas_count_last">Registros: %1$d · Última: %2$s (%3$s)</string>
-    <string name="report_meas_stats">Média: %1$s · Mínimo: %2$s · Máximo: %3$s</string>
+    <string name="report_meas_stats">Média: %1$s · Mínimo: %2$s em %3$s · Máximo: %4$s em %5$s</string>
     <string name="report_meas_out_of_range">Fora da faixa de referência: %1$d de %2$d</string>
     <string name="report_meas_all_in_range">Todas dentro da faixa de referência</string>
     <string name="report_meas_line">%1$s: %2$s (%3$s)</string>
@@ -175,7 +175,6 @@
 
     <string name="report_detail_omitted">A lista dia a dia foi omitida porque o período é longo. Veja o gráfico.</string>
 
-    <string name="report_meas_only_out">Período longo: listadas só as leituras fora da faixa de referência (as %1$d mais recentes). As demais estão no resumo e no gráfico.</string>
 
     <!-- Gerenciar dados (limpar histórico) -->
     <string name="settings_manage_title">Gerenciar dados</string>
@@ -203,4 +202,12 @@
     <string name="manage_confirm2_body">Medições e histórico de saúde são importantes e não dá para recuperar depois de apagar.</string>
     <string name="manage_confirm2_yes">Sim, apagar</string>
     <string name="manage_done">%1$d registros apagados.</string>
+
+    <string name="report_tbl_date">Data</string>
+    <string name="report_tbl_time">Hora</string>
+    <string name="report_tbl_pulse">Pulso (bpm)</string>
+    <string name="report_tbl_context">Momento</string>
+    <string name="report_tbl_range">Faixa</string>
+    <string name="report_tbl_notes">Observação</string>
+    <string name="report_table_more_text">... e mais %1$d medições na tabela completa do PDF.</string>
 </resources>

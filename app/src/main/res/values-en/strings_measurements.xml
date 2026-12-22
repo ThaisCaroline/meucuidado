@@ -55,4 +55,9 @@
     <string name="notif_measure_title">Time to measure: %1$s</string>
     <string name="notif_measure_body_self">Take your measurement and log it in MeuCuidado.</string>
     <string name="notif_measure_body_other">Take the measurement for %1$s and log it in MeuCuidado.</string>
+
+    <string name="measure_status_low_short">Low</string>
+    <string name="measure_status_normal_short">In range</string>
+    <string name="measure_status_elevated_short">Slightly above</string>
+    <string name="measure_status_high_short">Above</string>
 </resources>

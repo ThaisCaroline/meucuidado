@@ -60,6 +60,8 @@ object ReportGenerator {
         data class Sub(val text: String) : Block                             // subtítulo (ex.: nome do remédio)
         data class Line(val text: String, val indent: Int = 0, val small: Boolean = false) : Block
         data class Chart(val title: String, val spec: ChartSpec) : Block
+        // Tabela: headers, linhas e larguras relativas das colunas
+        data class Table(val headers: List<String>, val rows: List<List<String>>, val widths: List<Float>) : Block
     }
 
     data class ReportDoc(val personName: String, val areaLabel: String, val period: String, val blocks: List<Block>)
@@ -69,6 +71,8 @@ object ReportGenerator {
     private const val DETAIL_MAX_LOGS = 40
     private const val LIST_MAX = 30
 
+    private val dateFmtShortYear = SimpleDateFormat("dd/MM/yy", Locale.forLanguageTag("pt-BR"))
+    private val timeFmt24 = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR"))
     private val PURPLE = Color.parseColor("#5B3D99")
     private val GREEN  = Color.parseColor("#2E7D32")
     private val BLUE   = Color.parseColor("#1565C0")
@@ -324,17 +328,37 @@ object ReportGenerator {
                     legend = if (type == MeasurementType.PRESSURE) context.getString(R.string.report_meas_chart_legend_pressure) else null
                 )
             )
-            // Período longo: só as leituras fora da faixa (as 20 mais recentes); o resto fica no resumo e no gráfico
-            val longList = list.size > 31
-            val rows = if (longList) list.filter { MeasurementFormat.statusOf(it) != RangeStatus.NORMAL }.takeLast(20) else list
-            if (longList) out += Block.Line(context.getString(R.string.report_meas_only_out, rows.size), 1, true)
-            rows.forEach { r ->
-                val extras = MeasurementFormat.extras(context, r).joinToString(" · ")
-                val value = MeasurementFormat.valueText(context, r) + if (extras.isNotEmpty()) " · $extras" else ""
-                val status = context.getString(MeasurementFormat.statusOf(r).labelRes)
-                out += Block.Line("• " + context.getString(R.string.report_meas_line, dtFmt.format(Date(r.measuredAt)), value, status), 1, true)
-                if (!r.notes.isNullOrBlank()) out += Block.Line(context.getString(R.string.report_obs, r.notes), 2, true)
+            // Tabela completa com dia e hora de cada medição (é o que o médico costuma pedir)
+            val unit = MeasurementFormat.unit(context, type)
+            val hasNotes = list.any { !it.notes.isNullOrBlank() }
+            val headers = buildList {
+                add(context.getString(R.string.report_tbl_date))
+                add(context.getString(R.string.report_tbl_time))
+                add(context.getString(type.labelRes) + " ($unit)")
+                if (type == MeasurementType.PRESSURE) add(context.getString(R.string.report_tbl_pulse))
+                if (type == MeasurementType.GLUCOSE) add(context.getString(R.string.report_tbl_context))
+                add(context.getString(R.string.report_tbl_range))
+                if (hasNotes) add(context.getString(R.string.report_tbl_notes))
             }
+            val widths = buildList {
+                add(1.2f); add(0.8f); add(1.6f)
+                if (type != MeasurementType.HEART_RATE) add(1.3f)
+                add(1.3f)
+                if (hasNotes) add(2.2f)
+            }
+            val rows = list.map { r ->
+                val d = Date(r.measuredAt)
+                buildList {
+                    add(dateFmtShortYear.format(d))
+                    add(timeFmt24.format(d))
+                    add(if (type == MeasurementType.PRESSURE) "${r.value}/${r.value2 ?: "-"}" else "${r.value}")
+                    if (type == MeasurementType.PRESSURE) add(r.pulse?.toString() ?: "—")
+                    if (type == MeasurementType.GLUCOSE) add(context.getString(GlucoseContext.fromCode(r.context).labelRes))
+                    add(context.getString(MeasurementFormat.statusOf(r).shortRes))
+                    if (hasNotes) add(r.notes.orEmpty())
+                }
+            }
+            out += Block.Table(headers, rows, widths)
         }
         if (!any) out += Block.Line(context.getString(R.string.report_no_measurements))
     }
@@ -418,6 +442,10 @@ object ReportGenerator {
                 is Block.Sub     -> sb.appendLine("_${b.text}_")
                 is Block.Line    -> sb.appendLine("  ".repeat(b.indent) + b.text)
                 is Block.Chart   -> {}   // gráfico só no PDF e na tela
+                is Block.Table   -> {
+                    if (b.rows.size > 30) sb.appendLine("  " + context.getString(R.string.report_table_more_text, b.rows.size - 30))
+                    b.rows.takeLast(30).forEach { sb.appendLine("  " + it.joinToString(" · ")) }
+                }
             }
         }
         sb.appendLine()
@@ -448,6 +476,9 @@ object ReportGenerator {
         val paintBody  = Paint().apply { textSize = 11f; color = Color.BLACK }
         val paintSmall = Paint().apply { textSize = 9f; color = Color.DKGRAY }
         val paintLine  = Paint().apply { strokeWidth = 0.5f; color = Color.LTGRAY; style = Paint.Style.STROKE }
+        val paintTblHead = Paint().apply { textSize = 9f; typeface = Typeface.DEFAULT_BOLD; color = Color.parseColor("#3F2A70") }
+        val paintTblBg = Paint().apply { color = Color.parseColor("#E8E0F5"); style = Paint.Style.FILL }
+        val paintTblZebra = Paint().apply { color = Color.parseColor("#F3F3F3"); style = Paint.Style.FILL }
 
         var pageNum = 1
         var pageInfo = PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create()
@@ -520,6 +551,37 @@ object ReportGenerator {
                     ReportCharts.draw(canvas, b.spec, ml, y, usable, ReportCharts.HEIGHT)
                     y += ReportCharts.HEIGHT + 10f
                 }
+                is Block.Table -> {
+                    val total = b.widths.sum()
+                    val colX = mutableListOf<Float>()
+                    var acc = 0f
+                    b.widths.forEach { colX += ml + usable * acc / total; acc += it }
+                    val colW = b.widths.map { usable * it / total }
+                    val rowH = 13f
+                    // Corta o texto com "…" quando não cabe na coluna
+                    fun fit(s: String, w: Float, p: Paint): String {
+                        if (p.measureText(s) <= w) return s
+                        var t = s
+                        while (t.length > 1 && p.measureText("$t…") > w) t = t.dropLast(1)
+                        return "$t…"
+                    }
+                    fun header() {
+                        canvas.drawRect(ml, y, ml + usable, y + rowH, paintTblBg)
+                        b.headers.forEachIndexed { i, h -> canvas.drawText(fit(h, colW[i] - 6f, paintTblHead), colX[i] + 3f, y + 9.5f, paintTblHead) }
+                        y += rowH
+                    }
+                    breakPageIfNeeded(rowH * 3)
+                    header()
+                    b.rows.forEachIndexed { r, row ->
+                        val before = pageNum
+                        breakPageIfNeeded(rowH)
+                        if (pageNum != before) header()   // repete o cabeçalho na página nova
+                        if (r % 2 == 1) canvas.drawRect(ml, y, ml + usable, y + rowH, paintTblZebra)
+                        row.forEachIndexed { i, cell -> canvas.drawText(fit(cell, colW[i] - 6f, paintSmall), colX[i] + 3f, y + 9.5f, paintSmall) }
+                        y += rowH
+                    }
+                    y += 6f
+                }
             }
         }
 
@@ -561,8 +623,8 @@ object ReportGenerator {
             out += false to context.getString(
                 R.string.report_meas_stats,
                 MeasurementFormat.averageText(context, type, list),
-                MeasurementFormat.valueText(context, lowest),
-                MeasurementFormat.valueText(context, highest)
+                MeasurementFormat.valueText(context, lowest), dateFmt.format(Date(lowest.measuredAt)),
+                MeasurementFormat.valueText(context, highest), dateFmt.format(Date(highest.measuredAt))
             )
             out += false to if (outOfRange == 0) context.getString(R.string.report_meas_all_in_range)
                             else context.getString(R.string.report_meas_out_of_range, outOfRange, list.size)

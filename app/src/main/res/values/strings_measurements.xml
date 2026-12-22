@@ -55,4 +55,9 @@
     <string name="notif_measure_title">Hora de medir: %1$s</string>
     <string name="notif_measure_body_self">Faça sua medição e registre no MeuCuidado.</string>
     <string name="notif_measure_body_other">Faça a medição de %1$s e registre no MeuCuidado.</string>
+
+    <string name="measure_status_low_short">Baixa</string>
+    <string name="measure_status_normal_short">Na faixa</string>
+    <string name="measure_status_elevated_short">Pouco acima</string>
+    <string name="measure_status_high_short">Acima</string>
 </resources>

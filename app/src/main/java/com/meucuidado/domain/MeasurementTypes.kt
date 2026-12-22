@@ -41,11 +41,11 @@ object MeasurementLimits {
 
 // Situação de um valor em relação à faixa de referência. É só informativa:
 // o app NÃO diagnostica; a orientação do médico é sempre a que vale.
-enum class RangeStatus(@StringRes val labelRes: Int) {
-    LOW(R.string.measure_status_low),
-    NORMAL(R.string.measure_status_normal),
-    ELEVATED(R.string.measure_status_elevated),
-    HIGH(R.string.measure_status_high)
+enum class RangeStatus(@StringRes val labelRes: Int, @StringRes val shortRes: Int) {
+    LOW(R.string.measure_status_low, R.string.measure_status_low_short),
+    NORMAL(R.string.measure_status_normal, R.string.measure_status_normal_short),
+    ELEVATED(R.string.measure_status_elevated, R.string.measure_status_elevated_short),
+    HIGH(R.string.measure_status_high, R.string.measure_status_high_short)
 }
 
 object MeasurementRanges {

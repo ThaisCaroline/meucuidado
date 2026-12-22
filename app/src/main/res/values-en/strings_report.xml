@@ -134,7 +134,7 @@
     <string name="report_section_measurements">Measurements</string>
     <string name="report_text_section_measurements">*📈 Measurements*</string>
     <string name="report_meas_count_last">Records: %1$d · Latest: %2$s (%3$s)</string>
-    <string name="report_meas_stats">Average: %1$s · Lowest: %2$s · Highest: %3$s</string>
+    <string name="report_meas_stats">Average: %1$s · Lowest: %2$s on %3$s · Highest: %4$s on %5$s</string>
     <string name="report_meas_out_of_range">Outside the reference range: %1$d of %2$d</string>
     <string name="report_meas_all_in_range">All within the reference range</string>
     <string name="report_meas_line">%1$s: %2$s (%3$s)</string>
@@ -175,7 +175,6 @@
 
     <string name="report_detail_omitted">The day-by-day list was left out because the period is long. See the chart.</string>
 
-    <string name="report_meas_only_out">Long period: only readings outside the reference range are listed (the %1$d most recent). The rest are in the summary and chart.</string>
 
     <!-- Manage data (clear history) -->
     <string name="settings_manage_title">Manage data</string>
@@ -203,4 +202,12 @@
     <string name="manage_confirm2_body">Measurements and health history are important and cannot be recovered once deleted.</string>
     <string name="manage_confirm2_yes">Yes, delete</string>
     <string name="manage_done">%1$d records deleted.</string>
+
+    <string name="report_tbl_date">Date</string>
+    <string name="report_tbl_time">Time</string>
+    <string name="report_tbl_pulse">Pulse (bpm)</string>
+    <string name="report_tbl_context">When</string>
+    <string name="report_tbl_range">Range</string>
+    <string name="report_tbl_notes">Note</string>
+    <string name="report_table_more_text">... and %1$d more measurements in the full table in the PDF.</string>
 </resources>
