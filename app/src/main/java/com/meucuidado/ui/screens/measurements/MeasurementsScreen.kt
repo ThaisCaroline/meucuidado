@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -150,6 +152,40 @@ fun MeasurementsScreen(
                 Button(onClick = { showAddDialog = true }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Text(stringResource(R.string.measure_register_btn))
+                }
+            }
+
+            // Atalho (no topo, bem à vista) para peso, exames e diário. Com ícone, seta e fundo lilás para parecer botão.
+            onOpenHealth?.let { open ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = open),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.measure_more_health_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                stringResource(R.string.measure_more_health_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
 
@@ -292,23 +328,6 @@ fun MeasurementsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-
-            // Atalho para os outros registros de saúde (peso, exames e diário)
-            onOpenHealth?.let { open ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = open),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(stringResource(R.string.measure_more_health_title), style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            stringResource(R.string.measure_more_health_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
 
             AdBanner()
@@ -737,7 +756,7 @@ private fun AddReminderDialog(
 
 // ── Lista de registros: últimos 15 dias abertos; meses anteriores recolhidos ──────────────
 
-private const val RECENT_DAYS = 7
+private const val RECENT_DAYS = 3
 
 @Composable
 private fun RecordsSection(

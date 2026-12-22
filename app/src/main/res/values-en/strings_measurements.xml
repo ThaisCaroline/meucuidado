@@ -81,4 +81,31 @@
     <string name="today_open_water_history">Water history</string>
 
     <string name="history_limit_note">Showing the last 12 months. Older records are still saved and appear in the reports.</string>
+
+    <!-- Health diary: how you felt, symptoms and sleep -->
+    <string name="diary_mood_great">Great</string>
+    <string name="diary_mood_good">Good</string>
+    <string name="diary_mood_fair">Fair</string>
+    <string name="diary_mood_bad">Bad</string>
+    <string name="diary_mood_very_bad">Very bad</string>
+    <string name="diary_sym_headache">Headache</string>
+    <string name="diary_sym_fever">Fever</string>
+    <string name="diary_sym_dizziness">Dizziness</string>
+    <string name="diary_sym_nausea">Nausea</string>
+    <string name="diary_sym_fatigue">Tiredness</string>
+    <string name="diary_sym_body_ache">Body aches</string>
+    <string name="diary_sym_cough">Cough</string>
+    <string name="diary_sym_short_breath">Shortness of breath</string>
+    <string name="diary_sym_stomach_ache">Stomach ache</string>
+    <string name="diary_sym_swelling">Swelling</string>
+    <string name="health_entry_mood_section">How did you feel?</string>
+    <string name="health_entry_symptoms_section">Symptoms</string>
+    <string name="health_entry_sleep_label">Hours of sleep (optional)</string>
+    <string name="health_entry_sleep_hint">E.g. 7 or 6.5</string>
+    <string name="health_entry_sleep_invalid">Hours of sleep: enter a value between 0 and 24.</string>
+    <string name="health_entry_care_section">Care for another person</string>
+    <string name="health_entry_care_desc">To log the routine of the person you care for: bowel movements, urine, mobility and pain.</string>
+    <string name="health_mood_prefix">How they felt: %1$s</string>
+    <string name="health_symptoms_prefix">Symptoms: %1$s</string>
+    <string name="health_sleep_prefix">Sleep: %1$s h</string>
 </resources>

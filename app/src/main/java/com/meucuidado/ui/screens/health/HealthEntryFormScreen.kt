@@ -64,6 +64,14 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.meucuidado.R
+import androidx.compose.foundation.layout.Row
+import com.meucuidado.domain.Mood
+import com.meucuidado.domain.Symptom
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import com.meucuidado.data.db.entity.HealthPhotoEntity
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -126,6 +134,76 @@ fun HealthEntryFormScreen(
         ) {
             Spacer(Modifier.height(8.dp))
 
+            // Como você se sentiu
+            Text(stringResource(R.string.health_entry_mood_section), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Mood.entries.forEach { m ->
+                    FilterChip(
+                        selected = state.mood == m.code,
+                        onClick = { viewModel.updateMood(if (state.mood == m.code) null else m.code) },
+                        label = { Text("${m.emoji} ${stringResource(m.labelRes)}") }
+                    )
+                }
+            }
+
+            // Sintomas (pode marcar vários)
+            Text(stringResource(R.string.health_entry_symptoms_section), style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Symptom.entries.forEach { sym ->
+                    FilterChip(
+                        selected = sym.code in state.symptoms,
+                        onClick = { viewModel.toggleSymptom(sym.code) },
+                        label = { Text(stringResource(sym.labelRes)) }
+                    )
+                }
+            }
+
+            // Sono: só dígitos e um separador decimal, até 24 h
+            OutlinedTextField(
+                value = state.sleepHours,
+                onValueChange = viewModel::updateSleep,
+                label = { Text(stringResource(R.string.health_entry_sleep_label)) },
+                placeholder = { Text(stringResource(R.string.health_entry_sleep_hint)) },
+                suffix = { Text("h") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = state.observations,
+                onValueChange = viewModel::updateObservations,
+                label = { Text(stringResource(R.string.health_entry_obs_label)) },
+                placeholder = { Text(stringResource(R.string.health_entry_obs_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 5
+            )
+
+            // Cuidados com outra pessoa: seção recolhida (abre sozinha se a entrada já tiver algum desses itens)
+            val hasCareData = state.behavior != null || state.fecesStatus != null || state.urineStatus != null ||
+                state.vomitCount.isNotBlank() || state.mobility != null || state.painSigns != null
+            var careOpen by remember { mutableStateOf(false) }
+            LaunchedEffect(hasCareData) { if (hasCareData) careOpen = true }
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { careOpen = !careOpen },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.health_entry_care_section), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(R.string.health_entry_care_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        if (careOpen) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            }
+            if (careOpen) {
             ChipSelector(
                 title = stringResource(R.string.health_entry_behavior_section),
                 options = listOf(
@@ -195,15 +273,7 @@ fun HealthEntryFormScreen(
                 selected = state.painSigns,
                 onSelect = viewModel::updatePainSigns
             )
-
-            OutlinedTextField(
-                value = state.observations,
-                onValueChange = viewModel::updateObservations,
-                label = { Text(stringResource(R.string.health_entry_obs_label)) },
-                placeholder = { Text(stringResource(R.string.health_entry_obs_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                maxLines = 5
-            )
+            }
 
             Text(stringResource(R.string.health_entry_photos_section), style = MaterialTheme.typography.titleSmall)
             if (state.photos.isNotEmpty()) {

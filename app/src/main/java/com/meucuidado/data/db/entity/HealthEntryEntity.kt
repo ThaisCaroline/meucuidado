@@ -70,5 +70,10 @@ data class HealthEntryEntity(
 
     // Campo livre para o tutor descrever qualquer observação não coberta acima
     // Ex: "dormiu o dia todo", "não quer brincar", "latiu quando toquei na barriga"
-    val observations: String? = null
+    val observations: String? = null,
+
+    // Diário "de gente": como a pessoa se sentiu, sintomas e horas de sono
+    val mood: String? = null,          // GREAT, GOOD, FAIR, BAD, VERY_BAD
+    val symptoms: String? = null,      // códigos separados por vírgula (ver DiaryOptions)
+    val sleepHours: Double? = null     // 0 a 24
 )

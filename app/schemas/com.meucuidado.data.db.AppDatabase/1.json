@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "33a4c008cf3aab25b4457167378d3ada",
+    "identityHash": "8fcdacb1bdbb03d0d3f8ad318459afa4",
     "entities": [
       {
         "tableName": "pets",
@@ -736,7 +736,7 @@
       },
       {
         "tableName": "health_entries",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `petId` INTEGER NOT NULL, `registeredAt` INTEGER NOT NULL, `behavior` TEXT, `fecesStatus` TEXT, `urineStatus` TEXT, `vomitCount` INTEGER, `mobility` TEXT, `painSigns` TEXT, `observations` TEXT, FOREIGN KEY(`petId`) REFERENCES `pets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `petId` INTEGER NOT NULL, `registeredAt` INTEGER NOT NULL, `behavior` TEXT, `fecesStatus` TEXT, `urineStatus` TEXT, `vomitCount` INTEGER, `mobility` TEXT, `painSigns` TEXT, `observations` TEXT, `mood` TEXT, `symptoms` TEXT, `sleepHours` REAL, FOREIGN KEY(`petId`) REFERENCES `pets`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -796,6 +796,24 @@
             "fieldPath": "observations",
             "columnName": "observations",
             "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "mood",
+            "columnName": "mood",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "symptoms",
+            "columnName": "symptoms",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "sleepHours",
+            "columnName": "sleepHours",
+            "affinity": "REAL",
             "notNull": false
           }
         ],
@@ -1371,7 +1389,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '33a4c008cf3aab25b4457167378d3ada')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8fcdacb1bdbb03d0d3f8ad318459afa4')"
     ]
   }
 }

@@ -143,6 +143,11 @@ fun PetDashboardScreen(
                     }
                 },
                 actions = {
+                    // Saúde (peso, exames e diário): sempre à mão, mesmo fora da aba Medições
+                    IconButton(onClick = onOpenHealth) {
+                        Icon(Icons.Default.Favorite, contentDescription = stringResource(R.string.tab_health),
+                            tint = MaterialTheme.colorScheme.onPrimary)
+                    }
                     IconButton(onClick = { onEditPet(petId) }) {
                         Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.dashboard_edit_pet_cd),
                             tint = MaterialTheme.colorScheme.onPrimary)

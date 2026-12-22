@@ -81,4 +81,31 @@
     <string name="today_open_water_history">Histórico de água</string>
 
     <string name="history_limit_note">Mostrando os últimos 12 meses. Os registros mais antigos continuam guardados e aparecem nos relatórios.</string>
+
+    <!-- Diário de saúde: como se sentiu, sintomas e sono -->
+    <string name="diary_mood_great">Ótimo</string>
+    <string name="diary_mood_good">Bem</string>
+    <string name="diary_mood_fair">Regular</string>
+    <string name="diary_mood_bad">Mal</string>
+    <string name="diary_mood_very_bad">Muito mal</string>
+    <string name="diary_sym_headache">Dor de cabeça</string>
+    <string name="diary_sym_fever">Febre</string>
+    <string name="diary_sym_dizziness">Tontura</string>
+    <string name="diary_sym_nausea">Náusea</string>
+    <string name="diary_sym_fatigue">Cansaço</string>
+    <string name="diary_sym_body_ache">Dor no corpo</string>
+    <string name="diary_sym_cough">Tosse</string>
+    <string name="diary_sym_short_breath">Falta de ar</string>
+    <string name="diary_sym_stomach_ache">Dor de barriga</string>
+    <string name="diary_sym_swelling">Inchaço</string>
+    <string name="health_entry_mood_section">Como você se sentiu?</string>
+    <string name="health_entry_symptoms_section">Sintomas</string>
+    <string name="health_entry_sleep_label">Horas de sono (opcional)</string>
+    <string name="health_entry_sleep_hint">Ex.: 7 ou 6,5</string>
+    <string name="health_entry_sleep_invalid">Horas de sono: informe um valor entre 0 e 24.</string>
+    <string name="health_entry_care_section">Cuidados com outra pessoa</string>
+    <string name="health_entry_care_desc">Para registrar a rotina de quem você cuida: evacuação, urina, mobilidade e dor.</string>
+    <string name="health_mood_prefix">Como se sentiu: %1$s</string>
+    <string name="health_symptoms_prefix">Sintomas: %1$s</string>
+    <string name="health_sleep_prefix">Sono: %1$s h</string>
 </resources>

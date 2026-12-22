@@ -6,6 +6,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.HealthEntryEntity
+import com.meucuidado.domain.DiaryOptions
+import com.meucuidado.domain.Symptom
 import com.meucuidado.data.db.entity.HealthPhotoEntity
 import com.meucuidado.data.repository.HealthPhotoRepository
 import com.meucuidado.data.repository.HealthRepository
@@ -27,6 +29,9 @@ data class HealthEntryFormState(
     val mobility: String? = null,
     val painSigns: String? = null,
     val observations: String = "",
+    val mood: String? = null,
+    val symptoms: Set<String> = emptySet(),
+    val sleepHours: String = "",
     val registeredAt: Long? = null,
     val photos: List<HealthPhotoEntity> = emptyList(),
     val isSaving: Boolean = false,
@@ -67,6 +72,9 @@ class HealthEntryFormViewModel @Inject constructor(
                     mobility    = entry.mobility,
                     painSigns   = entry.painSigns,
                     observations = entry.observations ?: "",
+                    mood         = entry.mood,
+                    symptoms     = Symptom.fromCodes(entry.symptoms).map { s -> s.code }.toSet(),
+                    sleepHours   = DiaryOptions.sleepText(entry.sleepHours)?.replace(",", ".") ?: "",
                     registeredAt = entry.registeredAt,
                 )
             }
@@ -109,6 +117,21 @@ class HealthEntryFormViewModel @Inject constructor(
     fun updateMobility(value: String?)    = _state.update { it.copy(mobility = value) }
     fun updatePainSigns(value: String?)   = _state.update { it.copy(painSigns = value) }
     fun updateObservations(value: String) = _state.update { it.copy(observations = value) }
+    fun updateMood(value: String?)        = _state.update { it.copy(mood = value) }
+    fun toggleSymptom(code: String)       = _state.update { it.copy(symptoms = if (code in it.symptoms) it.symptoms - code else it.symptoms + code) }
+
+    // Horas de sono: só dígitos e um separador decimal, no máximo 4 caracteres (ex.: 7, 6.5, 10)
+    fun updateSleep(raw: String) {
+        val sb = StringBuilder()
+        var sep = false
+        for (c in raw) {
+            when {
+                c.isDigit() -> sb.append(c)
+                (c == '.' || c == ',') && !sep && sb.isNotEmpty() -> { sb.append('.'); sep = true }
+            }
+        }
+        _state.update { it.copy(sleepHours = sb.toString().take(4)) }
+    }
 
     fun save(petId: Long, entryId: Long?) {
         val s = _state.value
@@ -116,7 +139,8 @@ class HealthEntryFormViewModel @Inject constructor(
         val hasAnyData = s.behavior != null || s.fecesStatus != null ||
             s.urineStatus != null || s.vomitCount.isNotBlank() ||
             s.mobility != null || s.painSigns != null ||
-            s.observations.isNotBlank() || s.photos.isNotEmpty()
+            s.observations.isNotBlank() || s.photos.isNotEmpty() ||
+            s.mood != null || s.symptoms.isNotEmpty() || s.sleepHours.isNotBlank()
 
         if (!hasAnyData) {
             _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_health_fill_one)) }
@@ -130,6 +154,13 @@ class HealthEntryFormViewModel @Inject constructor(
             }
             if (count > 100) {
                 _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_health_vomit_too_high)) }
+                return
+            }
+        }
+        if (s.sleepHours.isNotBlank()) {
+            val h = s.sleepHours.toDoubleOrNull()
+            if (h == null || h < 0.0 || h > DiaryOptions.SLEEP_MAX) {
+                _state.update { it.copy(error = context.getString(com.meucuidado.R.string.health_entry_sleep_invalid)) }
                 return
             }
         }
@@ -152,7 +183,10 @@ class HealthEntryFormViewModel @Inject constructor(
                     vomitCount  = s.vomitCount.toIntOrNull(),
                     mobility    = s.mobility,
                     painSigns   = s.painSigns,
-                    observations = s.observations.ifBlank { null }
+                    observations = s.observations.ifBlank { null },
+                    mood         = s.mood,
+                    symptoms     = DiaryOptions.encodeSymptoms(s.symptoms),
+                    sleepHours   = s.sleepHours.toDoubleOrNull()
                 )
                 if (entryId == null) healthRepository.saveEntry(entry)
                 else healthRepository.updateEntry(entry)

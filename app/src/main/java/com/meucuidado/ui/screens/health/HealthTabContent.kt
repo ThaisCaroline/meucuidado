@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meucuidado.data.db.entity.HealthEntryEntity
+import com.meucuidado.domain.DiaryOptions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -307,6 +308,7 @@ private fun HealthEntryCard(
 // Constrói as linhas de resumo de uma entrada — só mostra campos preenchidos
 private fun buildEntryLines(context: Context, entry: HealthEntryEntity): List<String> {
     val lines = mutableListOf<String>()
+    lines.addAll(DiaryOptions.summary(context, entry))
     entry.behavior?.let     { lines.add(context.getString(R.string.health_behavior_prefix, behaviorLabel(context, it))) }
     entry.fecesStatus?.let  { lines.add(context.getString(R.string.health_feces_prefix, fecesLabel(context, it))) }
     entry.urineStatus?.let  { lines.add(context.getString(R.string.health_urine_prefix, urineLabel(context, it))) }

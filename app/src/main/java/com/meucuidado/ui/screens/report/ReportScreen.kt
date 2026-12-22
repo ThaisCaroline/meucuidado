@@ -78,6 +78,7 @@ import com.meucuidado.data.db.entity.WaterLogEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import java.io.File
 import com.meucuidado.domain.PetReport
+import com.meucuidado.domain.DiaryOptions
 import com.meucuidado.domain.ReportPeriod
 import com.meucuidado.domain.ReportArea
 import com.meucuidado.domain.MeasurementType
@@ -640,21 +641,21 @@ private fun ReportContent(
             if (report.healthEntries.isEmpty()) {
                 Text(stringResource(R.string.report_no_water), style = MaterialTheme.typography.bodySmall)
             } else {
-                val withNotes = report.healthEntries
-                    .filter { !it.observations.isNullOrBlank() }
-                    .sortedByDescending { it.registeredAt }
-                if (withNotes.isEmpty()) {
+                val ctxDiary = androidx.compose.ui.platform.LocalContext.current
+                // Cada entrada vira uma linha: data, como se sentiu, sintomas, sono e observação (as 30 mais recentes)
+                val rows = report.healthEntries.sortedByDescending { it.registeredAt }.take(30).map { entry ->
+                    val parts = DiaryOptions.summary(ctxDiary, entry) + listOfNotNull(entry.observations?.takeIf { it.isNotBlank() })
+                    dateFmt.format(Date(entry.registeredAt)) to parts
+                }.filter { it.second.isNotEmpty() }
+                if (rows.isEmpty()) {
                     Text(
                         stringResource(R.string.report_health_entries_no_notes, report.healthEntries.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    withNotes.take(30).forEach { entry ->
-                        Text(
-                            "${dateFmt.format(Date(entry.registeredAt))} — ${entry.observations}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                    rows.forEach { (date, parts) ->
+                        Text("$date — ${parts.joinToString(" · ")}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }

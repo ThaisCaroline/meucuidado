@@ -392,6 +392,7 @@ object ReportGenerator {
                 out += Block.Line(context.getString(R.string.report_health_more, report.healthEntries.size - LIST_MAX), 0, true)
             report.healthEntries.takeLast(LIST_MAX).forEach { entry ->
                 out += Block.Sub(dateFmt.format(Date(entry.registeredAt)))
+                DiaryOptions.summary(context, entry).forEach { out += Block.Line(it, 1, true) }
                 entry.behavior?.let    { out += Block.Line(context.getString(R.string.report_behavior, behaviorLabel(context, it)), 1, true) }
                 entry.fecesStatus?.let { out += Block.Line(context.getString(R.string.report_feces, fecesLabel(context, it)), 1, true) }
                 entry.urineStatus?.let { out += Block.Line(context.getString(R.string.report_urine, urineLabel(context, it)), 1, true) }
