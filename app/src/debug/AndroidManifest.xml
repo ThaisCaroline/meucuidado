@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- SÓ NO BUILD DEBUG: popula o banco com 30 dias de dados de teste.
+             Uso: adb shell am broadcast -n com.meucuidado.debug/com.meucuidado.debug.DebugSeedReceiver -->
+        <receiver
+            android:name="com.meucuidado.debug.DebugSeedReceiver"
+            android:exported="true" />
+    </application>
+</manifest>

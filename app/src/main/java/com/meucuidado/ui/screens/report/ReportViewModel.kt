@@ -17,6 +17,8 @@ import com.meucuidado.data.repository.WaterRepository
 import com.meucuidado.R
 import com.meucuidado.domain.PetReport
 import com.meucuidado.domain.ReportPeriod
+import com.meucuidado.domain.ReportArea
+import com.meucuidado.domain.MeasurementType
 import com.meucuidado.domain.ReportGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,6 +38,7 @@ data class ReportUiState(
     val pdfFile: File?           = null,
     val isPdfGenerating: Boolean = false,
     val period: ReportPeriod     = ReportPeriod.Days(7),
+    val measurementTypes: Set<MeasurementType> = MeasurementType.entries.toSet(),
     val error: String?           = null
 )
 
@@ -56,6 +59,17 @@ class ReportViewModel @Inject constructor(
     val isPremium = purchaseRepository.isPremium
 
     private var selectedPeriod: ReportPeriod = ReportPeriod.Days(7)
+    private var area: ReportArea = ReportArea.MEDICATION
+
+    fun setArea(newArea: ReportArea) { area = newArea }
+
+    // Medições: liga/desliga um tipo; sempre sobra pelo menos um marcado
+    fun toggleMeasurementType(type: MeasurementType) {
+        _state.update { s ->
+            val next = if (type in s.measurementTypes) s.measurementTypes - type else s.measurementTypes + type
+            if (next.isEmpty()) s else s.copy(measurementTypes = next)
+        }
+    }
     private var currentPetId: Long = 0
 
     // Troca o período e recarrega o relatório
@@ -198,7 +212,7 @@ class ReportViewModel @Inject constructor(
     }
 
     fun getShareText(): String? =
-        _state.value.report?.let { ReportGenerator.generateText(context, it) }
+        _state.value.report?.let { ReportGenerator.generateText(context, it, area, _state.value.measurementTypes) }
 
     fun generatePdf() {
         val report = _state.value.report ?: return
@@ -206,7 +220,7 @@ class ReportViewModel @Inject constructor(
             _state.update { it.copy(isPdfGenerating = true) }
             try {
                 val file = withContext(Dispatchers.IO) {
-                    ReportGenerator.generatePdf(context, report)
+                    ReportGenerator.generatePdf(context, report, area, _state.value.measurementTypes)
                 }
                 _state.update { it.copy(isPdfGenerating = false, pdfFile = file) }
             } catch (e: Exception) {

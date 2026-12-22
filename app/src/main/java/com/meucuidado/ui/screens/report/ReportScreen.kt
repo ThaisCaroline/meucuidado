@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -78,6 +79,10 @@ import com.meucuidado.data.db.entity.WeightRecordEntity
 import java.io.File
 import com.meucuidado.domain.PetReport
 import com.meucuidado.domain.ReportPeriod
+import com.meucuidado.domain.ReportArea
+import com.meucuidado.domain.MeasurementType
+import com.meucuidado.domain.ReportCharts
+import com.meucuidado.domain.ReportGenerator
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -102,10 +107,14 @@ private data class WaterDayEditState(
 @Composable
 fun ReportScreen(
     petId: Long,
+    area: ReportArea,
     onNavigateBack: () -> Unit,
     viewModel: ReportViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    LaunchedEffect(petId, area) {
+        viewModel.setArea(area)
+        viewModel.load(petId)
+    }
 
     val state      by viewModel.state.collectAsStateWithLifecycle()
     val isPremium  by viewModel.isPremium.collectAsStateWithLifecycle()
@@ -172,6 +181,9 @@ fun ReportScreen(
             state.report != null -> {
                 ReportContent(
                     report              = state.report!!,
+                    area                = area,
+                    measurementTypes    = state.measurementTypes,
+                    onToggleType        = { viewModel.toggleMeasurementType(it) },
                     isPdfGenerating     = state.isPdfGenerating,
                     onShareText         = {
                         val text   = viewModel.getShareText() ?: return@ReportContent
@@ -213,6 +225,9 @@ fun ReportScreen(
 @Composable
 private fun ReportContent(
     report: PetReport,
+    area: ReportArea,
+    measurementTypes: Set<MeasurementType>,
+    onToggleType: (MeasurementType) -> Unit,
     isPdfGenerating: Boolean,
     onShareText: () -> Unit,
     onGeneratePdf: () -> Unit,
@@ -370,6 +385,11 @@ private fun ReportContent(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
+                    stringResource(area.labelRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
                     periodLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -377,6 +397,41 @@ private fun ReportContent(
             }
         }
 
+        // Medições: a pessoa marca quais tipos quer no relatório (um tipo precisa ficar marcado)
+        if (area == ReportArea.MEASUREMENTS) {
+            Text(stringResource(R.string.report_measure_types_label), style = MaterialTheme.typography.labelMedium)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement   = Arrangement.spacedBy(4.dp)
+            ) {
+                MeasurementType.entries.forEach { t ->
+                    FilterChip(
+                        selected = t in measurementTypes,
+                        onClick  = { onToggleType(t) },
+                        label    = { Text(stringResource(t.labelRes), style = MaterialTheme.typography.labelSmall) }
+                    )
+                }
+            }
+        }
+
+        // Gráficos da área (os mesmos que vão no PDF)
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val charts = remember(report, area, measurementTypes) {
+            ReportGenerator.buildDoc(ctx, report, area, measurementTypes)
+                .blocks.filterIsInstance<ReportGenerator.Block.Chart>()
+        }
+        charts.forEach { chart ->
+            SummaryCard(title = chart.title) {
+                val bitmap = remember(chart) { ReportCharts.toBitmap(chart.spec, 1030).asImageBitmap() }
+                androidx.compose.foundation.Image(
+                    bitmap = bitmap,
+                    contentDescription = chart.title,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        if (area == ReportArea.MEDICATION) {
         SummaryCard(title = stringResource(R.string.report_section_medications)) {
             if (report.activeMedications.isEmpty()) {
                 Text(stringResource(R.string.report_no_medications), style = MaterialTheme.typography.bodySmall)
@@ -406,7 +461,17 @@ private fun ReportContent(
                     val logsThisMed = report.medicationLogs
                         .filter { it.medicationId == med.id }
                         .sortedBy { it.scheduledAt }
-                    if (logsThisMed.isNotEmpty()) {
+                    if (logsThisMed.isNotEmpty() && report.medicationLogs.size > 40) {
+                        val dueLogs = logsThisMed.filter { it.scheduledAt <= System.currentTimeMillis() }
+                        if (dueLogs.isNotEmpty()) {
+                            val taken = dueLogs.count { it.status == "TAKEN" }
+                            Text(
+                                "  " + stringResource(R.string.report_med_adherence, taken, dueLogs.size, taken * 100 / dueLogs.size),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                    if (logsThisMed.isNotEmpty() && report.medicationLogs.size <= 40) {
                         logsThisMed.forEach { log ->
                             val statusLabel = when (log.status) {
                                 "TAKEN"     -> stringResource(R.string.dose_status_taken_icon)
@@ -425,7 +490,9 @@ private fun ReportContent(
                 }
             }
         }
+        }
 
+        if (area == ReportArea.MEALS) {
         SummaryCard(title = stringResource(R.string.report_section_feeding)) {
             if (report.mealPlans.isEmpty()) {
                 Text(stringResource(R.string.report_no_plan), style = MaterialTheme.typography.bodySmall)
@@ -467,7 +534,10 @@ private fun ReportContent(
                 val orderedDays   = (report.mealLogs.map { it.date } + report.sporadicLogs.map { it.registeredAt })
                     .sorted().map { dateFmt.format(Date(it)) }.distinct()
 
-                orderedDays.forEach { day ->
+                if (orderedDays.size > 14) {
+                    Text(stringResource(R.string.report_detail_omitted), style = MaterialTheme.typography.bodySmall)
+                }
+                (if (orderedDays.size <= 14) orderedDays else emptyList()).forEach { day ->
                     val dayMealLogs     = mealsByDay[day] ?: emptyList()
                     val daySporadicLogs = sporadicByDay[day] ?: emptyList()
                     val byUnit = dayMealLogs.groupBy { log ->
@@ -534,14 +604,22 @@ private fun ReportContent(
                 }
             }
         }
+        }
 
+        if (area == ReportArea.WATER) {
         SummaryCard(title = stringResource(R.string.report_section_water)) {
             if (report.waterLogs.isEmpty()) {
                 Text(stringResource(R.string.report_no_water), style = MaterialTheme.typography.bodySmall)
             } else {
-                report.waterLogs
-                    .sortedBy { it.registeredAt }
-                    .groupBy { dateFmt.format(Date(it.registeredAt)) }
+                val waterByDay = report.waterLogs.sortedBy { it.registeredAt }.groupBy { dateFmt.format(Date(it.registeredAt)) }
+                if (waterByDay.size > 14) {
+                    val totalMl = report.waterLogs.sumOf { it.amountMl }
+                    Text(stringResource(R.string.report_water_total, WaterUnits.formatLiters(totalMl)), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.report_water_days, waterByDay.size), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.report_water_avg, "%.1f".format(java.util.Locale.getDefault(), totalMl.toDouble() / waterByDay.size / 1000.0)), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.report_detail_omitted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                (if (waterByDay.size <= 14) waterByDay else emptyMap())
                     .forEach { (day, logs) ->
                         val totalMl = logs.sumOf { it.amountMl }
                         Text(
@@ -555,7 +633,9 @@ private fun ReportContent(
                     }
             }
         }
+        }
 
+        if (area == ReportArea.DIARY) {
         SummaryCard(title = stringResource(R.string.report_section_health)) {
             if (report.healthEntries.isEmpty()) {
                 Text(stringResource(R.string.report_no_water), style = MaterialTheme.typography.bodySmall)
@@ -570,7 +650,7 @@ private fun ReportContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    withNotes.forEach { entry ->
+                    withNotes.take(30).forEach { entry ->
                         Text(
                             "${dateFmt.format(Date(entry.registeredAt))} — ${entry.observations}",
                             style = MaterialTheme.typography.bodySmall
@@ -579,11 +659,13 @@ private fun ReportContent(
                 }
             }
         }
+        }
 
-        if (report.measurements.isNotEmpty()) {
+        val shownMeasurements = report.measurements.filter { MeasurementType.fromCode(it.type) in measurementTypes }
+        if (area == ReportArea.MEASUREMENTS && shownMeasurements.isNotEmpty()) {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             SummaryCard(title = stringResource(R.string.report_section_measurements)) {
-                com.meucuidado.domain.ReportGenerator.measurementSummaryLines(ctx, report.measurements)
+                com.meucuidado.domain.ReportGenerator.measurementSummaryLines(ctx, shownMeasurements)
                     .forEach { (isTitle, line) ->
                         if (isTitle) {
                             Text(
@@ -604,6 +686,7 @@ private fun ReportContent(
             }
         }
 
+        if (area == ReportArea.WEIGHT) {
         SummaryCard(title = stringResource(R.string.report_section_weight)) {
             if (report.weightRecords.isEmpty()) {
                 Text(stringResource(R.string.report_no_weight), style = MaterialTheme.typography.bodySmall)
@@ -618,8 +701,9 @@ private fun ReportContent(
                 }
             }
         }
+        }
 
-        if (report.lastVaccineDoses.isNotEmpty()) {
+        if (area == ReportArea.EVENTS && report.lastVaccineDoses.isNotEmpty()) {
             SummaryCard(title = stringResource(R.string.report_section_vaccines)) {
                 EventTypes.displayOrder.forEachIndexed { idx, type ->
                     val items = report.lastVaccineDoses.filter { (if (it.type in EventTypes.displayOrder) it.type else EventTypes.OTHER) == type }
@@ -642,7 +726,13 @@ private fun ReportContent(
             }
         }
 
-        if (report.photos.isNotEmpty()) {
+        if (area == ReportArea.EVENTS && report.lastVaccineDoses.isEmpty()) {
+            SummaryCard(title = stringResource(R.string.report_section_vaccines)) {
+                Text(stringResource(R.string.report_no_events), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
+        if (area == ReportArea.DIARY && report.photos.isNotEmpty()) {
             SummaryCard(title = stringResource(R.string.report_section_photos)) {
                 val photosByDay = report.photos.groupBy { dateFmt.format(Date(it.entryDate)) }
                 photosByDay.forEach { (date, photos) ->

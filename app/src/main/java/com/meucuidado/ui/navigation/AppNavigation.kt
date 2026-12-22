@@ -24,6 +24,8 @@ import com.meucuidado.ui.screens.settings.SettingsScreen
 import com.meucuidado.ui.screens.health.WeightHistoryScreen
 import com.meucuidado.ui.screens.measurements.MeasurementsScreen
 import com.meucuidado.ui.screens.report.ReportScreen
+import com.meucuidado.ui.screens.report.ReportHubScreen
+import com.meucuidado.domain.ReportArea
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
 import com.meucuidado.ui.screens.documents.PetDocumentsScreen
 import com.meucuidado.ui.screens.vaccine.VaccineListScreen
@@ -47,7 +49,8 @@ object Routes {
     const val HEALTH_ENTRY   = "health_entry/{petId}?entryId={entryId}" // diário saúde
     const val WEIGHT_HISTORY = "weight_history/{petId}" // histórico de peso
     const val MEASUREMENTS   = "measurements/{petId}"   // glicemia, pressão, batimentos
-    const val REPORT         = "report/{petId}"          // relatório do pet
+    const val REPORT         = "report/{petId}"          // tela inicial dos relatórios
+    const val REPORT_AREA    = "report/{petId}/{area}"   // relatório de uma área
     const val PRIVACY_POLICY = "privacy_policy"           // política de privacidade
     const val SETTINGS       = "settings"                  // configurações / backup
     const val PAYWALL        = "paywall"                   // assinatura premium
@@ -73,6 +76,7 @@ object Routes {
     fun weightHistory(petId: Long)    = "weight_history/$petId"
     fun measurements(petId: Long)     = "measurements/$petId"
     fun report(petId: Long)           = "report/$petId"
+    fun reportArea(petId: Long, area: String) = "report/$petId/$area"
     fun vaccineList(petId: Long)      = "vaccine_list/$petId"
     fun vaccineForm(petId: Long, vaccineId: Long? = null) =
         if (vaccineId != null) "vaccine_form/$petId?vaccineId=$vaccineId"
@@ -331,14 +335,31 @@ fun AppNavigation(
             )
         }
 
-        // ── Relatório do pet ──────────────────────────────────────────────────
+        // ── Relatórios: tela inicial (escolher a área) ────────────────────────
         composable(
             route = Routes.REPORT,
             arguments = listOf(navArgument("petId") { type = NavType.LongType })
         ) { entry ->
             val petId = entry.arguments!!.getLong("petId")
+            ReportHubScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onOpenArea     = { area -> navController.navigate(Routes.reportArea(petId, area.code)) }
+            )
+        }
+
+        // ── Relatório de uma área (medicação, água, medições...) ──────────────
+        composable(
+            route = Routes.REPORT_AREA,
+            arguments = listOf(
+                navArgument("petId") { type = NavType.LongType },
+                navArgument("area")  { type = NavType.StringType }
+            )
+        ) { entry ->
+            val petId = entry.arguments!!.getLong("petId")
+            val area  = ReportArea.fromCode(entry.arguments!!.getString("area"))
             ReportScreen(
                 petId          = petId,
+                area           = area,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

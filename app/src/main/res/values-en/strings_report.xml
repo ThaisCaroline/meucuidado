@@ -139,4 +139,41 @@
     <string name="report_meas_all_in_range">All within the reference range</string>
     <string name="report_meas_line">%1$s: %2$s (%3$s)</string>
     <string name="report_meas_chart_legend_pressure">Purple: upper · Green: lower</string>
+
+    <!-- Reports by area -->
+    <string name="report_area_medication">Medication</string>
+    <string name="report_area_medication_desc">Medicines in use and doses taken</string>
+    <string name="report_area_meals">Meals</string>
+    <string name="report_area_meals_desc">Meal plan and how much was eaten</string>
+    <string name="report_area_water">Water</string>
+    <string name="report_area_water_desc">How much was drunk each day</string>
+    <string name="report_area_measurements">Measurements</string>
+    <string name="report_area_measurements_desc">Blood glucose, blood pressure and heart rate</string>
+    <string name="report_area_weight">Weight</string>
+    <string name="report_area_weight_desc">Weight over time</string>
+    <string name="report_area_diary">Health diary</string>
+    <string name="report_area_diary_desc">Notes and photos</string>
+    <string name="report_area_events">Events</string>
+    <string name="report_area_events_desc">Appointments, exams and others</string>
+    <string name="report_hub_title">Reports</string>
+    <string name="report_hub_hint">Choose which report you want to view or share.</string>
+    <string name="report_measure_types_label">Include in the report:</string>
+
+    <string name="report_person_name">Name: %1$s</string>
+    <string name="report_person_weight">Weight: %1$s kg</string>
+    <string name="report_med_adherence">Doses taken: %1$d of %2$d (%3$d%%)</string>
+    <string name="report_med_detail_omitted">The list of each dose was left out because the period is long. See the summary and the chart.</string>
+    <string name="report_med_chart_title">Doses taken (%)</string>
+    <string name="report_water_avg">Average per logged day: %1$s L</string>
+    <string name="report_water_days">Days with records: %1$d</string>
+    <string name="report_water_chart">Water: average per logged day (liters)</string>
+    <string name="report_meals_summary">Meals logged: %1$d over %2$d days · average eaten: %3$d%%</string>
+    <string name="report_meals_chart">Average amount eaten (%)</string>
+    <string name="report_weight_chart">Weight over time (kg)</string>
+    <string name="report_no_measurements">No measurements in the period.</string>
+    <string name="report_no_events">No events recorded.</string>
+
+    <string name="report_detail_omitted">The day-by-day list was left out because the period is long. See the chart.</string>
+
+    <string name="report_meas_only_out">Long period: only readings outside the reference range are listed (the %1$d most recent). The rest are in the summary and chart.</string>
 </resources>

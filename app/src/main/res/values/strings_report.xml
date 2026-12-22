@@ -139,4 +139,41 @@
     <string name="report_meas_all_in_range">Todas dentro da faixa de referência</string>
     <string name="report_meas_line">%1$s: %2$s (%3$s)</string>
     <string name="report_meas_chart_legend_pressure">Roxo: máxima · Verde: mínima</string>
+
+    <!-- Relatórios por área -->
+    <string name="report_area_medication">Medicação</string>
+    <string name="report_area_medication_desc">Remédios em uso e doses tomadas</string>
+    <string name="report_area_meals">Refeições</string>
+    <string name="report_area_meals_desc">Plano e consumo das refeições</string>
+    <string name="report_area_water">Água</string>
+    <string name="report_area_water_desc">Quanto foi bebido por dia</string>
+    <string name="report_area_measurements">Medições</string>
+    <string name="report_area_measurements_desc">Glicemia, pressão e batimentos</string>
+    <string name="report_area_weight">Peso</string>
+    <string name="report_area_weight_desc">Evolução do peso</string>
+    <string name="report_area_diary">Diário de saúde</string>
+    <string name="report_area_diary_desc">Anotações e fotos</string>
+    <string name="report_area_events">Eventos</string>
+    <string name="report_area_events_desc">Consultas, exames e outros</string>
+    <string name="report_hub_title">Relatórios</string>
+    <string name="report_hub_hint">Escolha qual relatório você quer ver ou compartilhar.</string>
+    <string name="report_measure_types_label">Incluir no relatório:</string>
+
+    <string name="report_person_name">Nome: %1$s</string>
+    <string name="report_person_weight">Peso: %1$s kg</string>
+    <string name="report_med_adherence">Doses tomadas: %1$d de %2$d (%3$d%%)</string>
+    <string name="report_med_detail_omitted">A lista de cada dose foi omitida porque o período é longo. Veja o resumo e o gráfico.</string>
+    <string name="report_med_chart_title">Doses tomadas (%)</string>
+    <string name="report_water_avg">Média por dia registrado: %1$s L</string>
+    <string name="report_water_days">Dias com registro: %1$d</string>
+    <string name="report_water_chart">Água: média por dia registrado (litros)</string>
+    <string name="report_meals_summary">Refeições registradas: %1$d em %2$d dias · consumo médio: %3$d%%</string>
+    <string name="report_meals_chart">Consumo médio das refeições (%)</string>
+    <string name="report_weight_chart">Evolução do peso (kg)</string>
+    <string name="report_no_measurements">Nenhuma medição no período.</string>
+    <string name="report_no_events">Nenhum evento registrado.</string>
+
+    <string name="report_detail_omitted">A lista dia a dia foi omitida porque o período é longo. Veja o gráfico.</string>
+
+    <string name="report_meas_only_out">Período longo: listadas só as leituras fora da faixa de referência (as %1$d mais recentes). As demais estão no resumo e no gráfico.</string>
 </resources>
