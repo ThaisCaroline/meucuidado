@@ -25,10 +25,9 @@ class ReportRepository @Inject constructor(
     // suspend = deve ser chamado dentro de uma coroutine (o ViewModel faz isso).
     // .first() pega o valor atual do Flow e cancela a coleta — é uma consulta pontual,
     // não um listener reativo. Perfeito para gerar um relatório snapshot.
-    suspend fun buildReport(petId: Long, periodDays: Int = 7): PetReport? {
+    suspend fun buildReport(petId: Long, period: com.meucuidado.domain.ReportPeriod = com.meucuidado.domain.ReportPeriod.Days(7)): PetReport? {
         // Define o intervalo: de meia-noite de `periodDays` dias atrás até agora
-        val endDate   = System.currentTimeMillis()
-        val startDate = startOfDayMinus(periodDays)
+        val (startDate, endDate) = period.resolve()
 
         val pet = petRepository.getPetById(petId).first() ?: return null
 
@@ -82,15 +81,4 @@ class ReportRepository @Inject constructor(
         )
     }
 
-    // Retorna o timestamp de meia-noite de X dias atrás
-    // Ex: startOfDayMinus(7) = meia-noite de uma semana atrás
-    private fun startOfDayMinus(days: Int): Long {
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.DAY_OF_YEAR, -days)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        return cal.timeInMillis
-    }
 }

@@ -16,6 +16,7 @@ import com.meucuidado.data.repository.ReportRepository
 import com.meucuidado.data.repository.WaterRepository
 import com.meucuidado.R
 import com.meucuidado.domain.PetReport
+import com.meucuidado.domain.ReportPeriod
 import com.meucuidado.domain.ReportGenerator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -34,6 +35,7 @@ data class ReportUiState(
     val report: PetReport?       = null,
     val pdfFile: File?           = null,
     val isPdfGenerating: Boolean = false,
+    val period: ReportPeriod     = ReportPeriod.Days(7),
     val error: String?           = null
 )
 
@@ -53,20 +55,25 @@ class ReportViewModel @Inject constructor(
 
     val isPremium = purchaseRepository.isPremium
 
-    private var selectedDays = 7
+    private var selectedPeriod: ReportPeriod = ReportPeriod.Days(7)
     private var currentPetId: Long = 0
 
-    fun load(petId: Long, days: Int = selectedDays) {
+    // Troca o período e recarrega o relatório
+    fun changePeriod(period: ReportPeriod) {
+        selectedPeriod = period
+        load(currentPetId)
+    }
+
+    fun load(petId: Long) {
         currentPetId = petId
-        selectedDays = days
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null, pdfFile = null) }
             try {
-                val report = reportRepository.buildReport(petId, days)
+                val report = reportRepository.buildReport(petId, selectedPeriod)
                 if (report == null) {
                     _state.update { it.copy(isLoading = false, error = context.getString(R.string.report_error_pet_not_found)) }
                 } else {
-                    _state.update { it.copy(isLoading = false, report = report) }
+                    _state.update { it.copy(isLoading = false, report = report, period = selectedPeriod) }
                 }
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false, error = context.getString(R.string.report_error_load, e.message)) }
@@ -77,56 +84,56 @@ class ReportViewModel @Inject constructor(
     fun updateMedicationLog(log: MedicationLogEntity) {
         viewModelScope.launch {
             medicationRepository.updateLog(log)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun updateMealLog(log: MealLogEntity) {
         viewModelScope.launch {
             feedingRepository.updateMealLog(log)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun updateWaterLog(log: WaterLogEntity) {
         viewModelScope.launch {
             waterRepository.updateWaterLog(log)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun updateWeightRecord(record: WeightRecordEntity) {
         viewModelScope.launch {
             healthRepository.updateWeightRecord(record)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun deleteMedicationLog(logId: Long) {
         viewModelScope.launch {
             medicationRepository.deleteLog(logId)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun deleteMealLog(logId: Long) {
         viewModelScope.launch {
             feedingRepository.deleteMealLog(logId)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun deleteWaterLog(logId: Long) {
         viewModelScope.launch {
             waterRepository.deleteWaterLog(logId)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
     fun deleteWeightRecord(recordId: Long) {
         viewModelScope.launch {
             healthRepository.deleteWeightRecord(recordId)
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
@@ -140,7 +147,7 @@ class ReportViewModel @Inject constructor(
         }
         viewModelScope.launch {
             waterRepository.updateWaterLog(lastLog.copy(amountMl = newAmount))
-            load(currentPetId, selectedDays)
+            load(currentPetId)
         }
     }
 
@@ -168,7 +175,7 @@ class ReportViewModel @Inject constructor(
             }
             viewModelScope.launch {
                 feedingRepository.updateSporadicLog(lastSporadic.copy(amountGrams = newAmount))
-                load(currentPetId, selectedDays)
+                load(currentPetId)
             }
         } else if (mealLogsForDay.isNotEmpty()) {
             val lastMealLog = mealLogsForDay.last()
@@ -185,7 +192,7 @@ class ReportViewModel @Inject constructor(
             val newPct = ((targetForLast / meal.quantityGrams) * 100).toInt().coerceIn(0, 100)
             viewModelScope.launch {
                 feedingRepository.updateMealLog(lastMealLog.copy(eatenPercentage = newPct))
-                load(currentPetId, selectedDays)
+                load(currentPetId)
             }
         }
     }

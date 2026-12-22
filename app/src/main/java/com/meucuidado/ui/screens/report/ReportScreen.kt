@@ -28,6 +28,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -73,6 +77,7 @@ import com.meucuidado.data.db.entity.WaterLogEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import java.io.File
 import com.meucuidado.domain.PetReport
+import com.meucuidado.domain.ReportPeriod
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -177,7 +182,8 @@ fun ReportScreen(
                         context.startActivity(Intent.createChooser(intent, context.getString(R.string.report_share_chooser)))
                     },
                     onGeneratePdf       = { viewModel.generatePdf() },
-                    onChangePeriod      = { days -> viewModel.load(petId, days) },
+                    period              = state.period,
+                    onChangePeriod      = { viewModel.changePeriod(it) },
                     onUpdateMedicationLog    = { viewModel.updateMedicationLog(it) },
                     onDeleteMedicationLog    = { viewModel.deleteMedicationLog(it) },
                     onUpdateFoodDailyTotal   = { ml, sl, t -> viewModel.updateFoodDailyTotal(ml, sl, t) },
@@ -203,14 +209,15 @@ fun ReportScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun ReportContent(
     report: PetReport,
     isPdfGenerating: Boolean,
     onShareText: () -> Unit,
     onGeneratePdf: () -> Unit,
-    onChangePeriod: (Int) -> Unit,
+    period: ReportPeriod,
+    onChangePeriod: (ReportPeriod) -> Unit,
     onUpdateMedicationLog: (MedicationLogEntity) -> Unit,
     onDeleteMedicationLog: (Long) -> Unit,
     onUpdateFoodDailyTotal: (List<MealLogEntity>, List<SporadicMealLogEntity>, Double) -> Unit,
@@ -268,20 +275,81 @@ private fun ReportContent(
         Spacer(Modifier.height(8.dp))
 
         val periods = listOf(
-            7  to stringResource(R.string.report_period_7d),
-            14 to stringResource(R.string.report_period_14d),
-            30 to stringResource(R.string.report_period_30d)
+            ReportPeriod.Days(7)   to stringResource(R.string.report_period_7d),
+            ReportPeriod.Days(30)  to stringResource(R.string.report_period_30d),
+            ReportPeriod.Days(90)  to stringResource(R.string.report_period_90d),
+            ReportPeriod.Days(365) to stringResource(R.string.report_period_1y),
+            ReportPeriod.All       to stringResource(R.string.report_period_all)
         )
-        val currentDays = ((report.periodEnd - report.periodStart) / 86_400_000).toInt()
 
         Text(stringResource(R.string.report_period_label), style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            periods.forEach { (days, label) ->
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement   = Arrangement.spacedBy(4.dp)
+        ) {
+            periods.forEach { (p, label) ->
                 FilterChip(
-                    selected = currentDays in (days - 1)..(days + 1),
-                    onClick  = { onChangePeriod(days) },
+                    selected = period == p,
+                    onClick  = { onChangePeriod(p) },
                     label    = { Text(label, style = MaterialTheme.typography.labelSmall) }
                 )
+            }
+            FilterChip(
+                selected = period is ReportPeriod.Custom,
+                onClick  = {
+                    if (period !is ReportPeriod.Custom) {
+                        val (s, e) = period.resolve()
+                        // Começa com o intervalo atual (limitado ao primeiro dado, se "Tudo")
+                        onChangePeriod(ReportPeriod.Custom(if (period == ReportPeriod.All) e - 30L * 86_400_000 else s, e))
+                    }
+                },
+                label    = { Text(stringResource(R.string.report_period_custom), style = MaterialTheme.typography.labelSmall) }
+            )
+        }
+
+        // Datas livres: de... até... (não pode ser no futuro; se uma passar da outra, a outra acompanha)
+        if (period is ReportPeriod.Custom) {
+            var picking by remember { mutableStateOf<Boolean?>(null) }   // true = "De", false = "Até"
+            val today = System.currentTimeMillis()
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement   = Arrangement.spacedBy(4.dp)
+            ) {
+                OutlinedButton(onClick = { picking = true }) {
+                    Text(stringResource(R.string.report_period_from, dateFmt.format(Date(minOf(period.start, period.end)))))
+                }
+                OutlinedButton(onClick = { picking = false }) {
+                    Text(stringResource(R.string.report_period_until, dateFmt.format(Date(maxOf(period.start, period.end)))))
+                }
+            }
+            picking?.let { isFrom ->
+                val current = if (isFrom) minOf(period.start, period.end) else maxOf(period.start, period.end)
+                val state = rememberDatePickerState(
+                    initialSelectedDateMillis = localDayToUtc(current),
+                    selectableDates = object : SelectableDates {
+                        override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= localDayToUtc(today)
+                    }
+                )
+                DatePickerDialog(
+                    onDismissRequest = { picking = null },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            state.selectedDateMillis?.let { utc ->
+                                val picked = utcDayToLocal(utc)
+                                val from = minOf(period.start, period.end)
+                                val until = maxOf(period.start, period.end)
+                                onChangePeriod(
+                                    if (isFrom) ReportPeriod.Custom(picked, maxOf(picked, until))
+                                    else ReportPeriod.Custom(minOf(picked, from), picked)
+                                )
+                            }
+                            picking = null
+                        }) { Text(stringResource(R.string.action_ok)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { picking = null }) { Text(stringResource(R.string.action_cancel)) }
+                    }
+                ) { DatePicker(state = state) }
             }
         }
 
@@ -824,4 +892,21 @@ private fun SummaryCard(
             content()
         }
     }
+}
+
+// O DatePicker trabalha em UTC; o relatório, no fuso do aparelho. Estas duas funções convertem só o dia.
+private fun localDayToUtc(localMillis: Long): Long {
+    val l = java.util.Calendar.getInstance().apply { timeInMillis = localMillis }
+    return java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(l.get(java.util.Calendar.YEAR), l.get(java.util.Calendar.MONTH), l.get(java.util.Calendar.DAY_OF_MONTH), 0, 0, 0)
+    }.timeInMillis
+}
+
+private fun utcDayToLocal(utcMillis: Long): Long {
+    val u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
+    return java.util.Calendar.getInstance().apply {
+        clear()
+        set(u.get(java.util.Calendar.YEAR), u.get(java.util.Calendar.MONTH), u.get(java.util.Calendar.DAY_OF_MONTH), 12, 0, 0)
+    }.timeInMillis
 }
