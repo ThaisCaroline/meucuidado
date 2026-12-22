@@ -119,9 +119,9 @@
     <string name="meal_50pct">Comeu metade (50%)</string>
     <string name="meal_25pct">Comeu pouco (25%)</string>
     <string name="meal_refused">Recusou</string>
-    <string name="meal_extra_dialog_title">Registrar extra</string>
-    <string name="meal_extra_description_label">Descrição (opcional)</string>
-    <string name="meal_extra_description_hint">Ex: lanche</string>
+    <string name="meal_extra_dialog_title">O que você comeu?</string>
+    <string name="meal_extra_description_label">Descrição</string>
+    <string name="meal_extra_description_hint">Ex.: sanduíche e suco de laranja</string>
     <string name="meal_extra_amount_label">Quantidade (opcional)</string>
     <string name="meal_extra_amount_hint">Ex: 30</string>
 
@@ -205,7 +205,7 @@
     <string name="meal_plan_edit_title">Editar plano de %1$s</string>
     <string name="meal_plan_new_title">Novo plano de %1$s</string>
     <string name="meal_plan_food_type_section">Tipo de alimento</string>
-    <string name="meal_plan_food_details_label">Detalhes da refeição (opcional)</string>
+    <string name="meal_plan_food_details_label">Nome ou orientação do plano (opcional)</string>
     <string name="meal_plan_restrictions_label">Restrições alimentares (opcional)</string>
     <string name="meal_plan_restrictions_hint">Ex: sem sódio, sem frango…</string>
     <string name="meal_plan_goals_note">Todos os valores abaixo são metas diárias. Siga sempre a orientação do seu médico ou nutricionista.</string>
@@ -217,7 +217,7 @@
     <string name="meal_plan_daily_kcal_hint">Ex: 1800</string>
     <string name="meal_plan_daily_kcal_suffix">kcal/dia</string>
     <string name="meal_plan_meals_section">Refeições do dia</string>
-    <string name="meal_plan_meals_hint">Configure os horários e as quantidades de cada refeição.</string>
+    <string name="meal_plan_meals_hint">Defina o horário e o que comer em cada refeição.</string>
     <string name="meal_plan_add_meal_btn">Adicionar refeição</string>
     <string name="meal_plan_save_btn">Salvar plano</string>
     <string name="meal_plan_add_btn">Adicionar plano</string>

@@ -494,109 +494,24 @@ private fun ReportContent(
         }
 
         if (area == ReportArea.MEALS) {
-        SummaryCard(title = stringResource(R.string.report_section_feeding)) {
-            if (report.mealPlans.isEmpty()) {
-                Text(stringResource(R.string.report_no_plan), style = MaterialTheme.typography.bodySmall)
-            } else {
-                report.mealPlans.forEach { plan ->
-                    val foodLabel = when (plan.foodType) {
-                        "DRY_KIBBLE"  -> stringResource(R.string.food_type_dry_kibble)
-                        "WET_FOOD"    -> stringResource(R.string.food_type_wet_food)
-                        "NATURAL"     -> stringResource(R.string.food_type_natural)
-                        "THERAPEUTIC" -> stringResource(R.string.food_type_therapeutic)
-                        else          -> stringResource(R.string.food_type_other)
-                    }
-                    val unitForPlan = report.meals.firstOrNull { it.mealPlanId == plan.id }?.quantityUnit ?: "g"
-                    Text(
-                        "• $foodLabel${if (plan.dailyQuantityGrams != null) stringResource(R.string.reportscreen_plan_daily_qty, plan.dailyQuantityGrams!!.toInt(), unitForPlan) else ""}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    if (!plan.foodDetails.isNullOrBlank()) {
-                        Text("  ${plan.foodDetails}", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (!plan.restrictions.isNullOrBlank()) {
-                        Text(stringResource(R.string.report_restrictions, plan.restrictions!!), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-
-        SummaryCard(title = stringResource(R.string.report_section_feeding_period)) {
-            if (report.mealLogs.isEmpty() && report.sporadicLogs.isEmpty()) {
-                Text(stringResource(R.string.report_no_meals), style = MaterialTheme.typography.bodySmall)
-            } else {
-                val mealsById     = report.meals.associateBy { it.id }
-                val planById      = report.mealPlans.associateBy { it.id }
-                val mealsByDay    = report.mealLogs.sortedBy { it.date }
-                    .groupBy { dateFmt.format(Date(it.date)) }
-                val sporadicByDay = report.sporadicLogs.sortedBy { it.registeredAt }
-                    .groupBy { dateFmt.format(Date(it.registeredAt)) }
-                val orderedDays   = (report.mealLogs.map { it.date } + report.sporadicLogs.map { it.registeredAt })
-                    .sorted().map { dateFmt.format(Date(it)) }.distinct()
-
-                if (orderedDays.size > 14) {
-                    Text(stringResource(R.string.report_detail_omitted), style = MaterialTheme.typography.bodySmall)
-                }
-                (if (orderedDays.size <= 14) orderedDays else emptyList()).forEach { day ->
-                    val dayMealLogs     = mealsByDay[day] ?: emptyList()
-                    val daySporadicLogs = sporadicByDay[day] ?: emptyList()
-                    val byUnit = dayMealLogs.groupBy { log ->
-                        mealsById[log.mealId]?.quantityUnit ?: "g"
-                    }
-                    val unitLines = byUnit.entries.map { (unit, logs) ->
-                        val total = logs.sumOf { log ->
-                            (mealsById[log.mealId]?.quantityGrams ?: 0.0) * log.eatenPercentage / 100.0
-                        }
-                        val types = logs.mapNotNull { log ->
-                            mealsById[log.mealId]?.mealPlanId?.let { planId ->
-                                when (planById[planId]?.foodType) {
-                                    "DRY_KIBBLE"  -> stringResource(R.string.food_type_dry_kibble)
-                                    "WET_FOOD"    -> stringResource(R.string.food_type_wet_food)
-                                    "NATURAL"     -> stringResource(R.string.food_type_natural)
-                                    "THERAPEUTIC" -> stringResource(R.string.food_type_therapeutic)
-                                    else          -> null
-                                }
-                            }
-                        }.distinct()
-                        val typeLabel = if (types.isNotEmpty()) " · ${types.joinToString(", ")}" else ""
-                        Triple(total, unit, "${total.toInt()} $unit$typeLabel")
-                    }
-                    val sporadicTotal = daySporadicLogs.sumOf { it.amountGrams ?: 0.0 }
-                    val editTotal = (unitLines.firstOrNull()?.first ?: 0.0) + sporadicTotal
-                    val editUnit  = unitLines.firstOrNull()?.second ?: "g"
-
-                    Column(modifier = Modifier.clickable {
-                        editingFoodDay = FoodDayEditState(day, editTotal, editUnit, dayMealLogs, daySporadicLogs)
-                    }) {
+            val mealsById = report.meals.associateBy { it.id }
+            // Plano: nome/orientação, restrições e o que comer em cada horário
+            SummaryCard(title = stringResource(R.string.report_section_feeding)) {
+                if (report.mealPlans.isEmpty()) {
+                    Text(stringResource(R.string.report_no_plan), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    report.mealPlans.forEach { plan ->
                         Text(
-                            "$day  ✏",
-                            style      = MaterialTheme.typography.bodySmall,
+                            "• " + (plan.foodDetails?.takeIf { it.isNotBlank() } ?: stringResource(R.string.feeding_plan_default_title)),
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold
                         )
-                        unitLines.forEach { (_, _, label) ->
-                            Text(
-                                "  $label",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        if (!plan.restrictions.isNullOrBlank()) {
+                            Text(stringResource(R.string.report_restrictions, plan.restrictions!!), style = MaterialTheme.typography.bodySmall)
                         }
-                        val sporadicGroups = daySporadicLogs
-                            .groupBy { (it.description?.trim() ?: "") to it.amountUnit }
-                            .entries.toList()
-                        sporadicGroups.forEachIndexed { index, (key, logs) ->
-                            val (desc, unit) = key
-                            val total  = logs.sumOf { it.amountGrams ?: 0.0 }
-                            val amount = if (total > 0) "${total.toInt()} $unit" else ""
-                            val line   = when {
-                                amount.isNotBlank() && desc.isNotBlank() -> "$amount $desc"
-                                amount.isNotBlank() -> amount
-                                desc.isNotBlank()   -> desc
-                                else                -> return@forEachIndexed
-                            }
-                            if (index > 0) Spacer(Modifier.height(4.dp))
+                        report.meals.filter { it.mealPlanId == plan.id }.sortedBy { it.timeOfDay }.forEach { meal ->
                             Text(
-                                "  $line",
+                                "  ${meal.timeOfDay}" + (meal.description?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -604,7 +519,49 @@ private fun ReportContent(
                     }
                 }
             }
-        }
+
+            // Período: resumo + (até 14 dias) uma linha por dia + extras
+            SummaryCard(title = stringResource(R.string.report_section_feeding_period)) {
+                if (report.mealLogs.isEmpty() && report.sporadicLogs.isEmpty()) {
+                    Text(stringResource(R.string.report_no_meals), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    if (report.mealLogs.isNotEmpty()) {
+                        val days = report.mealLogs.map { dateFmt.format(Date(it.date)) }.distinct().size
+                        val ate = report.mealLogs.count { it.eatenPercentage >= 100 }
+                        val some = report.mealLogs.count { it.eatenPercentage in 1..99 }
+                        val skipped = report.mealLogs.count { it.eatenPercentage == 0 }
+                        Text(
+                            stringResource(R.string.report_meals_summary, report.mealLogs.size, days, ate, some, skipped),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        if (days > 14) {
+                            Text(stringResource(R.string.report_detail_omitted), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            report.mealLogs.sortedBy { it.date }.groupBy { dateFmt.format(Date(it.date)) }.forEach { (day, logs) ->
+                                val marks = logs.sortedBy { mealsById[it.mealId]?.timeOfDay }.joinToString(" · ") { log ->
+                                    val mark = when { log.eatenPercentage >= 100 -> "✓"; log.eatenPercentage > 0 -> "~"; else -> "✗" }
+                                    "${mealsById[log.mealId]?.timeOfDay ?: "?"} $mark"
+                                }
+                                Text("$day: $marks", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    if (report.sporadicLogs.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.report_extras),
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                        report.sporadicLogs.sortedByDescending { it.registeredAt }.take(30).forEach { s ->
+                            Text(
+                                "${dateFmt.format(Date(s.registeredAt))} — ${s.description?.takeIf { d -> d.isNotBlank() } ?: stringResource(R.string.today_snack_default)}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         if (area == ReportArea.WATER) {

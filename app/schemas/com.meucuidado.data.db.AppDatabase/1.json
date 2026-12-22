@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "8fcdacb1bdbb03d0d3f8ad318459afa4",
+    "identityHash": "a18c0fb2c2ef099d41418954b6ab02be",
     "entities": [
       {
         "tableName": "pets",
@@ -432,7 +432,7 @@
       },
       {
         "tableName": "meals",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mealPlanId` INTEGER NOT NULL, `timeOfDay` TEXT NOT NULL, `quantityGrams` REAL NOT NULL, `quantityUnit` TEXT NOT NULL DEFAULT 'g', FOREIGN KEY(`mealPlanId`) REFERENCES `meal_plans`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mealPlanId` INTEGER NOT NULL, `timeOfDay` TEXT NOT NULL, `quantityGrams` REAL NOT NULL, `quantityUnit` TEXT NOT NULL DEFAULT 'g', `description` TEXT, FOREIGN KEY(`mealPlanId`) REFERENCES `meal_plans`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -464,6 +464,12 @@
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "'g'"
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -1389,7 +1395,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8fcdacb1bdbb03d0d3f8ad318459afa4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a18c0fb2c2ef099d41418954b6ab02be')"
     ]
   }
 }

@@ -31,6 +31,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_PET_NAME          = "pet_name"
         const val EXTRA_TIME              = "time_of_day"  // ex: "07:00"
         const val EXTRA_QUANTITY          = "quantity_grams"
+        const val EXTRA_DESCRIPTION       = "meal_description"   // o que comer nesta refeição
         const val EXTRA_IS_SUPER_REMINDER = "is_super_reminder"
     }
 
@@ -39,6 +40,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
         val petName         = intent.getStringExtra(EXTRA_PET_NAME) ?: "seu pet"
         val time            = intent.getStringExtra(EXTRA_TIME) ?: ""
         val quantity        = intent.getDoubleExtra(EXTRA_QUANTITY, 0.0)
+        val description     = intent.getStringExtra(EXTRA_DESCRIPTION).orEmpty()
         val isSuperReminder = intent.getBooleanExtra(EXTRA_IS_SUPER_REMINDER, false)
 
         if (mealId == -1L) return  // alarme inválido — descarta
@@ -59,7 +61,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
 
                 if (existingLog == null) {
                     if (isSuperReminder) {
-                        val quantityText = if (quantity > 0) "${quantity.toInt()}g" else ""
+                        val quantityText = description
                         showSuperReminderNotification(
                             context     = context,
                             type        = SuperReminderActivity.TYPE_MEAL,
@@ -77,12 +79,13 @@ class MealAlarmReceiver : BroadcastReceiver() {
                             context, mealId.toInt(), openAppIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                         )
-                        val quantityText = if (quantity > 0) context.getString(R.string.notif_meal_quantity, quantity.toInt()) else ""
+                        val quantityText = if (description.isNotBlank()) " — $description" else ""
                         val snoozeData = Intent().apply {
                             putExtra(PushSnoozeReceiver.EXTRA_TYPE, PushSnoozeReceiver.TYPE_MEAL)
                             putExtra(PushSnoozeReceiver.EXTRA_PET_NAME, petName)
                             putExtra(PushSnoozeReceiver.EXTRA_TIME, time)
                             putExtra(PushSnoozeReceiver.EXTRA_QUANTITY, quantity)
+                            putExtra(PushSnoozeReceiver.EXTRA_DESCRIPTION, description)
                         }
                         val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
                         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)

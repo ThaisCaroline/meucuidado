@@ -92,10 +92,11 @@ class DebugSeedReceiver : BroadcastReceiver() {
 
         // Refeições: plano com 3 refeições e consumo entre 50% e 100%
         val planId = db.feedingDao().insertMealPlan(
-            MealPlanEntity(petId = pid, foodType = "NATURAL", foodDetails = "Refeições caseiras (teste)", dailyQuantityGrams = 900.0, reminderEnabled = false)
+            MealPlanEntity(petId = pid, foodType = "NATURAL", foodDetails = "Dieta da nutricionista (teste)", restrictions = "Sem açúcar refinado", reminderEnabled = false)
         )
+        val mealTexts = mapOf("07:30" to "Café com pão integral e fruta", "12:30" to "Arroz, feijão e frango grelhado", "19:30" to "Sopa de legumes")
         val meals = listOf("07:30", "12:30", "19:30").map { time ->
-            val id = db.feedingDao().insertMeal(MealEntity(mealPlanId = planId, timeOfDay = time, quantityGrams = 300.0))
+            val id = db.feedingDao().insertMeal(MealEntity(mealPlanId = planId, timeOfDay = time, quantityGrams = 0.0, description = mealTexts[time]))
             id to time
         }
         for (d in DAYS downTo 0) meals.forEach { (mealId, time) ->

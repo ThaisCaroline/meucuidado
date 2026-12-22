@@ -375,6 +375,7 @@ private fun DoseCard(
 }
 
 // ── Meal card ─────────────────────────────────────────────────────────────────
+// Uma refeição do plano. Tocando, a pessoa marca: comi tudo, comi um pouco ou pulei.
 
 @Composable
 private fun MealCard(
@@ -386,10 +387,10 @@ private fun MealCard(
     var showDialog by remember { mutableStateOf(false) }
 
     val containerColor = when {
-        !isLogged                       -> MaterialTheme.colorScheme.surfaceVariant
-        (percentage ?: 0) == 0         -> MaterialTheme.colorScheme.errorContainer  // recusou
-        (percentage ?: 0) <= 25        -> Color(0xFFFFF8E1)                          // comeu pouco
-        else                           -> MaterialTheme.colorScheme.tertiaryContainer
+        !isLogged               -> MaterialTheme.colorScheme.surfaceVariant
+        (percentage ?: 0) == 0  -> MaterialTheme.colorScheme.errorContainer      // pulou
+        (percentage ?: 0) < 100 -> Color(0xFFFFF8E1)                              // comeu um pouco
+        else                    -> MaterialTheme.colorScheme.tertiaryContainer   // comeu
     }
 
     Card(
@@ -402,7 +403,7 @@ private fun MealCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment     = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     item.meal.timeOfDay,
                     style      = MaterialTheme.typography.labelMedium,
@@ -410,17 +411,13 @@ private fun MealCard(
                     color      = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    "${item.meal.quantityGrams}${item.meal.quantityUnit}",
+                    item.meal.description?.takeIf { it.isNotBlank() } ?: stringResource(R.string.today_meal_default_name),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                if (item.planFoodType.isNotBlank()) {
-                    val context = LocalContext.current
-                    val foodLabel = buildString {
-                        append(foodTypeLabel(context, item.planFoodType))
-                        if (!item.planFoodDetails.isNullOrBlank()) append(" · ${item.planFoodDetails}")
-                    }
+                // Nome/orientação do plano (ex.: "dieta da nutricionista"), quando houver
+                if (!item.planFoodDetails.isNullOrBlank()) {
                     Text(
-                        foodLabel,
+                        item.planFoodDetails,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -429,11 +426,15 @@ private fun MealCard(
             if (isLogged && percentage != null) {
                 val textColor = when {
                     percentage == 0  -> MaterialTheme.colorScheme.error
-                    percentage <= 25 -> Color(0xFFF57F17)
+                    percentage < 100 -> Color(0xFFF57F17)
                     else             -> MaterialTheme.colorScheme.tertiary
                 }
                 Text(
-                    if (percentage == 0) stringResource(R.string.today_meal_refused) else stringResource(R.string.today_meal_pct_eaten, percentage),
+                    when {
+                        percentage == 0  -> stringResource(R.string.today_meal_skipped)
+                        percentage < 100 -> stringResource(R.string.today_meal_ate_some)
+                        else             -> stringResource(R.string.today_meal_ate)
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = textColor
                 )
@@ -450,21 +451,17 @@ private fun MealCard(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("${item.meal.timeOfDay} — ${item.meal.quantityGrams}${item.meal.quantityUnit}") },
+            title = { Text(listOfNotNull(item.meal.timeOfDay, item.meal.description?.takeIf { it.isNotBlank() }).joinToString(" — ")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.meal_question), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(4.dp))
                     Button(onClick = { onMark(100, "ALL"); showDialog = false },
-                           modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_100pct)) }
-                    OutlinedButton(onClick = { onMark(75, "PARTIAL"); showDialog = false },
-                                   modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_75pct)) }
+                           modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_ate_all)) }
                     OutlinedButton(onClick = { onMark(50, "PARTIAL"); showDialog = false },
-                                   modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_50pct)) }
-                    OutlinedButton(onClick = { onMark(25, "PARTIAL"); showDialog = false },
-                                   modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_25pct)) }
+                                   modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_ate_some)) }
                     TextButton(onClick = { onMark(0, "REFUSED"); showDialog = false },
-                               modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_refused)) }
+                               modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.meal_skipped)) }
                     Spacer(Modifier.height(4.dp))
                     TextButton(
                         onClick  = { showDialog = false },
@@ -632,49 +629,24 @@ private fun SporadicMealDialog(
     onDismiss: () -> Unit
 ) {
     var description by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var unit by remember { mutableStateOf("g") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.meal_extra_dialog_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text(stringResource(R.string.meal_extra_description_label)) },
-                    placeholder = { Text(stringResource(R.string.meal_extra_description_hint)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' } },
-                        label = { Text(stringResource(R.string.meal_extra_amount_label)) },
-                        placeholder = { Text(stringResource(R.string.meal_extra_amount_hint)) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        listOf("g", "ml").forEach { option ->
-                            androidx.compose.material3.FilterChip(
-                                selected = unit == option,
-                                onClick = { unit = option },
-                                label = { Text(option, style = MaterialTheme.typography.labelSmall) }
-                            )
-                        }
-                    }
-                }
-            }
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it.take(80) },
+                label = { Text(stringResource(R.string.meal_extra_description_label)) },
+                placeholder = { Text(stringResource(R.string.meal_extra_description_hint)) },
+                supportingText = { Text("${description.length}/80") },
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 2
+            )
         },
         confirmButton = {
-            Button(onClick = { onConfirm(description, amount.toDoubleOrNull(), unit) }) {
+            // Sem gramas: só o que a pessoa comeu (obrigatório)
+            Button(enabled = description.isNotBlank(), onClick = { onConfirm(description.trim(), null, "g") }) {
                 Text(stringResource(R.string.action_save))
             }
         },

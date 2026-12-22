@@ -167,8 +167,8 @@
     <string name="report_water_avg">Average per logged day: %1$s L</string>
     <string name="report_water_days">Days with records: %1$d</string>
     <string name="report_water_chart">Water: average per logged day (liters)</string>
-    <string name="report_meals_summary">Meals logged: %1$d over %2$d days · average eaten: %3$d%%</string>
-    <string name="report_meals_chart">Average amount eaten (%)</string>
+    <string name="report_meals_summary">Meals logged: %1$d over %2$d days · ate it all: %3$d · ate a little: %4$d · skipped: %5$d</string>
+    <string name="report_meals_chart">Meals done (% of plan)</string>
     <string name="report_weight_chart">Weight over time (kg)</string>
     <string name="report_no_measurements">No measurements in the period.</string>
     <string name="report_no_events">No events recorded.</string>
@@ -226,4 +226,19 @@
     <string name="today_see_reminders">See reminders</string>
     <string name="today_open_meals">Meals</string>
     <string name="today_open_water">Water</string>
+
+    <!-- "People" meals: plan with times and what to eat -->
+    <string name="meal_plan_meal_desc_label">What to eat</string>
+    <string name="meal_plan_meal_desc_hint">E.g. coffee with whole-wheat bread and fruit</string>
+    <string name="meal_plan_food_details_hint_plan">E.g. nutritionist diet, diabetes diet…</string>
+
+    <string name="feeding_plan_default_title">Meal plan</string>
+
+    <string name="meal_ate_all">I ate it all</string>
+    <string name="meal_ate_some">I ate a little</string>
+    <string name="meal_skipped">I skipped this meal</string>
+    <string name="today_meal_ate">Ate</string>
+    <string name="today_meal_ate_some">Ate a little</string>
+    <string name="today_meal_skipped">Skipped</string>
+    <string name="today_meal_default_name">Meal</string>
 </resources>

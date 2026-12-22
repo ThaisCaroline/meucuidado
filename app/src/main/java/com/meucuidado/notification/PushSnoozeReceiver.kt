@@ -35,6 +35,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         // Refeição
         const val EXTRA_TIME     = "push_time"
         const val EXTRA_QUANTITY = "push_quantity"
+        const val EXTRA_DESCRIPTION = "push_meal_description"
 
         // Água
         const val EXTRA_PET_ID    = "push_pet_id"
@@ -169,6 +170,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
     private fun showMeal(context: Context, intent: Intent, notifId: Int, petName: String) {
         val time     = intent.getStringExtra(EXTRA_TIME) ?: ""
         val quantity = intent.getDoubleExtra(EXTRA_QUANTITY, 0.0)
+        val description = intent.getStringExtra(EXTRA_DESCRIPTION).orEmpty()
 
         val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentPending = PendingIntent.getActivity(
@@ -181,10 +183,11 @@ class PushSnoozeReceiver : BroadcastReceiver() {
             putExtra(EXTRA_PET_NAME, petName)
             putExtra(EXTRA_TIME, time)
             putExtra(EXTRA_QUANTITY, quantity)
+            putExtra(EXTRA_DESCRIPTION, description)
         }
         val snoozePending = snoozePendingIntent(context, notifId, snoozeData)
 
-        val quantityText = if (quantity > 0) context.getString(R.string.notif_meal_quantity, quantity.toInt()) else ""
+        val quantityText = if (description.isNotBlank()) " — $description" else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notif_meal_title, petName))

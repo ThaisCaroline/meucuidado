@@ -222,17 +222,19 @@ object ReportGenerator {
     }
 
     // ── Refeições ───────────────────────────────────────────────────────────────
+    // Plano (nome, restrições e o que comer em cada horário), resumo do período, gráfico e extras.
     private fun mealsBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_meals))
+        val mealsById = report.meals.associateBy { it.id }
         if (report.mealPlans.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_meal_plan))
         } else {
             report.mealPlans.forEach { plan ->
-                val unit = report.meals.firstOrNull { it.mealPlanId == plan.id }?.quantityUnit ?: "g"
-                val qty = plan.dailyQuantityGrams?.let { "   " + context.getString(R.string.report_daily_quantity, it.toInt(), unit) } ?: ""
-                out += Block.Line("• ${foodTypeLabel(context, plan.foodType)}$qty")
-                if (!plan.foodDetails.isNullOrBlank()) out += Block.Line(context.getString(R.string.report_food_details, plan.foodDetails), 1, true)
+                out += Block.Sub("• " + (plan.foodDetails?.takeIf { it.isNotBlank() } ?: context.getString(R.string.feeding_plan_default_title)))
                 if (!plan.restrictions.isNullOrBlank()) out += Block.Line(context.getString(R.string.report_restrictions, plan.restrictions), 1, true)
+                report.meals.filter { it.mealPlanId == plan.id }.sortedBy { it.timeOfDay }.forEach { meal ->
+                    out += Block.Line(meal.timeOfDay + (meal.description?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""), 1, true)
+                }
             }
         }
         if (report.mealLogs.isEmpty() && report.sporadicLogs.isEmpty()) {
@@ -241,8 +243,10 @@ object ReportGenerator {
         }
         if (report.mealLogs.isNotEmpty()) {
             val days = report.mealLogs.map { dayKey(it.date) }.distinct().size
-            val avg = report.mealLogs.map { it.eatenPercentage }.average().toInt()
-            out += Block.Line(context.getString(R.string.report_meals_summary, report.mealLogs.size, days, avg))
+            val ate = report.mealLogs.count { it.eatenPercentage >= 100 }
+            val some = report.mealLogs.count { it.eatenPercentage in 1..99 }
+            val skipped = report.mealLogs.count { it.eatenPercentage == 0 }
+            out += Block.Line(context.getString(R.string.report_meals_summary, report.mealLogs.size, days, ate, some, skipped))
 
             val mode = bucketMode(report.mealLogs.map { it.date })
             val groups = report.mealLogs.groupBy { bucketKey(it.date, mode) }.toSortedMap()
@@ -255,18 +259,26 @@ object ReportGenerator {
                     maxValue = 100.0
                 )
             )
+            // Período curto: uma linha por dia, com ✓ (comeu), ~ (um pouco) ou ✗ (pulou) em cada horário
             if (days <= DETAIL_MAX_DAYS) {
-                val mealsById = report.meals.associateBy { it.id }
                 report.mealLogs.sortedBy { it.date }.groupBy { dayKey(it.date) }.forEach { (date, logs) ->
-                    val unit = logs.firstOrNull()?.let { mealsById[it.mealId]?.quantityUnit } ?: "g"
-                    val total = logs.sumOf { log -> (mealsById[log.mealId]?.quantityGrams ?: 0.0) * log.eatenPercentage / 100.0 }
-                    out += Block.Line(context.getString(R.string.report_meal_day_line, date, total.toInt(), unit), 1, true)
+                    val marks = logs.sortedBy { mealsById[it.mealId]?.timeOfDay }.joinToString(" · ") { log ->
+                        val mark = when { log.eatenPercentage >= 100 -> "✓"; log.eatenPercentage > 0 -> "~"; else -> "✗" }
+                        "${mealsById[log.mealId]?.timeOfDay ?: "?"} $mark"
+                    }
+                    out += Block.Line("$date: $marks", 1, true)
                 }
             }
         }
+        // Extras: o que a pessoa comeu fora do plano (as 30 mais recentes)
         if (report.sporadicLogs.isNotEmpty()) {
-            val n = report.sporadicLogs.size
-            out += Block.Line(context.getString(R.string.report_extras) + " " + context.resources.getQuantityString(R.plurals.report_extra_count, n, n))
+            out += Block.Sub(context.getString(R.string.report_extras))
+            report.sporadicLogs.sortedByDescending { it.registeredAt }.take(LIST_MAX).forEach { s ->
+                out += Block.Line(
+                    "• ${dayKey(s.registeredAt)} — ${s.description?.takeIf { it.isNotBlank() } ?: context.getString(R.string.today_snack_default)}",
+                    1, true
+                )
+            }
         }
     }
 

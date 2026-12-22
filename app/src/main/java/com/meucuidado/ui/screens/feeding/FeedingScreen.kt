@@ -205,16 +205,9 @@ private fun PlanSectionHeader(
         val context = LocalContext.current
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                foodTypeLabel(context, plan.foodType),
+                plan.foodDetails?.takeIf { it.isNotBlank() } ?: stringResource(R.string.feeding_plan_default_title),
                 style = MaterialTheme.typography.titleSmall
             )
-            if (!plan.foodDetails.isNullOrBlank()) {
-                Text(
-                    plan.foodDetails,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
             if (!plan.restrictions.isNullOrBlank()) {
                 Text(
                     stringResource(R.string.feeding_restrictions, plan.restrictions),
@@ -256,22 +249,14 @@ private fun MealInfoCard(meal: MealEntity) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(meal.timeOfDay, style = MaterialTheme.typography.bodyMedium)
-            if (meal.quantityGrams > 0) {
+            Text(meal.timeOfDay, style = MaterialTheme.typography.titleSmall)
+            if (!meal.description.isNullOrBlank()) {
                 Text(
-                    "${meal.quantityGrams.toInt()} ${meal.quantityUnit}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    meal.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(start = 16.dp)
                 )
             }
         }
     }
-}
-
-private fun foodTypeLabel(context: Context, code: String): String = when (code) {
-    "DRY_KIBBLE"  -> context.getString(R.string.food_type_dry_kibble)
-    "WET_FOOD"    -> context.getString(R.string.food_type_wet_food)
-    "NATURAL"     -> context.getString(R.string.food_type_natural_homemade)
-    "THERAPEUTIC" -> context.getString(R.string.food_type_therapeutic)
-    else          -> context.getString(R.string.food_type_other)
 }

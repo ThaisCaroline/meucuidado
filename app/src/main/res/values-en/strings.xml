@@ -119,9 +119,9 @@
     <string name="meal_50pct">Ate half (50%)</string>
     <string name="meal_25pct">Ate little (25%)</string>
     <string name="meal_refused">Skipped</string>
-    <string name="meal_extra_dialog_title">Log extra</string>
-    <string name="meal_extra_description_label">Description (optional)</string>
-    <string name="meal_extra_description_hint">E.g. fruit, coffee</string>
+    <string name="meal_extra_dialog_title">What did you eat?</string>
+    <string name="meal_extra_description_label">Description</string>
+    <string name="meal_extra_description_hint">E.g. sandwich and orange juice</string>
     <string name="meal_extra_amount_label">Amount (optional)</string>
     <string name="meal_extra_amount_hint">E.g. 30</string>
 
@@ -205,7 +205,7 @@
     <string name="meal_plan_edit_title">Edit plan for %1$s</string>
     <string name="meal_plan_new_title">New plan for %1$s</string>
     <string name="meal_plan_food_type_section">Food type</string>
-    <string name="meal_plan_food_details_label">Details (optional)</string>
+    <string name="meal_plan_food_details_label">Plan name or guidance (optional)</string>
     <string name="meal_plan_restrictions_label">Dietary restrictions (optional)</string>
     <string name="meal_plan_restrictions_hint">E.g. low sodium, no chicken…</string>
     <string name="meal_plan_goals_note">All values below are daily goals. Always follow your doctor\'s or nutritionist\'s guidance.</string>
@@ -217,7 +217,7 @@
     <string name="meal_plan_daily_kcal_hint">E.g. 2000</string>
     <string name="meal_plan_daily_kcal_suffix">kcal/day</string>
     <string name="meal_plan_meals_section">Meals of the day</string>
-    <string name="meal_plan_meals_hint">Set the times and amounts for each meal.</string>
+    <string name="meal_plan_meals_hint">Set the time and what to eat at each meal.</string>
     <string name="meal_plan_add_meal_btn">Add meal</string>
     <string name="meal_plan_save_btn">Save plan</string>
     <string name="meal_plan_add_btn">Add plan</string>

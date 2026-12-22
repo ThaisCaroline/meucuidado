@@ -1,15 +1,14 @@
 package com.meucuidado.ui.screens.feeding
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.MealEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.repository.FeedingRepository
 import com.meucuidado.data.repository.PetRepository
-import com.meucuidado.domain.EnergyCalculator
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,22 +17,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// Estado do formulário de plano alimentar.
-// Cada campo é uma String para facilitar o binding com os TextFields —
-// a conversão para Double acontece apenas ao salvar.
+// Estado do formulário do plano de refeições: um plano tem um nome/orientação opcional, restrições
+// e uma lista de refeições (horário + o que comer). Sem gramas e sem meta calórica.
 data class MealPlanFormState(
     val petName: String = "",
     val editingPlanId: Long? = null,           // null = criando novo plano; != null = editando existente
-    val foodType: String = "DRY_KIBBLE",
-    val foodDetails: String = "",
+    val foodDetails: String = "",              // nome ou orientação do plano (ex.: "dieta da nutricionista")
     val restrictions: String = "",
-    val dailyQuantityGrams: String = "",
-    val dailyKcalTarget: String = "",
     val meals: List<MealTimeEntry> = listOf(
         MealTimeEntry("07:00", ""),
+        MealTimeEntry("12:00", ""),
         MealTimeEntry("19:00", "")
     ),
-    val quantityUnit: String = "g",
     val reminderEnabled: Boolean = true,
     val isSuperReminder: Boolean = false,
     val isSaving: Boolean = false,
@@ -41,12 +36,13 @@ data class MealPlanFormState(
     val error: String? = null
 )
 
-// Representa uma entrada de refeição no formulário:
-// horário (ex: "07:00") + quantidade em gramas (ex: "150")
+// Uma refeição do plano: horário (HH:mm) e o que comer
 data class MealTimeEntry(
     val time: String,
-    val quantityGrams: String
+    val description: String
 )
+
+private const val DESCRIPTION_MAX = 80
 
 @HiltViewModel
 class MealPlanFormViewModel @Inject constructor(
@@ -58,8 +54,6 @@ class MealPlanFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(MealPlanFormState())
     val state: StateFlow<MealPlanFormState> = _state.asStateFlow()
 
-    // Carrega o nome do pet e, se planId != null, pré-preenche o formulário com o plano existente.
-    // planId == null → tela de criação de novo plano (formulário em branco).
     fun loadPlan(petId: Long, planId: Long?) {
         viewModelScope.launch {
             val pet = petRepository.getPetById(petId).first()
@@ -69,60 +63,38 @@ class MealPlanFormViewModel @Inject constructor(
                 val plan = feedingRepository.getMealPlanById(planId) ?: return@launch
                 val savedMeals = feedingRepository.getMealsForPlan(plan.id).first()
                 val mealEntries = if (savedMeals.isNotEmpty()) {
-                    savedMeals.map { m ->
-                        val qty = when {
-                            m.quantityGrams == 0.0       -> ""
-                            m.quantityGrams % 1.0 == 0.0 -> m.quantityGrams.toLong().toString()
-                            else                         -> m.quantityGrams.toString()
-                        }
-                        MealTimeEntry(m.timeOfDay, qty)
-                    }
+                    savedMeals.map { m -> MealTimeEntry(m.timeOfDay, m.description.orEmpty()) }
                 } else {
                     listOf(MealTimeEntry("07:00", ""), MealTimeEntry("19:00", ""))
                 }
-                val savedUnit = savedMeals.firstOrNull()?.quantityUnit ?: "g"
                 _state.update {
                     it.copy(
-                        foodType           = plan.foodType,
-                        foodDetails        = plan.foodDetails ?: "",
-                        restrictions       = plan.restrictions ?: "",
-                        dailyQuantityGrams = plan.dailyQuantityGrams?.toInt()?.toString() ?: "",
-                        dailyKcalTarget    = plan.dailyKcalTarget?.toInt()?.toString() ?: "",
-                        meals              = mealEntries,
-                        quantityUnit       = savedUnit,
-                        reminderEnabled    = plan.reminderEnabled,
-                        isSuperReminder    = plan.isSuperReminder
+                        foodDetails     = plan.foodDetails ?: "",
+                        restrictions    = plan.restrictions ?: "",
+                        meals           = mealEntries,
+                        reminderEnabled = plan.reminderEnabled,
+                        isSuperReminder = plan.isSuperReminder
                     )
                 }
             }
         }
     }
 
-
-    // ─── Funções de atualização de campo ───────────────────────────────────
-
     fun setReminderOptions(reminderEnabled: Boolean, isSuperReminder: Boolean) {
         _state.update { it.copy(reminderEnabled = reminderEnabled, isSuperReminder = isSuperReminder) }
     }
 
-    fun updateFoodType(value: String)          = _state.update { it.copy(foodType = value) }
-    fun updateFoodDetails(value: String)       = _state.update { it.copy(foodDetails = value) }
-    fun updateRestrictions(value: String)      = _state.update { it.copy(restrictions = value) }
-    fun updateDailyQuantity(value: String)     = _state.update { it.copy(dailyQuantityGrams = value) }
-    fun updateDailyKcal(value: String)         = _state.update { it.copy(dailyKcalTarget = value) }
-    fun updateQuantityUnit(unit: String)       = _state.update { it.copy(quantityUnit = unit) }
+    fun updateFoodDetails(value: String)  = _state.update { it.copy(foodDetails = value) }
+    fun updateRestrictions(value: String) = _state.update { it.copy(restrictions = value) }
 
-    // Adiciona uma nova entrada de refeição com horário vazio — o tutor preenche depois
     fun addMealEntry() {
         _state.update { it.copy(meals = it.meals + MealTimeEntry("", "")) }
     }
 
-    // Remove a refeição no índice especificado
     fun removeMealEntry(index: Int) {
         _state.update { it.copy(meals = it.meals.toMutableList().also { list -> list.removeAt(index) }) }
     }
 
-    // Atualiza o horário de uma refeição específica — aplica auto-formato HH:mm
     fun updateMealTime(index: Int, time: String) {
         _state.update { state ->
             val updated = state.meals.toMutableList()
@@ -131,7 +103,15 @@ class MealPlanFormViewModel @Inject constructor(
         }
     }
 
-    // Completa horários parciais: "8" → "8:00", "08:" → "08:00", "8:3" → "8:30"
+    fun updateMealDescription(index: Int, text: String) {
+        _state.update { state ->
+            val updated = state.meals.toMutableList()
+            updated[index] = updated[index].copy(description = text.take(DESCRIPTION_MAX))
+            state.copy(meals = updated)
+        }
+    }
+
+    // "7" → "07:00" · "7:3" → "07:30" · "730" → "07:30"
     private fun normalizeTime(raw: String): String {
         val s = raw.trim()
         val expanded = when {
@@ -143,36 +123,9 @@ class MealPlanFormViewModel @Inject constructor(
         }
         val parts = expanded.split(":")
         return if (parts.size == 2) "${parts[0].padStart(2, '0')}:${parts[1]}" else expanded
-
     }
-
-    private fun autoFormatTime(raw: String): String {
-        if (Regex("""^\d{1,2}:\d{0,2}$""").matches(raw)) return raw
-        val digits = raw.filter { it.isDigit() }.take(4)
-        if (digits.isEmpty()) return ""
-        return when (digits.length) {
-            1 -> digits
-            2 -> if (digits[0].digitToInt() >= 3) "${digits[0]}:${digits[1]}"
-                 else "${digits[0]}${digits[1]}:"
-            3 -> if (digits[0].digitToInt() >= 3) "${digits[0]}:${digits[1]}${digits[2]}"
-                 else "${digits[0]}${digits[1]}:${digits[2]}"
-            else -> "${digits[0]}${digits[1]}:${digits[2]}${digits[3]}"
-        }
-    }
-
-    // Atualiza a quantidade em gramas de uma refeição específica
-    fun updateMealQuantity(index: Int, quantity: String) {
-        _state.update { state ->
-            val updated = state.meals.toMutableList()
-            updated[index] = updated[index].copy(quantityGrams = quantity)
-            state.copy(meals = updated)
-        }
-    }
-
-    // ─── Salvar ─────────────────────────────────────────────────────────────
 
     fun savePlan(petId: Long, petName: String) {
-        // Normaliza horários incompletos antes de validar: "8" → "8:00", "08:" → "08:00"
         _state.update { s -> s.copy(meals = s.meals.map { it.copy(time = normalizeTime(it.time)) }) }
         val s = _state.value
 
@@ -185,56 +138,33 @@ class MealPlanFormViewModel @Inject constructor(
             _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_meal_plan_max_meals)) }
             return
         }
-        val timeRegex = Regex("""^\d{2}:\d{2}$""")
+        val timeRegex = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
         if (validMeals.any { !it.time.matches(timeRegex) }) {
             _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_meal_plan_time_format)) }
             return
         }
-        validMeals.forEach { meal ->
-            val qty = meal.quantityGrams.toDoubleOrNull()
-            if (qty != null && qty > 5000) {
-                _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_meal_plan_max_meal_qty)) }
-                return
-            }
-        }
-        val kcal = s.dailyKcalTarget.toDoubleOrNull()
-        if (kcal != null && kcal > 10_000) {
-            _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_meal_plan_max_kcal)) }
-            return
-        }
-        val grams = s.dailyQuantityGrams.toDoubleOrNull()
-        if (grams != null && grams > 10_000) {
-            _state.update { it.copy(error = context.getString(com.meucuidado.R.string.form_meal_plan_max_daily_qty)) }
-            return
-        }
 
         _state.update { it.copy(isSaving = true, error = null) }
-
         viewModelScope.launch {
             try {
                 val plan = MealPlanEntity(
-                    petId              = petId,
-                    foodType           = s.foodType,
-                    foodDetails        = s.foodDetails.ifBlank { null },
-                    restrictions       = s.restrictions.ifBlank { null },
-                    dailyKcalTarget    = s.dailyKcalTarget.toDoubleOrNull(),
-                    dailyQuantityGrams = s.dailyQuantityGrams.toDoubleOrNull(),
-                    isActive           = true,
-                    reminderEnabled    = s.reminderEnabled,
-                    isSuperReminder    = s.isSuperReminder
+                    petId           = petId,
+                    foodType        = "OTHER",   // não existe mais "tipo de alimento"; mantido só por compatibilidade do banco
+                    foodDetails     = s.foodDetails.trim().ifBlank { null },
+                    restrictions    = s.restrictions.trim().ifBlank { null },
+                    isActive        = true,
+                    reminderEnabled = s.reminderEnabled,
+                    isSuperReminder = s.isSuperReminder
                 )
-
-                // As refeições só terão mealPlanId real depois que o plano for inserido —
-                // o repositório faz esse vínculo internamente
                 val meals = validMeals.map { entry ->
                     MealEntity(
-                        mealPlanId = 0L,  // substituído no repositório
-                        timeOfDay = entry.time,
-                        quantityGrams = entry.quantityGrams.toDoubleOrNull() ?: 0.0,
-                        quantityUnit = s.quantityUnit
+                        mealPlanId    = 0L,  // substituído no repositório
+                        timeOfDay     = entry.time,
+                        quantityGrams = 0.0,
+                        quantityUnit  = "g",
+                        description   = entry.description.trim().ifBlank { null }
                     )
                 }
-
                 feedingRepository.setMealPlan(plan, meals, petName, planIdToReplace = s.editingPlanId)
                 _state.update { it.copy(isSaving = false, isSaved = true) }
             } catch (e: Exception) {

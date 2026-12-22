@@ -54,15 +54,7 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private val foodTypeOptions = listOf(
-    "DRY_KIBBLE"  to R.string.food_type_dry_kibble,
-    "WET_FOOD"    to R.string.food_type_wet_food,
-    "NATURAL"     to R.string.food_type_natural_homemade,
-    "THERAPEUTIC" to R.string.food_type_therapeutic,
-    "OTHER"       to R.string.food_type_other
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MealPlanFormScreen(
     petId: Long,
@@ -166,24 +158,11 @@ fun MealPlanFormScreen(
         ) {
             Spacer(Modifier.height(8.dp))
 
-            Text(stringResource(R.string.meal_plan_food_type_section), style = MaterialTheme.typography.titleSmall)
-            FoodTypeSelector(
-                selected = state.foodType,
-                onSelect = viewModel::updateFoodType
-            )
-
-            val foodDetailsPlaceholder = when (state.foodType) {
-                "DRY_KIBBLE"  -> stringResource(R.string.meal_plan_food_details_hint_dry)
-                "WET_FOOD"    -> stringResource(R.string.meal_plan_food_details_hint_wet)
-                "NATURAL"     -> stringResource(R.string.meal_plan_food_details_hint_natural)
-                "THERAPEUTIC" -> stringResource(R.string.meal_plan_food_details_hint_therapeutic)
-                else          -> stringResource(R.string.meal_plan_food_details_hint_other)
-            }
             OutlinedTextField(
                 value         = state.foodDetails,
                 onValueChange = { if (it.length <= 150) viewModel.updateFoodDetails(it) },
                 label         = { Text(stringResource(R.string.meal_plan_food_details_label)) },
-                placeholder   = { Text(foodDetailsPlaceholder) },
+                placeholder   = { Text(stringResource(R.string.meal_plan_food_details_hint_plan)) },
                 modifier      = Modifier.fillMaxWidth(),
                 singleLine    = true,
                 supportingText = { Text("${state.foodDetails.length}/150") }
@@ -198,45 +177,6 @@ fun MealPlanFormScreen(
                 maxLines = 3
             )
 
-            Text(
-                stringResource(R.string.meal_plan_goals_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.quantityUnit == "g",
-                    onClick  = { viewModel.updateQuantityUnit("g") },
-                    label    = { Text(stringResource(R.string.meal_plan_unit_grams)) }
-                )
-                FilterChip(
-                    selected = state.quantityUnit == "ml",
-                    onClick  = { viewModel.updateQuantityUnit("ml") },
-                    label    = { Text(stringResource(R.string.meal_plan_unit_ml)) }
-                )
-            }
-
-            OutlinedTextField(
-                value = state.dailyQuantityGrams,
-                onValueChange = { viewModel.updateDailyQuantity(it.filter { c -> c.isDigit() }.take(5)) },
-                label = { Text(stringResource(R.string.meal_plan_daily_qty_label, state.quantityUnit)) },
-                placeholder = { Text(stringResource(R.string.meal_plan_daily_qty_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                suffix = { Text("${state.quantityUnit}/dia") }
-            )
-
-            OutlinedTextField(
-                value = state.dailyKcalTarget,
-                onValueChange = { viewModel.updateDailyKcal(it.filter { c -> c.isDigit() }.take(5)) },
-                label = { Text(stringResource(R.string.meal_plan_daily_kcal_label)) },
-                placeholder = { Text(stringResource(R.string.meal_plan_daily_kcal_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                suffix = { Text(stringResource(R.string.meal_plan_daily_kcal_suffix)) }
-            )
-
             Text(stringResource(R.string.meal_plan_meals_section), style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(R.string.meal_plan_meals_hint),
@@ -248,10 +188,9 @@ fun MealPlanFormScreen(
                 MealEntryRow(
                     entry = entry,
                     onTimeChange = { viewModel.updateMealTime(index, it) },
-                    onQuantityChange = { viewModel.updateMealQuantity(index, it) },
+                    onDescriptionChange = { viewModel.updateMealDescription(index, it) },
                     onRemove = { viewModel.removeMealEntry(index) },
-                    canRemove = state.meals.size > 1,
-                    unit = state.quantityUnit
+                    canRemove = state.meals.size > 1
                 )
             }
 
@@ -288,37 +227,17 @@ fun MealPlanFormScreen(
     }
 }
 
-@Composable
-private fun FoodTypeSelector(
-    selected: String,
-    onSelect: (String) -> Unit
-) {
-    // FlowRow: os chips quebram de linha conforme a largura (antes ficavam espremidos em fila fixa de 3)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        foodTypeOptions.forEach { (key, labelRes) ->
-            FilterChip(
-                selected = selected == key,
-                onClick = { onSelect(key) },
-                label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
-            )
-        }
-    }
-}
-
+// Uma refeição do plano: horário e o que comer (texto livre, até 80 caracteres)
 @Composable
 private fun MealEntryRow(
     entry: MealTimeEntry,
     onTimeChange: (String) -> Unit,
-    onQuantityChange: (String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
     onRemove: () -> Unit,
-    canRemove: Boolean,
-    unit: String = "g"
+    canRemove: Boolean
 ) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -327,21 +246,16 @@ private fun MealEntryRow(
             onValueChange = onTimeChange,
             label = stringResource(R.string.meal_plan_time_label),
             placeholder = stringResource(R.string.meal_plan_time_hint),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1.25f)
         )
 
         OutlinedTextField(
-            value = entry.quantityGrams,
-            onValueChange = { new ->
-                val filtered = new.filter { it.isDigit() }.take(5)
-                onQuantityChange(filtered)
-            },
-            label = { Text(stringResource(if (unit == "ml") R.string.meal_plan_ml_label else R.string.meal_plan_grams_label)) },
-            placeholder = { Text(stringResource(R.string.meal_plan_qty_hint)) },
-            modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            suffix = { Text(unit) }
+            value = entry.description,
+            onValueChange = onDescriptionChange,
+            label = { Text(stringResource(R.string.meal_plan_meal_desc_label)) },
+            placeholder = { Text(stringResource(R.string.meal_plan_meal_desc_hint)) },
+            modifier = Modifier.weight(1.4f),
+            maxLines = 2
         )
 
         if (canRemove) {

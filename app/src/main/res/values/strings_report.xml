@@ -167,8 +167,8 @@
     <string name="report_water_avg">Média por dia registrado: %1$s L</string>
     <string name="report_water_days">Dias com registro: %1$d</string>
     <string name="report_water_chart">Água: média por dia registrado (litros)</string>
-    <string name="report_meals_summary">Refeições registradas: %1$d em %2$d dias · consumo médio: %3$d%%</string>
-    <string name="report_meals_chart">Consumo médio das refeições (%)</string>
+    <string name="report_meals_summary">Refeições registradas: %1$d em %2$d dias · comeu tudo: %3$d · comeu um pouco: %4$d · pulou: %5$d</string>
+    <string name="report_meals_chart">Refeições feitas (% do plano)</string>
     <string name="report_weight_chart">Evolução do peso (kg)</string>
     <string name="report_no_measurements">Nenhuma medição no período.</string>
     <string name="report_no_events">Nenhum evento registrado.</string>
@@ -226,4 +226,19 @@
     <string name="today_see_reminders">Ver lembretes</string>
     <string name="today_open_meals">Refeições</string>
     <string name="today_open_water">Água</string>
+
+    <!-- Refeições "de gente": plano com horários e o que comer -->
+    <string name="meal_plan_meal_desc_label">O que comer</string>
+    <string name="meal_plan_meal_desc_hint">Ex.: café com pão integral e fruta</string>
+    <string name="meal_plan_food_details_hint_plan">Ex.: dieta da nutricionista, dieta para diabetes…</string>
+
+    <string name="feeding_plan_default_title">Plano de refeições</string>
+
+    <string name="meal_ate_all">Comi tudo</string>
+    <string name="meal_ate_some">Comi um pouco</string>
+    <string name="meal_skipped">Pulei essa refeição</string>
+    <string name="today_meal_ate">Comeu</string>
+    <string name="today_meal_ate_some">Comeu um pouco</string>
+    <string name="today_meal_skipped">Pulou</string>
+    <string name="today_meal_default_name">Refeição</string>
 </resources>

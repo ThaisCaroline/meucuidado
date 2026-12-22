@@ -32,6 +32,7 @@ class MealAlarmScheduler @Inject constructor(
             putExtra(MealAlarmReceiver.EXTRA_PET_NAME,         petName)
             putExtra(MealAlarmReceiver.EXTRA_TIME,             meal.timeOfDay)
             putExtra(MealAlarmReceiver.EXTRA_QUANTITY,         meal.quantityGrams)
+            putExtra(MealAlarmReceiver.EXTRA_DESCRIPTION,      meal.description.orEmpty())
             putExtra(MealAlarmReceiver.EXTRA_IS_SUPER_REMINDER, isSuperReminder)
         }
 

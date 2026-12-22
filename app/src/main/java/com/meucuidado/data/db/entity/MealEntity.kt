@@ -37,5 +37,8 @@ data class MealEntity(
 
     // Unidade da quantidade: "g" (gramas) ou "ml" (mililitros)
     @androidx.room.ColumnInfo(defaultValue = "g")
-    val quantityUnit: String = "g"
+    val quantityUnit: String = "g",
+
+    // O que comer nesta refeição (texto livre, ex.: "café com pão integral e fruta"). As gramas não são mais usadas.
+    val description: String? = null
 )
