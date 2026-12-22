@@ -9,5 +9,5 @@
     <string name="onboarding_docs_title">Seus exames sempre à mão</string>
     <string name="onboarding_docs_body">Guarde no app os PDFs de exames, receitas e laudos de cada pessoa e leve tudo para a consulta.</string>
     <string name="onboarding_vitals_title">Glicose, pressão e batimentos</string>
-    <string name="onboarding_vitals_body">Em breve: registre e acompanhe glicose, pressão arterial, batimentos cardíacos e outras medições.</string>
+    <string name="onboarding_vitals_body">Registre e acompanhe glicemia, pressão arterial e batimentos, com gráfico, médias e lembretes para medir.</string>
 </resources>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_title">Medições</string>
+    <string name="measure_add_cd">Registrar medição</string>
+    <string name="health_measurements_title">Medições</string>
+    <string name="health_measurements_desc">Glicemia, pressão arterial e batimentos</string>
+
+    <string name="measure_type_glucose">Glicemia</string>
+    <string name="measure_type_pressure">Pressão arterial</string>
+    <string name="measure_type_heart_rate">Batimentos</string>
+    <string name="measure_unit_glucose">mg/dL</string>
+    <string name="measure_unit_pressure">mmHg</string>
+    <string name="measure_unit_bpm">bpm</string>
+
+    <string name="measure_ctx_fasting">Em jejum</string>
+    <string name="measure_ctx_before_meal">Antes de comer</string>
+    <string name="measure_ctx_after_meal">Depois de comer</string>
+    <string name="measure_ctx_other">Outro momento</string>
+
+    <string name="measure_status_low">Abaixo da faixa de referência</string>
+    <string name="measure_status_normal">Dentro da faixa de referência</string>
+    <string name="measure_status_elevated">Um pouco acima da faixa de referência</string>
+    <string name="measure_status_high">Acima da faixa de referência</string>
+
+    <string name="measure_disclaimer">As faixas de referência são apenas informativas e não substituem a orientação do seu médico.</string>
+    <string name="measure_empty">Nenhuma medição ainda. Toque em + para registrar.</string>
+    <string name="measure_latest">Última medição</string>
+    <string name="measure_avg_7">Média de 7 dias: %1$s</string>
+    <string name="measure_avg_30">Média de 30 dias: %1$s</string>
+    <string name="measure_chart_title">Evolução</string>
+    <string name="measure_records_title">Registros</string>
+    <string name="measure_delete_cd">Excluir medição</string>
+
+    <string name="measure_dialog_title">Nova medição: %1$s</string>
+    <string name="measure_field_glucose">Glicemia</string>
+    <string name="measure_field_systolic">Máxima (sistólica)</string>
+    <string name="measure_field_diastolic">Mínima (diastólica)</string>
+    <string name="measure_field_pulse">Batimentos (opcional)</string>
+    <string name="measure_field_bpm">Batimentos por minuto</string>
+    <string name="measure_field_context">Quando foi medida?</string>
+    <string name="measure_field_notes">Observação (opcional)</string>
+    <string name="measure_error_range">Informe um valor entre %1$d e %2$d</string>
+    <string name="measure_error_diastolic">A mínima precisa ser menor que a máxima</string>
+
+    <string name="measure_reminders_title">Lembretes para medir</string>
+    <string name="measure_reminder_add">Adicionar</string>
+    <string name="measure_reminder_none">Nenhum lembrete. Adicione um horário para ser avisado todos os dias.</string>
+    <string name="measure_reminder_dialog_title">Lembrete: %1$s</string>
+    <string name="measure_reminder_time_label">Horário</string>
+    <string name="measure_reminder_time_error">Use o formato HH:mm, por exemplo 07:30</string>
+    <string name="measure_reminder_remove_cd">Excluir lembrete</string>
+
+    <string name="notif_channel_measurements">Lembretes de medição</string>
+    <string name="notif_channel_measurements_desc">Avisos para medir glicemia, pressão e batimentos</string>
+    <string name="notif_measure_title">Hora de medir: %1$s</string>
+    <string name="notif_measure_body_self">Faça sua medição e registre no MeuCuidado.</string>
+    <string name="notif_measure_body_other">Faça a medição de %1$s e registre no MeuCuidado.</string>
+</resources>

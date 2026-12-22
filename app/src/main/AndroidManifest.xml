@@ -34,6 +34,11 @@
             android:name=".notification.MealAlarmReceiver"
             android:exported="false" />
 
+        <!-- Recebe os lembretes diários de medição (glicemia, pressão, batimentos) -->
+        <receiver
+            android:name=".notification.MeasurementReminderReceiver"
+            android:exported="false" />
+
         <!-- BroadcastReceiver que recebe os alarmes de aniversário e exibe a notificação -->
         <receiver
             android:name=".notification.BirthdayAlarmReceiver"

@@ -6,7 +6,10 @@ import com.meucuidado.data.db.dao.BackupRestoreDao
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
+import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
+import com.meucuidado.data.db.entity.MeasurementEntity
+import com.meucuidado.data.db.entity.MeasurementReminderEntity
 import com.meucuidado.data.db.dao.PetDao
 import com.meucuidado.data.db.dao.PetDocumentDao
 import com.meucuidado.data.db.dao.VaccineDao
@@ -51,7 +54,9 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
         WeightRecordEntity::class,
         HealthPhotoEntity::class,
         VaccineEntity::class,
-        PetDocumentEntity::class
+        PetDocumentEntity::class,
+        MeasurementEntity::class,
+        MeasurementReminderEntity::class
     ],
     version = 1,
     exportSchema = true
@@ -71,5 +76,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun healthPhotoDao(): HealthPhotoDao
     abstract fun vaccineDao(): VaccineDao
     abstract fun petDocumentDao(): PetDocumentDao
+    abstract fun measurementDao(): MeasurementDao
     abstract fun backupRestoreDao(): BackupRestoreDao
 }

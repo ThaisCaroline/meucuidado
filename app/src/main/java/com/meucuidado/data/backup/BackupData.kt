@@ -2,6 +2,8 @@ package com.meucuidado.data.backup
 
 import com.meucuidado.data.db.entity.HealthEntryEntity
 import com.meucuidado.data.db.entity.MealEntity
+import com.meucuidado.data.db.entity.MeasurementEntity
+import com.meucuidado.data.db.entity.MeasurementReminderEntity
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.db.entity.MedicationEntity
@@ -28,7 +30,10 @@ data class BackupData(
     val weightRecords: List<WeightRecordEntity> = emptyList(),
     val healthPhotos: List<HealthPhotoBackup> = emptyList(),
     val vaccines: List<VaccineEntity> = emptyList(),
-    val petDocuments: List<PetDocumentBackup> = emptyList()
+    val petDocuments: List<PetDocumentBackup> = emptyList(),
+    // default vazio: backups antigos (sem medições) continuam restaurando
+    val measurements: List<MeasurementEntity> = emptyList(),
+    val measurementReminders: List<MeasurementReminderEntity> = emptyList()
 )
 
 // Versão de PetDocumentEntity para backup: filePath é substituído por fileName (nome do PDF dentro de documents/ no ZIP)

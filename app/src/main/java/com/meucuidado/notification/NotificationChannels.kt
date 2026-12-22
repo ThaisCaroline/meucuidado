@@ -21,6 +21,7 @@ object NotificationChannels {
     const val CHANNEL_VACCINES    = "vaccine_reminders_v1"
     const val CHANNEL_BIRTHDAYS   = "birthday_reminders_v1"
     const val CHANNEL_SUPER       = "super_reminders_v1"
+    const val CHANNEL_MEASUREMENTS = "measurement_reminders_v1"
 
     // IDs das notificações — usados para atualizar ou cancelar uma notificação específica
     const val NOTIFICATION_BASE_MEDICATION = 1000  // + medicationId para ser único
@@ -32,6 +33,7 @@ object NotificationChannels {
     const val NOTIFICATION_REENGAGEMENT   = 7000
     const val NOTIFICATION_BASE_CARE      = 8000  // + petId para ser único
     const val NOTIFICATION_BASE_SUPER     = 90000 // + id para ser único
+    const val NOTIFICATION_BASE_MEASURE   = 200000 // + id do lembrete de medição
 
     fun createAll(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
@@ -101,6 +103,16 @@ object NotificationChannels {
             }
         )
 
+
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_MEASUREMENTS,
+                context.getString(com.meucuidado.R.string.notif_channel_measurements),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = context.getString(com.meucuidado.R.string.notif_channel_measurements_desc)
+            }
+        )
         val alarmAudioAttributes = AudioAttributes.Builder()
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .setUsage(AudioAttributes.USAGE_ALARM)

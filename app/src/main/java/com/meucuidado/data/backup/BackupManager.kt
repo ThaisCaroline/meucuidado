@@ -8,6 +8,7 @@ import com.meucuidado.data.db.dao.BackupRestoreDao
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
+import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.dao.PetDao
 import com.meucuidado.data.db.dao.PetDocumentDao
@@ -22,6 +23,7 @@ import com.meucuidado.domain.PetDocumentRules
 import com.meucuidado.notification.AlarmScheduler
 import com.meucuidado.notification.BirthdayAlarmScheduler
 import com.meucuidado.notification.MealAlarmScheduler
+import com.meucuidado.notification.MeasurementReminderScheduler
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -61,6 +63,8 @@ class BackupManager @Inject constructor(
     private val healthPhotoDao: HealthPhotoDao,
     private val vaccineDao: VaccineDao,
     private val petDocumentDao: PetDocumentDao,
+    private val measurementDao: MeasurementDao,
+    private val measurementReminderScheduler: MeasurementReminderScheduler,
     private val vaccineRepository: VaccineRepository,
     private val waterRepository: WaterRepository,
     private val alarmScheduler: AlarmScheduler,
@@ -192,6 +196,8 @@ class BackupManager @Inject constructor(
                 weightRecords = healthDao.getAllWeightRecordsForBackup(),
                 healthPhotos = healthPhotoBackups,
                 vaccines = vaccineDao.getAllForBackup(),
+                measurements = measurementDao.getAllForBackup(),
+                measurementReminders = measurementDao.getAllRemindersForBackup(),
                 petDocuments = writtenDocuments.map { doc ->
                     PetDocumentBackup(
                         id = doc.id, petId = doc.petId, title = doc.title,
@@ -342,6 +348,8 @@ class BackupManager @Inject constructor(
                     for (log in backup.waterLogs) waterDao.insertLog(log)
                     for (row in healthPhotoRows) healthPhotoDao.insert(row)
                     for (vaccine in backup.vaccines) vaccineDao.insert(vaccine)
+                    for (m in backup.measurements.orEmpty()) measurementDao.insert(m)
+                    for (r in backup.measurementReminders.orEmpty()) measurementDao.insertReminder(r)
                     for (row in documentRows) petDocumentDao.insert(row)
                 }
             } catch (e: Exception) {
@@ -355,6 +363,7 @@ class BackupManager @Inject constructor(
             current.files.filter { it.absolutePath !in newPaths }.forEach { it.delete() }
 
             reagendarAlarmes(backup)
+            for (r in backup.measurementReminders.orEmpty()) measurementReminderScheduler.schedule(r)
             val petNameById = backup.pets.associate { it.id to it.name }
             for (vaccine in backup.vaccines) {
                 vaccineRepository.scheduleReminderFor(vaccine, petNameById[vaccine.petId] ?: "")
@@ -371,6 +380,8 @@ class BackupManager @Inject constructor(
 
     // Apaga todas as linhas das tabelas (dentro da transação de restauração)
     private suspend fun clearAllTables() {
+        backupRestoreDao.deleteMeasurementReminders()
+        backupRestoreDao.deleteMeasurements()
         backupRestoreDao.deletePetDocuments()
         backupRestoreDao.deleteVaccines()
         backupRestoreDao.deleteHealthPhotos()
@@ -392,6 +403,7 @@ class BackupManager @Inject constructor(
         val medicationIds: List<Long>,
         val mealIds: List<Long>,
         val vaccineIds: List<Long>,
+        val measurementReminderIds: List<Long>,
         val files: List<File>
     )
 
@@ -404,6 +416,7 @@ class BackupManager @Inject constructor(
             medicationIds = medicationDao.getAllForBackup().map { it.id },
             mealIds = feedingDao.getAllMealsForBackup().map { it.id },
             vaccineIds = vaccineDao.getAllForBackup().map { it.id },
+            measurementReminderIds = measurementDao.getAllRemindersForBackup().map { it.id },
             files = pets.mapNotNull { it.photoPath }.map { File(it) } +
                 healthPhotos.map { File(it.filePath) } +
                 documents.map { File(it.filePath) }
@@ -416,6 +429,7 @@ class BackupManager @Inject constructor(
         current.petIds.forEach { birthdayAlarmScheduler.cancelBirthday(it) }
         current.petIds.forEach { waterRepository.cancelWaterReminder(it) }
         current.vaccineIds.forEach { vaccineRepository.cancelReminder(it) }
+        current.measurementReminderIds.forEach { measurementReminderScheduler.cancel(it) }
     }
 
     private fun reagendarAlarmes(backup: BackupData) {

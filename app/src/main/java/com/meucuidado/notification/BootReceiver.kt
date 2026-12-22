@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.meucuidado.data.repository.FeedingRepository
+import com.meucuidado.data.repository.MeasurementRepository
 import com.meucuidado.data.repository.MedicationRepository
 import com.meucuidado.data.repository.PetRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,6 +30,8 @@ class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var petRepository: PetRepository
     @Inject lateinit var medicationRepository: MedicationRepository
     @Inject lateinit var feedingRepository: FeedingRepository
+    @Inject lateinit var measurementRepository: MeasurementRepository
+    @Inject lateinit var measurementReminderScheduler: MeasurementReminderScheduler
     @Inject lateinit var alarmScheduler: AlarmScheduler
     @Inject lateinit var mealAlarmScheduler: MealAlarmScheduler
     @Inject lateinit var birthdayAlarmScheduler: BirthdayAlarmScheduler
@@ -60,6 +63,8 @@ class BootReceiver : BroadcastReceiver() {
 
     // Percorre todos os pets e reagenda medicamentos, refeições e aniversários de cada um.
     private suspend fun reagendarTodosOsAlarmes() {
+        measurementRepository.getEnabledReminders().forEach { measurementReminderScheduler.schedule(it) }
+
         val pets = petRepository.getAllPets().first()
 
         pets.forEach { pet ->

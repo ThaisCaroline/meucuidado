@@ -9,5 +9,5 @@
     <string name="onboarding_docs_title">Your exams, always at hand</string>
     <string name="onboarding_docs_body">Keep PDFs of exams, prescriptions and reports for each person in the app and take everything to the appointment.</string>
     <string name="onboarding_vitals_title">Glucose, pressure and heart rate</string>
-    <string name="onboarding_vitals_body">Coming soon: log and track glucose, blood pressure, heart rate and other measurements.</string>
+    <string name="onboarding_vitals_body">Log and track blood glucose, blood pressure and heart rate, with charts, averages and reminders to measure.</string>
 </resources>

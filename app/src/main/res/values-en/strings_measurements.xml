@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="measure_title">Measurements</string>
+    <string name="measure_add_cd">Log measurement</string>
+    <string name="health_measurements_title">Measurements</string>
+    <string name="health_measurements_desc">Blood glucose, blood pressure and heart rate</string>
+
+    <string name="measure_type_glucose">Blood glucose</string>
+    <string name="measure_type_pressure">Blood pressure</string>
+    <string name="measure_type_heart_rate">Heart rate</string>
+    <string name="measure_unit_glucose">mg/dL</string>
+    <string name="measure_unit_pressure">mmHg</string>
+    <string name="measure_unit_bpm">bpm</string>
+
+    <string name="measure_ctx_fasting">Fasting</string>
+    <string name="measure_ctx_before_meal">Before a meal</string>
+    <string name="measure_ctx_after_meal">After a meal</string>
+    <string name="measure_ctx_other">Other time</string>
+
+    <string name="measure_status_low">Below the reference range</string>
+    <string name="measure_status_normal">Within the reference range</string>
+    <string name="measure_status_elevated">Slightly above the reference range</string>
+    <string name="measure_status_high">Above the reference range</string>
+
+    <string name="measure_disclaimer">Reference ranges are for information only and do not replace your doctor\'s advice.</string>
+    <string name="measure_empty">No measurements yet. Tap + to log one.</string>
+    <string name="measure_latest">Latest measurement</string>
+    <string name="measure_avg_7">7-day average: %1$s</string>
+    <string name="measure_avg_30">30-day average: %1$s</string>
+    <string name="measure_chart_title">Trend</string>
+    <string name="measure_records_title">Records</string>
+    <string name="measure_delete_cd">Delete measurement</string>
+
+    <string name="measure_dialog_title">New measurement: %1$s</string>
+    <string name="measure_field_glucose">Blood glucose</string>
+    <string name="measure_field_systolic">Upper (systolic)</string>
+    <string name="measure_field_diastolic">Lower (diastolic)</string>
+    <string name="measure_field_pulse">Heart rate (optional)</string>
+    <string name="measure_field_bpm">Beats per minute</string>
+    <string name="measure_field_context">When was it measured?</string>
+    <string name="measure_field_notes">Note (optional)</string>
+    <string name="measure_error_range">Enter a value between %1$d and %2$d</string>
+    <string name="measure_error_diastolic">The lower value must be less than the upper value</string>
+
+    <string name="measure_reminders_title">Measurement reminders</string>
+    <string name="measure_reminder_add">Add</string>
+    <string name="measure_reminder_none">No reminders. Add a time to be notified every day.</string>
+    <string name="measure_reminder_dialog_title">Reminder: %1$s</string>
+    <string name="measure_reminder_time_label">Time</string>
+    <string name="measure_reminder_time_error">Use the HH:mm format, for example 07:30</string>
+    <string name="measure_reminder_remove_cd">Delete reminder</string>
+
+    <string name="notif_channel_measurements">Measurement reminders</string>
+    <string name="notif_channel_measurements_desc">Alerts to measure blood glucose, blood pressure and heart rate</string>
+    <string name="notif_measure_title">Time to measure: %1$s</string>
+    <string name="notif_measure_body_self">Take your measurement and log it in MeuCuidado.</string>
+    <string name="notif_measure_body_other">Take the measurement for %1$s and log it in MeuCuidado.</string>
+</resources>

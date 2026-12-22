@@ -8,6 +8,12 @@ import androidx.room.Query
 @Dao
 interface BackupRestoreDao {
 
+    @Query("DELETE FROM measurement_reminders")
+    suspend fun deleteMeasurementReminders()
+
+    @Query("DELETE FROM measurements")
+    suspend fun deleteMeasurements()
+
     @Query("DELETE FROM pet_documents")
     suspend fun deletePetDocuments()
 

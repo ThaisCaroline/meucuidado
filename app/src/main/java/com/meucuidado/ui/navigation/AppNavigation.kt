@@ -22,6 +22,7 @@ import com.meucuidado.ui.screens.health.HealthEntryFormScreen
 import com.meucuidado.ui.screens.settings.PrivacyPolicyScreen
 import com.meucuidado.ui.screens.settings.SettingsScreen
 import com.meucuidado.ui.screens.health.WeightHistoryScreen
+import com.meucuidado.ui.screens.measurements.MeasurementsScreen
 import com.meucuidado.ui.screens.report.ReportScreen
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
 import com.meucuidado.ui.screens.documents.PetDocumentsScreen
@@ -45,6 +46,7 @@ object Routes {
     const val WATER_CONFIG   = "water_config/{petId}"   // configuração de hidratação
     const val HEALTH_ENTRY   = "health_entry/{petId}?entryId={entryId}" // diário saúde
     const val WEIGHT_HISTORY = "weight_history/{petId}" // histórico de peso
+    const val MEASUREMENTS   = "measurements/{petId}"   // glicemia, pressão, batimentos
     const val REPORT         = "report/{petId}"          // relatório do pet
     const val PRIVACY_POLICY = "privacy_policy"           // política de privacidade
     const val SETTINGS       = "settings"                  // configurações / backup
@@ -69,6 +71,7 @@ object Routes {
         if (entryId != null) "health_entry/$petId?entryId=$entryId"
         else "health_entry/$petId"
     fun weightHistory(petId: Long)    = "weight_history/$petId"
+    fun measurements(petId: Long)     = "measurements/$petId"
     fun report(petId: Long)           = "report/$petId"
     fun vaccineList(petId: Long)      = "vaccine_list/$petId"
     fun vaccineForm(petId: Long, vaccineId: Long? = null) =
@@ -183,6 +186,7 @@ fun AppNavigation(
                 onReport             = { navController.navigate(Routes.report(petId)) },
                 onVaccines           = { navController.navigate(Routes.vaccineList(petId)) },
                 onDocuments          = { navController.navigate(Routes.petDocuments(petId)) },
+                onMeasurements       = { navController.navigate(Routes.measurements(petId)) },
                 onOpenPaywall        = {}
             )
         }
@@ -310,6 +314,18 @@ fun AppNavigation(
         ) { entry ->
             val petId = entry.arguments!!.getLong("petId")
             WeightHistoryScreen(
+                petId          = petId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // ── Medições: glicemia, pressão e batimentos ──────────────────────
+        composable(
+            route = Routes.MEASUREMENTS,
+            arguments = listOf(navArgument("petId") { type = NavType.LongType })
+        ) { entry ->
+            val petId = entry.arguments!!.getLong("petId")
+            MeasurementsScreen(
                 petId          = petId,
                 onNavigateBack = { navController.popBackStack() }
             )

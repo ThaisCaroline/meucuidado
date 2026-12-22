@@ -95,6 +95,7 @@ fun PetDashboardScreen(
     onReport: () -> Unit = {},
     onVaccines: () -> Unit = {},
     onDocuments: () -> Unit = {},
+    onMeasurements: () -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     viewModel: PetDashboardViewModel = hiltViewModel()
 ) {
@@ -214,6 +215,7 @@ fun PetDashboardScreen(
                         onEditHealthEntry   = onEditHealthEntry,
                         onWeightHistory     = onWeightHistory,
                         onDocuments         = onDocuments,
+                        onMeasurements      = onMeasurements,
                         onOpenPaywall       = onOpenPaywall
                     )
                 }
@@ -232,6 +234,7 @@ fun PetDashboardScreen(
                 onEditHealthEntry   = onEditHealthEntry,
                 onWeightHistory     = onWeightHistory,
                 onDocuments         = onDocuments,
+                onMeasurements      = onMeasurements,
                 onOpenPaywall       = onOpenPaywall
             )
         }
@@ -252,6 +255,7 @@ private fun DashboardTabContent(
     onEditHealthEntry: (Long) -> Unit,
     onWeightHistory: () -> Unit,
     onDocuments: () -> Unit = {},
+    onMeasurements: () -> Unit = {},
     onOpenPaywall: () -> Unit = {}
 ) {
     when (selectedTab) {
@@ -281,6 +285,7 @@ private fun DashboardTabContent(
             onEditEntry     = onEditHealthEntry,
             onWeightHistory = onWeightHistory,
             onDocuments     = onDocuments,
+            onMeasurements  = onMeasurements,
             modifier        = modifier
         )
     }
