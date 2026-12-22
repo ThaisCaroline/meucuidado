@@ -17,7 +17,8 @@ class ReportRepository @Inject constructor(
     private val waterRepository: WaterRepository,
     private val healthRepository: HealthRepository,
     private val photoRepository: HealthPhotoRepository,
-    private val vaccineRepository: VaccineRepository
+    private val vaccineRepository: VaccineRepository,
+    private val measurementRepository: MeasurementRepository
 ) {
 
     // Coleta todos os dados do pet para o período informado e retorna o PetReport.
@@ -60,6 +61,8 @@ class ReportRepository @Inject constructor(
 
         val lastVaccineDoses = vaccineRepository.getLastDosesPerVaccine(petId)
 
+        val measurements = measurementRepository.getForPeriod(petId, startDate, endDate)
+
         return PetReport(
             pet               = pet,
             periodStart       = startDate,
@@ -74,7 +77,8 @@ class ReportRepository @Inject constructor(
             healthEntries     = healthEntries,
             weightRecords     = weightRecords,
             photos            = photos,
-            lastVaccineDoses  = lastVaccineDoses
+            lastVaccineDoses  = lastVaccineDoses,
+            measurements      = measurements
         )
     }
 

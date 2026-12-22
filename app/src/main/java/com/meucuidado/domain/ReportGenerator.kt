@@ -5,7 +5,9 @@ import com.meucuidado.R
 import com.meucuidado.data.db.entity.HealthPhotoEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.data.db.entity.VaccineEntity
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Path
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -13,6 +15,7 @@ import com.meucuidado.data.db.entity.HealthEntryEntity
 import com.meucuidado.data.db.entity.MealEntity
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
+import com.meucuidado.data.db.entity.MeasurementEntity
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.db.entity.PetEntity
 import com.meucuidado.data.db.entity.SporadicMealLogEntity
@@ -41,7 +44,8 @@ data class PetReport(
     val healthEntries: List<HealthEntryEntity>,
     val weightRecords: List<WeightRecordEntity>,
     val photos: List<HealthPhotoEntity>,
-    val lastVaccineDoses: List<VaccineEntity> = emptyList()
+    val lastVaccineDoses: List<VaccineEntity> = emptyList(),
+    val measurements: List<MeasurementEntity> = emptyList()
 )
 
 // Gera relatórios em texto (WhatsApp/e-mail) e PDF (impressão/arquivo).
@@ -209,6 +213,16 @@ object ReportGenerator {
                     }
                 }
             }
+            sb.appendLine()
+        }
+
+        // Medições: resumo por tipo (o PDF traz também a tabela e o gráfico)
+        if (report.measurements.isNotEmpty()) {
+            sb.appendLine(context.getString(R.string.report_text_section_measurements))
+            measurementSummaryLines(context, report.measurements).forEach { (isTitle, line) ->
+                sb.appendLine(if (isTitle) "_${line}_" else "  $line")
+            }
+            sb.appendLine("  " + context.getString(R.string.measure_disclaimer))
             sb.appendLine()
         }
 
@@ -487,6 +501,34 @@ object ReportGenerator {
             }
         }
 
+        // ── Medições (glicemia, pressão, batimentos): resumo, gráfico e tabela por tipo ─────
+        if (report.measurements.isNotEmpty()) {
+            section(context.getString(R.string.report_section_measurements))
+            text(context.getString(R.string.measure_disclaimer), paintSmall)
+            val dtFmt = SimpleDateFormat("dd/MM HH:mm", Locale.forLanguageTag("pt-BR"))
+            val chartH = 130f
+            MeasurementType.entries.forEach { type ->
+                val list = report.measurements.filter { it.type == type.code }.sortedBy { it.measuredAt }
+                if (list.isEmpty()) return@forEach
+                y += 4f
+                // Título + resumo + gráfico ficam juntos na mesma página
+                breakPageIfNeeded(chartH + 90f)
+                measurementSummaryLines(context, list).forEach { (isTitle, line) ->
+                    if (isTitle) text(line, paintHead) else text(line, paintBody, 12f)
+                }
+                y += 4f
+                drawMeasurementChart(context, canvas, ml, y, usable, chartH, type, list)
+                y += chartH + 10f
+                list.forEach { r ->
+                    val extras = MeasurementFormat.extras(context, r).joinToString(" · ")
+                    val value = MeasurementFormat.valueText(context, r) + if (extras.isNotEmpty()) " · $extras" else ""
+                    val status = context.getString(MeasurementFormat.statusOf(r).labelRes)
+                    text("• " + context.getString(R.string.report_meas_line, dtFmt.format(Date(r.measuredAt)), value, status), paintSmall, 12f)
+                    if (!r.notes.isNullOrBlank()) text(context.getString(R.string.report_obs, r.notes), paintSmall, 24f)
+                }
+            }
+        }
+
         // ── Histórico de peso ─────────────────────────────────────────────────
         if (report.weightRecords.isNotEmpty()) {
             section(context.getString(R.string.report_section_weights))
@@ -529,6 +571,97 @@ object ReportGenerator {
         return file
     }
 
+    // ─── Medições ─────────────────────────────────────────────────────────────
+
+    // Resumo por tipo: (éTítulo, texto). Título = nome do tipo; depois as linhas de detalhe.
+    fun measurementSummaryLines(context: Context, all: List<MeasurementEntity>): List<Pair<Boolean, String>> {
+        val out = mutableListOf<Pair<Boolean, String>>()
+        MeasurementType.entries.forEach { type ->
+            val list = all.filter { it.type == type.code }.sortedBy { it.measuredAt }
+            if (list.isEmpty()) return@forEach
+            val last = list.last()
+            val lowest = list.minBy { it.value }
+            val highest = list.maxBy { it.value }
+            val outOfRange = list.count { MeasurementFormat.statusOf(it) != RangeStatus.NORMAL }
+            out += true to context.getString(type.labelRes)
+            out += false to context.getString(
+                R.string.report_meas_count_last, list.size,
+                MeasurementFormat.valueText(context, last), dateFmt.format(Date(last.measuredAt))
+            )
+            out += false to context.getString(
+                R.string.report_meas_stats,
+                MeasurementFormat.averageText(context, type, list),
+                MeasurementFormat.valueText(context, lowest),
+                MeasurementFormat.valueText(context, highest)
+            )
+            out += false to if (outOfRange == 0) context.getString(R.string.report_meas_all_in_range)
+                            else context.getString(R.string.report_meas_out_of_range, outOfRange, list.size)
+        }
+        return out
+    }
+
+    // Gráfico de linhas simples desenhado direto no canvas do PDF.
+    // Pressão tem 2 séries (máxima em lilás, mínima em verde); as demais, 1.
+    private fun drawMeasurementChart(
+        context: Context, canvas: Canvas, x: Float, y: Float, w: Float, h: Float,
+        type: MeasurementType, list: List<MeasurementEntity>
+    ) {
+        val series = buildList {
+            add(list.map { it.measuredAt to it.value })
+            if (type == MeasurementType.PRESSURE) add(list.map { it.measuredAt to (it.value2 ?: 0) })
+        }
+        val colors = listOf(Color.parseColor("#5B3D99"), Color.parseColor("#2E7D32"))
+
+        val allValues = series.flatten().map { it.second }
+        val lo = (((allValues.min() - 10) / 10) * 10).coerceAtLeast(0)
+        // 2 intervalos de múltiplo de 10 (rótulos redondos: ex. 70, 110, 150)
+        val span = ((allValues.max() + 10 - lo + 19) / 20 * 20).coerceAtLeast(20)
+        val hi = lo + span
+
+        val left = x + 30f
+        val right = x + w - 6f
+        val top = y + 8f
+        val bottom = y + h - 16f
+        val t0 = list.first().measuredAt
+        val t1 = list.last().measuredAt
+
+        fun px(t: Long) = if (t1 == t0) (left + right) / 2f else left + (right - left) * (t - t0).toFloat() / (t1 - t0).toFloat()
+        fun py(v: Int) = bottom - (bottom - top) * (v - lo).toFloat() / (hi - lo).toFloat()
+
+        val grid = Paint().apply { color = Color.LTGRAY; strokeWidth = 0.5f; style = Paint.Style.STROKE }
+        val label = Paint().apply { color = Color.DKGRAY; textSize = 8f }
+        for (i in 0..2) {
+            val v = lo + (hi - lo) * i / 2
+            val gy = py(v)
+            canvas.drawLine(left, gy, right, gy, grid)
+            canvas.drawText(v.toString(), x, gy + 3f, label)
+        }
+
+        series.forEachIndexed { idx, points ->
+            val line = Paint().apply {
+                color = colors[idx]; strokeWidth = 1.6f; style = Paint.Style.STROKE; isAntiAlias = true
+            }
+            val dot = Paint().apply { color = colors[idx]; style = Paint.Style.FILL; isAntiAlias = true }
+            val path = Path()
+            points.forEachIndexed { i, (t, v) ->
+                if (i == 0) path.moveTo(px(t), py(v)) else path.lineTo(px(t), py(v))
+            }
+            canvas.drawPath(path, line)
+            points.forEach { (t, v) -> canvas.drawCircle(px(t), py(v), 2.4f, dot) }
+        }
+
+        // Datas do primeiro e do último ponto
+        val first = dateFmt.format(Date(t0))
+        val lastLabel = dateFmt.format(Date(t1))
+        canvas.drawText(first, left, y + h - 3f, label)
+        if (lastLabel != first) canvas.drawText(lastLabel, right - label.measureText(lastLabel), y + h - 3f, label)
+
+        if (type == MeasurementType.PRESSURE) {
+            val legend = context.getString(R.string.report_meas_chart_legend_pressure)
+            canvas.drawText(legend, right - label.measureText(legend), y + 6f, label)
+        }
+    }
+
     // ─── Helpers de tradução ──────────────────────────────────────────────────
 
     private fun appetiteLabel(context: Context, status: String, pct: Int): String = when (status) {
@@ -558,6 +691,7 @@ object ReportGenerator {
             report.waterLogs.forEach     { add(it.registeredAt) }
             report.healthEntries.forEach { add(it.registeredAt) }
             report.weightRecords.forEach { add(it.date) }
+            report.measurements.forEach  { add(it.measuredAt) }
         }
         val now = System.currentTimeMillis()
         return if (timestamps.isEmpty()) now to now

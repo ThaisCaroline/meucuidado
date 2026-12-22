@@ -512,6 +512,30 @@ private fun ReportContent(
             }
         }
 
+        if (report.measurements.isNotEmpty()) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            SummaryCard(title = stringResource(R.string.report_section_measurements)) {
+                com.meucuidado.domain.ReportGenerator.measurementSummaryLines(ctx, report.measurements)
+                    .forEach { (isTitle, line) ->
+                        if (isTitle) {
+                            Text(
+                                line,
+                                style    = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        } else {
+                            Text(line, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                Text(
+                    stringResource(R.string.measure_disclaimer),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+        }
+
         SummaryCard(title = stringResource(R.string.report_section_weight)) {
             if (report.weightRecords.isEmpty()) {
                 Text(stringResource(R.string.report_no_weight), style = MaterialTheme.typography.bodySmall)
@@ -627,6 +651,7 @@ private fun actualDataDateRange(report: PetReport): Pair<Long, Long> {
         report.waterLogs.forEach     { add(it.registeredAt) }
         report.healthEntries.forEach { add(it.registeredAt) }
         report.weightRecords.forEach { add(it.date) }
+        report.measurements.forEach  { add(it.measuredAt) }
     }
     val now = System.currentTimeMillis()
     return if (timestamps.isEmpty()) now to now

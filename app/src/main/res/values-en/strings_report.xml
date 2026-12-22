@@ -129,4 +129,14 @@
     <string name="report_error_load">Error loading data: %1$s</string>
     <string name="report_error_pdf">Error generating PDF: %1$s</string>
     <string name="report_error_total_too_low">The total cannot be less than the other entries for the day.</string>
+
+    <!-- Measurements (blood glucose, blood pressure, heart rate) -->
+    <string name="report_section_measurements">Measurements</string>
+    <string name="report_text_section_measurements">*📈 Measurements*</string>
+    <string name="report_meas_count_last">Records: %1$d · Latest: %2$s (%3$s)</string>
+    <string name="report_meas_stats">Average: %1$s · Lowest: %2$s · Highest: %3$s</string>
+    <string name="report_meas_out_of_range">Outside the reference range: %1$d of %2$d</string>
+    <string name="report_meas_all_in_range">All within the reference range</string>
+    <string name="report_meas_line">%1$s: %2$s (%3$s)</string>
+    <string name="report_meas_chart_legend_pressure">Purple: upper · Green: lower</string>
 </resources>
