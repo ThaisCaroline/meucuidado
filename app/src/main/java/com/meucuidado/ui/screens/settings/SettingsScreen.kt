@@ -65,7 +65,8 @@ import com.meucuidado.domain.PetDocumentRules
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
-    onOpenPaywall: () -> Unit = {}
+    onOpenPaywall: () -> Unit = {},
+    onManageData: () -> Unit = {}
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val uiState = viewModel.uiState
@@ -295,6 +296,25 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Gerenciar dados: limpar o histórico usado nos relatórios
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onManageData),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_manage_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_manage_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 

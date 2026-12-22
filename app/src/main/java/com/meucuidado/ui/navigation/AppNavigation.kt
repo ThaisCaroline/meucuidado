@@ -24,6 +24,7 @@ import com.meucuidado.ui.screens.settings.SettingsScreen
 import com.meucuidado.ui.screens.health.WeightHistoryScreen
 import com.meucuidado.ui.screens.measurements.MeasurementsScreen
 import com.meucuidado.ui.screens.report.ReportScreen
+import com.meucuidado.ui.screens.settings.ManageDataScreen
 import com.meucuidado.ui.screens.report.ReportHubScreen
 import com.meucuidado.domain.ReportArea
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
@@ -53,6 +54,7 @@ object Routes {
     const val REPORT_AREA    = "report/{petId}/{area}"   // relatório de uma área
     const val PRIVACY_POLICY = "privacy_policy"           // política de privacidade
     const val SETTINGS       = "settings"                  // configurações / backup
+    const val MANAGE_DATA    = "manage_data"               // limpar histórico dos relatórios
     const val PAYWALL        = "paywall"                   // assinatura premium
     const val PARTNERS       = "partners"                  // parceiros
     const val VACCINE_LIST   = "vaccine_list/{petId}"
@@ -143,8 +145,13 @@ fun AppNavigation(
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onOpenPaywall  = {}
+                onOpenPaywall  = {},
+                onManageData   = { navController.navigate(Routes.MANAGE_DATA) }
             )
+        }
+
+        composable(Routes.MANAGE_DATA) {
+            ManageDataScreen(onNavigateBack = { navController.popBackStack() })
         }
 
         // ── Paywall — planos premium ──────────────────────────────────────

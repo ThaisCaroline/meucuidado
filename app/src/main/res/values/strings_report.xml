@@ -176,4 +176,31 @@
     <string name="report_detail_omitted">A lista dia a dia foi omitida porque o período é longo. Veja o gráfico.</string>
 
     <string name="report_meas_only_out">Período longo: listadas só as leituras fora da faixa de referência (as %1$d mais recentes). As demais estão no resumo e no gráfico.</string>
+
+    <!-- Gerenciar dados (limpar histórico) -->
+    <string name="settings_manage_title">Gerenciar dados</string>
+    <string name="settings_manage_desc">Apagar o histórico usado nos relatórios (doses, água, medições...)</string>
+    <string name="manage_title">Gerenciar dados</string>
+    <string name="manage_intro">Apague o histórico que aparece nos relatórios, por área e por período. Perfis, medicamentos, planos, eventos e lembretes não são apagados. Dica: faça um backup antes, em Configurações.</string>
+    <string name="manage_all_profiles">Todos os perfis</string>
+    <string name="manage_none">Sem registros</string>
+    <string name="manage_records">%1$d registros</string>
+    <string name="manage_oldest">mais antigo: %1$s</string>
+    <string name="manage_clear_btn">Apagar…</string>
+    <string name="manage_clear_all_btn">Apagar todo o histórico</string>
+    <string name="manage_all_history">todo o histórico</string>
+    <string name="manage_period_title">O que apagar: %1$s</string>
+    <string name="manage_opt_all">Tudo</string>
+    <string name="manage_opt_1y">Só o que é mais antigo que 1 ano</string>
+    <string name="manage_opt_6m">Só o que é mais antigo que 6 meses</string>
+    <string name="manage_opt_3m">Só o que é mais antigo que 3 meses</string>
+    <string name="manage_continue">Continuar</string>
+    <string name="manage_confirm_title">Apagar histórico?</string>
+    <string name="manage_confirm_body">Serão apagados %1$d registros (%2$s). Isso não pode ser desfeito. Dica: faça um backup antes, em Configurações.</string>
+    <string name="manage_confirm_nothing">Não há registros para apagar nesse período.</string>
+    <string name="manage_confirm_delete">Apagar</string>
+    <string name="manage_confirm2_title">Tem certeza?</string>
+    <string name="manage_confirm2_body">Medições e histórico de saúde são importantes e não dá para recuperar depois de apagar.</string>
+    <string name="manage_confirm2_yes">Sim, apagar</string>
+    <string name="manage_done">%1$d registros apagados.</string>
 </resources>

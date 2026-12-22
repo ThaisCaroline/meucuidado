@@ -6,6 +6,7 @@ import com.meucuidado.data.db.dao.BackupRestoreDao
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
+import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.entity.MeasurementEntity
@@ -77,5 +78,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vaccineDao(): VaccineDao
     abstract fun petDocumentDao(): PetDocumentDao
     abstract fun measurementDao(): MeasurementDao
+    abstract fun historyDao(): HistoryDao
     abstract fun backupRestoreDao(): BackupRestoreDao
 }

@@ -9,6 +9,7 @@ import net.sqlcipher.database.SupportFactory
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
+import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.dao.BackupRestoreDao
@@ -87,6 +88,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideMeasurementDao(database: AppDatabase): MeasurementDao = database.measurementDao()
+
+    @Provides
+    @Singleton
+    fun provideHistoryDao(database: AppDatabase): HistoryDao = database.historyDao()
 
     @Provides
     @Singleton

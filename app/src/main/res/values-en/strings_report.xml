@@ -176,4 +176,31 @@
     <string name="report_detail_omitted">The day-by-day list was left out because the period is long. See the chart.</string>
 
     <string name="report_meas_only_out">Long period: only readings outside the reference range are listed (the %1$d most recent). The rest are in the summary and chart.</string>
+
+    <!-- Manage data (clear history) -->
+    <string name="settings_manage_title">Manage data</string>
+    <string name="settings_manage_desc">Delete the history used in reports (doses, water, measurements...)</string>
+    <string name="manage_title">Manage data</string>
+    <string name="manage_intro">Delete the history shown in reports, by area and by period. Profiles, medicines, plans, events and reminders are not deleted. Tip: make a backup first, in Settings.</string>
+    <string name="manage_all_profiles">All profiles</string>
+    <string name="manage_none">No records</string>
+    <string name="manage_records">%1$d records</string>
+    <string name="manage_oldest">oldest: %1$s</string>
+    <string name="manage_clear_btn">Delete…</string>
+    <string name="manage_clear_all_btn">Delete all history</string>
+    <string name="manage_all_history">all history</string>
+    <string name="manage_period_title">What to delete: %1$s</string>
+    <string name="manage_opt_all">Everything</string>
+    <string name="manage_opt_1y">Only what is older than 1 year</string>
+    <string name="manage_opt_6m">Only what is older than 6 months</string>
+    <string name="manage_opt_3m">Only what is older than 3 months</string>
+    <string name="manage_continue">Continue</string>
+    <string name="manage_confirm_title">Delete history?</string>
+    <string name="manage_confirm_body">%1$d records will be deleted (%2$s). This cannot be undone. Tip: make a backup first, in Settings.</string>
+    <string name="manage_confirm_nothing">There are no records to delete in this period.</string>
+    <string name="manage_confirm_delete">Delete</string>
+    <string name="manage_confirm2_title">Are you sure?</string>
+    <string name="manage_confirm2_body">Measurements and health history are important and cannot be recovered once deleted.</string>
+    <string name="manage_confirm2_yes">Yes, delete</string>
+    <string name="manage_done">%1$d records deleted.</string>
 </resources>
