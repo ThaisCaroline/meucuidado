@@ -165,52 +165,6 @@ class ReportViewModel @Inject constructor(
         }
     }
 
-    fun updateFoodDailyTotal(
-        mealLogsForDay: List<MealLogEntity>,
-        sporadicLogsForDay: List<SporadicMealLogEntity>,
-        newTotalGrams: Double
-    ) {
-        val report    = _state.value.report ?: return
-        val mealsById = report.meals.associateBy { it.id }
-
-        val currentTotal = mealLogsForDay.sumOf { log ->
-            (mealsById[log.mealId]?.quantityGrams ?: 0.0) * log.eatenPercentage / 100.0
-        } + sporadicLogsForDay.sumOf { it.amountGrams ?: 0.0 }
-
-        val diff         = newTotalGrams - currentTotal
-        val lastSporadic = sporadicLogsForDay.filter { it.amountGrams != null }
-            .maxByOrNull { it.registeredAt }
-
-        if (lastSporadic != null) {
-            val newAmount = (lastSporadic.amountGrams ?: 0.0) + diff
-            if (newAmount < 0) {
-                _state.update { it.copy(error = context.getString(R.string.report_error_total_too_low)) }
-                return
-            }
-            viewModelScope.launch {
-                feedingRepository.updateSporadicLog(lastSporadic.copy(amountGrams = newAmount))
-                load(currentPetId)
-            }
-        } else if (mealLogsForDay.isNotEmpty()) {
-            val lastMealLog = mealLogsForDay.last()
-            val meal        = mealsById[lastMealLog.mealId] ?: return
-            if (meal.quantityGrams <= 0) return
-            val othersTotal = mealLogsForDay.dropLast(1).sumOf { log ->
-                (mealsById[log.mealId]?.quantityGrams ?: 0.0) * log.eatenPercentage / 100.0
-            }
-            val targetForLast = newTotalGrams - othersTotal
-            if (targetForLast < 0) {
-                _state.update { it.copy(error = context.getString(R.string.report_error_total_too_low)) }
-                return
-            }
-            val newPct = ((targetForLast / meal.quantityGrams) * 100).toInt().coerceIn(0, 100)
-            viewModelScope.launch {
-                feedingRepository.updateMealLog(lastMealLog.copy(eatenPercentage = newPct))
-                load(currentPetId)
-            }
-        }
-    }
-
     fun getShareText(): String? =
         _state.value.report?.let { ReportGenerator.generateText(context, it, area, _state.value.measurementTypes) }
 

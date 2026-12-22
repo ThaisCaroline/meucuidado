@@ -47,11 +47,6 @@
     <string name="form_water_interval_max">Intervalo máximo de lembrete: 24 horas</string>
     <string name="form_water_end_after_start">Horário de fim deve ser depois do início</string>
 
-    <!-- Resumo energético (EnergyCalculator) -->
-    <string name="form_energy_sufficient">✅ Alimentação suficiente</string>
-    <string name="form_energy_below_min">⚠️ Abaixo do mínimo recomendado</string>
-    <string name="form_energy_above">⚠️ Acima do recomendado</string>
-    <string name="form_energy_did_not_eat">❌ Sem registro de alimentação hoje</string>
 
     <!-- Relatório (ReportScreen) -->
     <string name="reportscreen_med_every_hours">A cada %1$sh</string>

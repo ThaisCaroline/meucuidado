@@ -47,11 +47,6 @@
     <string name="form_water_interval_max">Maximum reminder interval: 24 hours</string>
     <string name="form_water_end_after_start">End time must be after the start time</string>
 
-    <!-- Energy summary (EnergyCalculator) -->
-    <string name="form_energy_sufficient">✅ Ate enough</string>
-    <string name="form_energy_below_min">⚠️ Below recommended minimum</string>
-    <string name="form_energy_above">⚠️ Above recommended amount</string>
-    <string name="form_energy_did_not_eat">❌ Didn\'t eat today</string>
 
     <!-- Report (ReportScreen) -->
     <string name="reportscreen_med_every_hours">Every %1$sh</string>

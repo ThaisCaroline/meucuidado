@@ -90,14 +90,6 @@ import java.util.Locale
 import com.meucuidado.ui.ads.InterstitialAdManager
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
-private data class FoodDayEditState(
-    val day: String,
-    val totalGrams: Double,
-    val unit: String,
-    val mealLogs: List<MealLogEntity>,
-    val sporadicLogs: List<SporadicMealLogEntity>
-)
-
 private data class WaterDayEditState(
     val day: String,
     val totalMl: Double,
@@ -199,7 +191,6 @@ fun ReportScreen(
                     onChangePeriod      = { viewModel.changePeriod(it) },
                     onUpdateMedicationLog    = { viewModel.updateMedicationLog(it) },
                     onDeleteMedicationLog    = { viewModel.deleteMedicationLog(it) },
-                    onUpdateFoodDailyTotal   = { ml, sl, t -> viewModel.updateFoodDailyTotal(ml, sl, t) },
                     onUpdateWaterDailyTotal  = { logs, t -> viewModel.updateWaterDailyTotal(logs, t) },
                     onUpdateWeightRecord     = { viewModel.updateWeightRecord(it) },
                     onDeleteWeightRecord     = { viewModel.deleteWeightRecord(it) },
@@ -236,7 +227,6 @@ private fun ReportContent(
     onChangePeriod: (ReportPeriod) -> Unit,
     onUpdateMedicationLog: (MedicationLogEntity) -> Unit,
     onDeleteMedicationLog: (Long) -> Unit,
-    onUpdateFoodDailyTotal: (List<MealLogEntity>, List<SporadicMealLogEntity>, Double) -> Unit,
     onUpdateWaterDailyTotal: (List<WaterLogEntity>, Double) -> Unit,
     onUpdateWeightRecord: (WeightRecordEntity) -> Unit,
     onDeleteWeightRecord: (Long) -> Unit,
@@ -246,7 +236,6 @@ private fun ReportContent(
     val timeFmt  = remember { SimpleDateFormat("dd/MM HH:mm", Locale.forLanguageTag("pt-BR")) }
 
     var editingMedLog       by remember { mutableStateOf<MedicationLogEntity?>(null) }
-    var editingFoodDay      by remember { mutableStateOf<FoodDayEditState?>(null) }
     var editingWaterDay     by remember { mutableStateOf<WaterDayEditState?>(null) }
     var editingWeightRecord by remember { mutableStateOf<WeightRecordEntity?>(null) }
 
@@ -256,13 +245,6 @@ private fun ReportContent(
             onConfirm = { updated -> onUpdateMedicationLog(updated); editingMedLog = null },
             onDelete  = { onDeleteMedicationLog(log.id); editingMedLog = null },
             onDismiss = { editingMedLog = null }
-        )
-    }
-    editingFoodDay?.let { state ->
-        EditFoodDayDialog(
-            state     = state,
-            onConfirm = { newTotal -> onUpdateFoodDailyTotal(state.mealLogs, state.sporadicLogs, newTotal); editingFoodDay = null },
-            onDismiss = { editingFoodDay = null }
         )
     }
     editingWaterDay?.let { state ->
@@ -810,33 +792,6 @@ private fun EditMedicationLogDialog(
         },
         confirmButton = {
             Button(onClick = { onConfirm(log.copy(status = selectedStatus)) }) { Text(stringResource(R.string.action_save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
-    )
-}
-
-@Composable
-private fun EditFoodDayDialog(
-    state: FoodDayEditState,
-    onConfirm: (Double) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var valueText by remember { mutableStateOf(state.totalGrams.toInt().toString()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.report_edit_food_total_title, state.day)) },
-        text = {
-            OutlinedTextField(
-                value           = valueText,
-                onValueChange   = { valueText = WaterUnits.filterLitersInput(it) },
-                label           = { Text(stringResource(R.string.report_food_total_label, state.unit)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine      = true,
-                modifier        = Modifier.fillMaxWidth()
-            )
-        },
-        confirmButton = {
-            Button(onClick = { WaterUnits.parseLitersToMl(valueText)?.let { onConfirm(it) } }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )

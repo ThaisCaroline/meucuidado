@@ -485,8 +485,6 @@
     <string name="report_generate_pdf_btn">Generate and share PDF</string>
     <string name="report_edit_med_log_title">Edit administration</string>
     <string name="report_delete_log_btn">Delete record</string>
-    <string name="report_edit_food_total_title">Edit total — %1$s</string>
-    <string name="report_food_total_label">Day total (%1$s)</string>
     <string name="report_edit_water_total_title">Edit total — %1$s</string>
     <string name="report_water_total_label">Day total (L)</string>
     <string name="report_edit_weight_title">Edit weight entry</string>
