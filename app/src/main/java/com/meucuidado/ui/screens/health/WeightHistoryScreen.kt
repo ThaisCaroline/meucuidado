@@ -379,7 +379,8 @@ private fun AddWeightDialog(
                 )
                 OutlinedTextField(
                     value         = notes,
-                    onValueChange = { notes = it },
+                    onValueChange = { notes = it.take(200) },
+                    supportingText = { Text("${notes.length}/200") },
                     label         = { Text(stringResource(R.string.weight_dialog_notes_label)) },
                     placeholder   = { Text(stringResource(R.string.weight_dialog_notes_hint)) },
                     singleLine    = true

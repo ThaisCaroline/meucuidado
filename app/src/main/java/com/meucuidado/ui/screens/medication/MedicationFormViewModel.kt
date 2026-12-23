@@ -105,7 +105,7 @@ class MedicationFormViewModel @Inject constructor(
         }
     }
 
-    fun onNameChange(v: String)          = _uiState.update { it.copy(name = v) }
+    fun onNameChange(v: String)          = _uiState.update { it.copy(name = v.take(100)) }
     fun onFormChange(v: String)          = _uiState.update { it.copy(form = v) }
     fun onDoseChange(v: String) {
         val sb = StringBuilder()
@@ -126,8 +126,8 @@ class MedicationFormViewModel @Inject constructor(
     fun onContinuousChange(v: Boolean)   = _uiState.update { it.copy(isContinuous = v) }
     fun onDurationDaysChange(v: String)  = _uiState.update { it.copy(durationDays = v) }
     fun onGuidelineChange(v: String)       = _uiState.update { it.copy(guideline = v) }
-    fun onGuidelineDetailChange(v: String) = _uiState.update { it.copy(guidelineDetail = v) }
-    fun onObservationsChange(v: String)    = _uiState.update { it.copy(observations = v) }
+    fun onGuidelineDetailChange(v: String) = _uiState.update { it.copy(guidelineDetail = v.take(150)) }
+    fun onObservationsChange(v: String)    = _uiState.update { it.copy(observations = v.take(300)) }
     fun onReminderEnabledChange(v: Boolean) = _uiState.update { it.copy(reminderEnabled = v) }
     fun onSuperReminderChange(v: Boolean)   = _uiState.update { it.copy(isSuperReminder = v) }
     fun onStartDateChange(millis: Long)     = _uiState.update { it.copy(startDateMillis = millis) }

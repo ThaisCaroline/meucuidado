@@ -162,8 +162,8 @@ class PrescriptionScanViewModel @Inject constructor(
     }
 
     fun onToggleSelected(id: Int) = updateItem(id) { it.copy(selected = !it.selected) }
-    fun onNameChange(id: Int, value: String) = updateItem(id) { it.copy(name = value) }
-    fun onDoseChange(id: Int, value: String) = updateItem(id) { it.copy(dose = value) }
+    fun onNameChange(id: Int, value: String) = updateItem(id) { it.copy(name = value.take(100)) }
+    fun onDoseChange(id: Int, value: String) = updateItem(id) { it.copy(dose = value.filter { c -> c.isDigit() || c in ".,/" }.take(20)) }
     fun onDurationChange(id: Int, value: String) = updateItem(id) {
         it.copy(durationDays = value.filter { c -> c.isDigit() }.take(4))
     }

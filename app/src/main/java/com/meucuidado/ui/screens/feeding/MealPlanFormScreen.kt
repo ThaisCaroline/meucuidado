@@ -172,6 +172,7 @@ fun MealPlanFormScreen(
             OutlinedTextField(
                 value = state.restrictions,
                 onValueChange = viewModel::updateRestrictions,
+                supportingText = { Text("${state.restrictions.length}/150") },
                 label = { Text(stringResource(R.string.meal_plan_restrictions_label)) },
                 placeholder = { Text(stringResource(R.string.meal_plan_restrictions_hint)) },
                 modifier = Modifier.fillMaxWidth(),

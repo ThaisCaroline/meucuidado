@@ -457,7 +457,8 @@ private fun DocumentFormDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
+                    onValueChange = { title = it.take(80) },
+                    supportingText = { Text("${title.length}/80") },
                     label = { Text(stringResource(R.string.docs_field_title)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()

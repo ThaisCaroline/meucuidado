@@ -282,6 +282,7 @@ fun MedicationFormScreen(
             OutlinedTextField(
                 value = uiState.name,
                 onValueChange = viewModel::onNameChange,
+                supportingText = { Text("${uiState.name.length}/100") },
                 label = { Text(stringResource(R.string.med_form_name_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
@@ -496,6 +497,7 @@ fun MedicationFormScreen(
                 OutlinedTextField(
                     value = uiState.guidelineDetail,
                     onValueChange = viewModel::onGuidelineDetailChange,
+                    supportingText = { Text("${uiState.guidelineDetail.length}/150") },
                     label = { Text(stringResource(R.string.med_form_guideline_detail_label)) },
                     modifier = Modifier.fillMaxWidth(),
                     maxLines = 2
@@ -505,6 +507,7 @@ fun MedicationFormScreen(
             OutlinedTextField(
                 value = uiState.observations,
                 onValueChange = viewModel::onObservationsChange,
+                supportingText = { Text("${uiState.observations.length}/300") },
                 label = { Text(stringResource(R.string.med_form_obs_label)) },
                 placeholder = { Text(stringResource(R.string.med_form_obs_hint)) },
                 modifier = Modifier.fillMaxWidth(),

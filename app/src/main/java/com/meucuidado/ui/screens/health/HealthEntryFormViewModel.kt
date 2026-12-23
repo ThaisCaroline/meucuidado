@@ -121,7 +121,7 @@ class HealthEntryFormViewModel @Inject constructor(
     fun updateVomitCount(value: String)   = _state.update { it.copy(vomitCount = value) }
     fun updateMobility(value: String?)    = _state.update { it.copy(mobility = value) }
     fun updatePainSigns(value: String?)   = _state.update { it.copy(painSigns = value) }
-    fun updateObservations(value: String) = _state.update { it.copy(observations = value) }
+    fun updateObservations(value: String) = _state.update { it.copy(observations = value.take(500)) }
     fun updateMood(value: String?)        = _state.update { it.copy(mood = value) }
     fun toggleSymptom(code: String)       = _state.update { it.copy(symptoms = if (code in it.symptoms) it.symptoms - code else it.symptoms + code) }
 

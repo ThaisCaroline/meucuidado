@@ -90,7 +90,7 @@ class MealPlanFormViewModel @Inject constructor(
     }
 
     fun updateFoodDetails(value: String)  = _state.update { it.copy(foodDetails = value) }
-    fun updateRestrictions(value: String) = _state.update { it.copy(restrictions = value) }
+    fun updateRestrictions(value: String) = _state.update { it.copy(restrictions = value.take(150)) }
 
     fun addMealEntry() {
         _state.update { it.copy(meals = it.meals + MealTimeEntry("", "")) }

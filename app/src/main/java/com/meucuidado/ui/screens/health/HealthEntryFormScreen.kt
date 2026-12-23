@@ -173,6 +173,7 @@ fun HealthEntryFormScreen(
             OutlinedTextField(
                 value = state.observations,
                 onValueChange = viewModel::updateObservations,
+                supportingText = { Text("${state.observations.length}/500") },
                 label = { Text(stringResource(R.string.health_entry_obs_label)) },
                 placeholder = { Text(stringResource(R.string.health_entry_obs_hint)) },
                 modifier = Modifier.fillMaxWidth(),
