@@ -43,8 +43,13 @@ class VaccineFormViewModel @Inject constructor(
 
     private var profileId: Long = 0
 
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun init(profileId: Long, vaccineId: Long?) {
         this.profileId = profileId
+        if (formLoaded) return
+        formLoaded = true
         if (vaccineId != null) {
             viewModelScope.launch {
                 vaccineRepository.getById(vaccineId).first()?.let { vaccine ->

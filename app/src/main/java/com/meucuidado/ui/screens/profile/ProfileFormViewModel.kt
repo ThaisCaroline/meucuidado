@@ -59,9 +59,14 @@ class ProfileFormViewModel @Inject constructor(
         }
     }
 
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun loadProfile(profileId: Long) {
+        if (formLoaded) return
+        formLoaded = true
         viewModelScope.launch {
-            profileRepository.getProfileById(profileId).collect { profile ->
+            profileRepository.getProfileById(profileId).first().let { profile ->
                 if (profile != null) {
                     _uiState.update {
                         it.copy(

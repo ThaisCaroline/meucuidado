@@ -41,7 +41,12 @@ class WaterConfigFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(WaterConfigFormState())
     val state: StateFlow<WaterConfigFormState> = _state.asStateFlow()
 
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun load(profileId: Long) {
+        if (formLoaded) return
+        formLoaded = true
         viewModelScope.launch {
             val profile = profileRepository.getProfileById(profileId).first()
             _state.update { it.copy(profileName = profile?.name ?: "") }

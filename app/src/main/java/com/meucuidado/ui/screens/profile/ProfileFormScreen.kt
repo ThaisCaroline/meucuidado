@@ -58,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,12 +148,13 @@ fun ProfileFormScreen(
         ActivityResultContracts.PickVisualMedia()
     ) { uri -> uri?.let { viewModel.onPhotoFromGallery(it) } }
 
-    var cameraFile by remember { mutableStateOf<File?>(null) }
+    // Só o caminho, salvo no estado: girar o aparelho com a câmera aberta não perde a foto
+    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
 
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture()
     ) { success ->
-        if (success) cameraFile?.absolutePath?.let { viewModel.onPhotoFromCamera(it) }
+        if (success) cameraPath?.let { viewModel.onPhotoFromCamera(it) }
     }
 
     var showPhotoPickerDialog by remember { mutableStateOf(false) }
@@ -384,7 +386,7 @@ fun ProfileFormScreen(
                 TextButton(onClick = {
                     showPhotoPickerDialog = false
                     val file = viewModel.createCameraFile()
-                    cameraFile = file
+                    cameraPath = file.absolutePath
                     val uri = FileProvider.getUriForFile(
                         context,
                         "${context.packageName}.fileprovider",

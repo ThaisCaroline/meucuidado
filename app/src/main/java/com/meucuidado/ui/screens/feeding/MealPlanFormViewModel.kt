@@ -54,7 +54,12 @@ class MealPlanFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(MealPlanFormState())
     val state: StateFlow<MealPlanFormState> = _state.asStateFlow()
 
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun loadPlan(profileId: Long, planId: Long?) {
+        if (formLoaded) return
+        formLoaded = true
         viewModelScope.launch {
             val profile = profileRepository.getProfileById(profileId).first()
             _state.update { it.copy(profileName = profile?.name ?: "", editingPlanId = planId) }

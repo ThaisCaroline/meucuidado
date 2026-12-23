@@ -52,7 +52,12 @@ class HealthEntryFormViewModel @Inject constructor(
     private var currentProfileId: Long = 0
     private var currentEntryDate: Long = todayStartOfDay()
 
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun loadEntry(profileId: Long, entryId: Long?) {
+        if (formLoaded) return
+        formLoaded = true
         currentProfileId = profileId
         if (entryId == null) {
             currentEntryDate = todayStartOfDay()

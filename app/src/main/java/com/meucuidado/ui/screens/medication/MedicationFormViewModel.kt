@@ -52,7 +52,12 @@ class MedicationFormViewModel @Inject constructor(
     val uiState: StateFlow<MedicationFormState> = _uiState.asStateFlow()
 
     // Carrega medicamento existente para edição
+    // A tela chama de novo ao girar o aparelho: recarregar apagaria o que ainda não foi salvo
+    private var formLoaded = false
+
     fun loadMedication(medicationId: Long) {
+        if (formLoaded) return
+        formLoaded = true
         viewModelScope.launch {
             medicationRepository.getMedicationById(medicationId).first()?.let { med ->
                 val times = med.fixedTimes
