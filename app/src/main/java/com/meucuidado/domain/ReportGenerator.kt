@@ -174,16 +174,19 @@ object ReportGenerator {
         }
         val timeFmt = SimpleDateFormat("dd/MM HH:mm", Locale.forLanguageTag("pt-BR"))
 
-        // Gráfico: % de doses tomadas (só doses que já passaram do horário)
-        val due = report.medicationLogs.filter { it.scheduledAt <= now }
+        // Gráfico: % das doses previstas até agora que foram tomadas
+        val adherence = report.activeMedications.associate { med ->
+            med.id to Adherence.byDay(med, report.medicationLogs, report.periodStart, minOf(now, report.periodEnd))
+        }
+        val due = adherence.values.flatMap { it.entries }
         if (due.isNotEmpty()) {
-            val mode = bucketMode(due.map { it.scheduledAt })
-            val groups = due.groupBy { bucketKey(it.scheduledAt, mode) }.toSortedMap()
+            val mode = bucketMode(due.map { it.key })
+            val groups = due.groupBy { bucketKey(it.key, mode) }.toSortedMap()
             out += Block.Chart(
                 context.getString(R.string.report_med_chart_title),
                 BarChartSpec(
                     labels = groups.keys.map { bucketLabel(it, mode) },
-                    values = groups.values.map { g -> g.count { it.status == "TAKEN" } * 100.0 / g.size },
+                    values = groups.values.map { g -> g.sumOf { it.value.taken } * 100.0 / g.sumOf { it.value.due } },
                     color = PURPLE,
                     maxValue = 100.0
                 )
@@ -205,11 +208,10 @@ object ReportGenerator {
             if (!med.observations.isNullOrBlank()) out += Block.Line(context.getString(R.string.report_obs, med.observations), 1, true)
 
             val logs = report.medicationLogs.filter { it.medicationId == med.id }.sortedBy { it.scheduledAt }
-            val dueLogs = logs.filter { it.scheduledAt <= now }
-            if (dueLogs.isNotEmpty()) {
-                val taken = dueLogs.count { it.status == "TAKEN" }
+            val count = Adherence.total(adherence.getValue(med.id))
+            if (count.due > 0) {
                 out += Block.Line(
-                    context.getString(R.string.report_med_adherence, taken, dueLogs.size, taken * 100 / dueLogs.size), 1
+                    context.getString(R.string.report_med_adherence, count.taken, count.due, count.taken * 100 / count.due), 1
                 )
             }
             if (detail) logs.forEach { log ->

@@ -11,7 +11,8 @@ sealed interface ReportPeriod {
 
     // Devolve (início, fim) em ms: do começo do primeiro dia ao fim do último
     fun resolve(now: Long = System.currentTimeMillis()): Pair<Long, Long> = when (this) {
-        is Days -> startOfDay(now, -n) to now
+        // "7 dias" = hoje mais os 6 anteriores
+        is Days -> startOfDay(now, -(n - 1)) to now
         All -> 0L to now
         is Custom -> startOfDay(minOf(start, end), 0) to endOfDay(maxOf(start, end))
     }

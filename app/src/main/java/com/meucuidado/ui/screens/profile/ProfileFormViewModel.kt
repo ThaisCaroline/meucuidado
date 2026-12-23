@@ -194,6 +194,8 @@ class ProfileFormViewModel @Inject constructor(
                 isSelf         = state.isSelf
             )
 
+            val previousWeight = existingProfileId?.let { profileRepository.getProfileById(it).first()?.weightKg }
+
             val profileId = if (existingProfileId != null) {
                 profileRepository.updateProfile(profile)
                 existingProfileId
@@ -205,8 +207,11 @@ class ProfileFormViewModel @Inject constructor(
             // Usa query direta (não Flow) para evitar leitura de cache reativo.
             // Se já existe um registro para hoje, atualiza o peso; caso contrário, cria.
             val today = startOfDay()
+            // Só registra quando o peso mudou: editar o nome ou a foto não é uma nova pesagem
             val existing = healthRepository.getWeightRecordForDate(profileId, today)
-            if (existing == null) {
+            if (previousWeight == weight) {
+                // nada a registrar
+            } else if (existing == null) {
                 healthRepository.saveWeightRecord(
                     WeightRecordEntity(profileId = profileId, date = today, weightKg = weight)
                 )

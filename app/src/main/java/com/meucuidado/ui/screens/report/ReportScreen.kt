@@ -444,15 +444,17 @@ private fun ReportContent(
                     val logsThisMed = report.medicationLogs
                         .filter { it.medicationId == med.id }
                         .sortedBy { it.scheduledAt }
-                    if (logsThisMed.isNotEmpty() && report.medicationLogs.size > 40) {
-                        val dueLogs = logsThisMed.filter { it.scheduledAt <= System.currentTimeMillis() }
-                        if (dueLogs.isNotEmpty()) {
-                            val taken = dueLogs.count { it.status == "TAKEN" }
-                            Text(
-                                "  " + stringResource(R.string.report_med_adherence, taken, dueLogs.size, taken * 100 / dueLogs.size),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+                    val count = com.meucuidado.domain.Adherence.total(
+                        com.meucuidado.domain.Adherence.byDay(
+                            med, report.medicationLogs, report.periodStart,
+                            minOf(System.currentTimeMillis(), report.periodEnd)
+                        )
+                    )
+                    if (count.due > 0) {
+                        Text(
+                            "  " + stringResource(R.string.report_med_adherence, count.taken, count.due, count.taken * 100 / count.due),
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     if (logsThisMed.isNotEmpty() && report.medicationLogs.size <= 40) {
                         logsThisMed.forEach { log ->
@@ -825,7 +827,7 @@ private fun EditWaterDayDialog(
         text = {
             OutlinedTextField(
                 value           = valueText,
-                onValueChange   = { if (it.all { c -> c.isDigit() }) valueText = it },
+                onValueChange   = { valueText = WaterUnits.filterLitersInput(it) },
                 label           = { Text(stringResource(R.string.report_water_total_label)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine      = true,
@@ -833,7 +835,11 @@ private fun EditWaterDayDialog(
             )
         },
         confirmButton = {
-            Button(onClick = { valueText.toDoubleOrNull()?.let { onConfirm(it) } }) { Text(stringResource(R.string.action_save)) }
+            // O campo é em litros; o banco guarda ml
+            Button(
+                enabled = WaterUnits.parseLitersToMl(valueText) != null,
+                onClick = { WaterUnits.parseLitersToMl(valueText)?.let { onConfirm(it) } }
+            ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
@@ -848,6 +854,7 @@ private fun EditWeightDialog(
 ) {
     var weightText by remember { mutableStateOf(record.weightKg.toString()) }
     var notes      by remember { mutableStateOf(record.notes ?: "") }
+    var error      by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.report_edit_weight_title)) },
@@ -855,7 +862,20 @@ private fun EditWeightDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value           = weightText,
-                    onValueChange   = { weightText = it },
+                    onValueChange   = { raw ->
+                        val sb = StringBuilder()
+                        var hasSep = false
+                        for (c in raw) {
+                            when {
+                                c.isDigit() -> sb.append(c)
+                                (c == '.' || c == ',') && !hasSep -> { sb.append('.'); hasSep = true }
+                            }
+                        }
+                        weightText = sb.toString().take(6)
+                        error = false
+                    },
+                    isError         = error,
+                    supportingText  = { if (error) Text(stringResource(R.string.weight_dialog_error)) },
                     label           = { Text(stringResource(R.string.report_weight_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine      = true,
@@ -863,7 +883,8 @@ private fun EditWeightDialog(
                 )
                 OutlinedTextField(
                     value         = notes,
-                    onValueChange = { notes = it },
+                    onValueChange = { notes = it.take(200) },
+                    supportingText = { Text("${notes.length}/200") },
                     label         = { Text(stringResource(R.string.report_weight_notes_label)) },
                     singleLine    = true,
                     modifier      = Modifier.fillMaxWidth()
@@ -879,7 +900,9 @@ private fun EditWeightDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val kg = weightText.replace(",", ".").toDoubleOrNull() ?: return@Button
+                    val kg = weightText.toDoubleOrNull()
+                    // Mesmos limites do cadastro de peso
+                    if (kg == null || kg < 0.1 || kg > 200) { error = true; return@Button }
                     onConfirm(record.copy(weightKg = kg, notes = notes.ifBlank { null }))
                 }
             ) { Text(stringResource(R.string.action_save)) }
