@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,25 @@ fun HealthTabContent(
 ) {
     LaunchedEffect(profileId) { viewModel.loadHealthData(profileId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var entryToDelete by remember { mutableStateOf<com.meucuidado.data.db.entity.HealthEntryEntity?>(null) }
+
+    entryToDelete?.let { entry ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { entryToDelete = null },
+            title = { Text(stringResource(R.string.dialog_delete_entry_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_entry_msg)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { viewModel.deleteEntry(entry); entryToDelete = null }) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { entryToDelete = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
 
     if (state.isLoading) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -207,7 +229,7 @@ fun HealthTabContent(
                 HealthEntryCard(
                     entry = entry,
                     onEdit = { onEditEntry(entry.id) },
-                    onDelete = { viewModel.deleteEntry(entry.id) }
+                    onDelete = { entryToDelete = entry }
                 )
             }
         }

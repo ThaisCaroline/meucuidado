@@ -57,6 +57,8 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import androidx.lifecycle.compose.LifecycleResumeEffect
 
 // ── Medições de hoje: cada horário de "Lembretes para medir" vira um cartão (como as refeições) ──
 
@@ -75,7 +77,8 @@ class TodayMeasurementsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(TodayMeasuresState())
     val state: StateFlow<TodayMeasuresState> = _state.asStateFlow()
-    private var loadedFor = -1L
+    private var loadedFor: Pair<Long, Long>? = null   // perfil e dia carregados
+    private var loadJob: Job? = null
 
     private companion object {
         // Uma medição feita até 90 min antes do horário já conta para ele (ex.: 06:40 para o lembrete das 07:00)
@@ -83,14 +86,16 @@ class TodayMeasurementsViewModel @Inject constructor(
     }
 
     fun load(profileId: Long) {
-        if (loadedFor == profileId) return
-        loadedFor = profileId
         val cal = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
         val start = cal.timeInMillis
         val end = start + 24 * 3_600_000L - 1
-        viewModelScope.launch {
+        // Virou o dia com o app aberto: recarrega
+        if (loadedFor == profileId to start) return
+        loadedFor = profileId to start
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             combine(repository.getEnabledRemindersFor(profileId), repository.getForRange(profileId, start, end)) { reminders, measures ->
                 val used = mutableSetOf<Long>()
                 val sorted = reminders.sortedBy { it.timeOfDay }
@@ -138,7 +143,11 @@ class TodayMeasurementsViewModel @Inject constructor(
 
 @Composable
 fun TodayMeasurementsSection(profileId: Long, viewModel: TodayMeasurementsViewModel = hiltViewModel()) {
-    LaunchedEffect(profileId) { viewModel.load(profileId) }
+    // A cada volta para a tela (inclusive no dia seguinte) confere se o dia mudou
+    LifecycleResumeEffect(profileId) {
+        viewModel.load(profileId)
+        onPauseOrDispose { }
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR")) }

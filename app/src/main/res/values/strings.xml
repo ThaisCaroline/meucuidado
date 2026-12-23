@@ -6,6 +6,8 @@
     <string name="action_save">Salvar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_delete">Excluir</string>
+    <string name="dialog_delete_entry_title">Excluir anotação?</string>
+    <string name="dialog_delete_entry_msg">A anotação será apagada. Se for a única do dia, as fotos desse dia também serão.</string>
     <string name="action_edit">Editar</string>
     <string name="action_back">Voltar</string>
     <string name="action_add">Adicionar</string>

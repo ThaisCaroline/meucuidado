@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.HealthEntryEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import com.meucuidado.data.repository.HealthRepository
+import com.meucuidado.data.repository.HealthPhotoRepository
+import kotlinx.coroutines.flow.first
+import java.util.Calendar
 import com.meucuidado.domain.HistoryWindow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +28,8 @@ data class HealthUiState(
 
 @HiltViewModel
 class HealthViewModel @Inject constructor(
-    private val healthRepository: HealthRepository
+    private val healthRepository: HealthRepository,
+    private val photoRepository: HealthPhotoRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HealthUiState())
@@ -55,9 +59,20 @@ class HealthViewModel @Inject constructor(
     }
 
     // Remove uma entrada do diário
-    fun deleteEntry(entryId: Long) {
+    // As fotos são do DIA: saem junto quando não sobra nenhuma anotação nele
+    fun deleteEntry(entry: HealthEntryEntity) {
         viewModelScope.launch {
-            healthRepository.deleteEntry(entryId)
+            healthRepository.deleteEntry(entry.id)
+            val day = Calendar.getInstance().apply {
+                timeInMillis = entry.registeredAt
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }
+            val start = day.timeInMillis
+            day.add(Calendar.DAY_OF_YEAR, 1)
+            val remaining = healthRepository.getEntriesForPeriod(entry.profileId, start, day.timeInMillis - 1).first()
+            if (remaining.isEmpty()) {
+                photoRepository.getForPeriod(entry.profileId, start, start).forEach { photoRepository.deletePhoto(it) }
+            }
         }
     }
 }

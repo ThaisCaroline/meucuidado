@@ -6,6 +6,8 @@
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
+    <string name="dialog_delete_entry_title">Delete entry?</string>
+    <string name="dialog_delete_entry_msg">The entry will be deleted. If it is the only one that day, that day\'s photos are deleted too.</string>
     <string name="action_edit">Edit</string>
     <string name="action_back">Back</string>
     <string name="action_add">Add</string>
