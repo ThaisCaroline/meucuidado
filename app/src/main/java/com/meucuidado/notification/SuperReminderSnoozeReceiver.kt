@@ -9,7 +9,6 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.meucuidado.MainActivity
 import com.meucuidado.R
 
 class SuperReminderSnoozeReceiver : BroadcastReceiver() {
@@ -116,6 +115,7 @@ fun showSuperReminderNotification(
 
     val builder = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_SUPER)
         .setSmallIcon(R.drawable.ic_notification)
+        .privateOnLockScreen(context)
         .setContentTitle(context.getString(R.string.super_reminder_notif_title, profileName))
         .setContentText(if (dose.isNotBlank()) "$label • $dose" else label)
         .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -131,10 +131,13 @@ fun showSuperReminderNotification(
         else                             -> context.getString(R.string.super_reminder_administered)
     }
     val donePending = if (type == SuperReminderActivity.TYPE_WATER) {
-        val waterIntent = Intent(context, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            putExtra("open_today_profile_id", id)
-            putExtra("cancel_notif_id", notifId)
+        // Passa pela tela do Super Lembrete (não exportada), que fecha o aviso e abre o perfil.
+        // Assim a tela principal não aceita de outros apps um pedido para apagar notificações.
+        val waterIntent = Intent(context, SuperReminderActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(SuperReminderActivity.EXTRA_OPEN_TODAY, true)
+            putExtra(SuperReminderActivity.EXTRA_ID, id)
+            putExtra(SuperReminderActivity.EXTRA_NOTIFICATION_ID, notifId)
         }
         PendingIntent.getActivity(
             context,

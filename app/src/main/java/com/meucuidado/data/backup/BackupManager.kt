@@ -305,6 +305,13 @@ class BackupManager @Inject constructor(
                 throw BackupException(BackupException.Reason.INVALID)
             }
 
+            // Nomes vindos do JSON não podem apontar para fora da pasta extraída ("../...")
+            val fileNames = backup.profiles.mapNotNull { it.photoFile } +
+                backup.healthPhotos.map { it.imageFile } + backup.profileDocuments.map { it.fileName }
+            if (fileNames.any { it != File(it).name || it == ".." }) {
+                throw BackupException(BackupException.Reason.INVALID)
+            }
+
             // Dados atuais: guardamos IDs e arquivos para cancelar alarmes e apagar arquivos só depois da troca
             val current = snapshotCurrentData()
 

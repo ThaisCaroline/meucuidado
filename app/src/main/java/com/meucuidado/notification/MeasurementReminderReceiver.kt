@@ -53,6 +53,7 @@ class MeasurementReminderReceiver : BroadcastReceiver() {
                 )
                 val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEASUREMENTS)
                     .setSmallIcon(R.drawable.ic_notification)
+                    .privateOnLockScreen(context)
                     .setContentTitle(context.getString(R.string.notif_measure_title, typeName))
                     .setContentText(body)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)

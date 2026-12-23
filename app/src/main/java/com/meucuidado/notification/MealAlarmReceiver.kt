@@ -93,6 +93,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
                         val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
                         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)
                             .setSmallIcon(R.drawable.ic_notification)
+                            .privateOnLockScreen(context)
                             .setContentTitle(context.getString(R.string.notif_meal_title, profileName))
                             .setContentText(context.getString(R.string.notif_meal_body, time, quantityText))
                             .setPriority(NotificationCompat.PRIORITY_HIGH)

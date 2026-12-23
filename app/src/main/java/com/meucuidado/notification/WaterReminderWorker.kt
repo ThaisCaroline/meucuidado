@@ -107,6 +107,7 @@ class WaterReminderWorker(
         val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_water_title, profileName))
             .setContentText(context.getString(R.string.notif_water_body, targetText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

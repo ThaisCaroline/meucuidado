@@ -137,6 +137,7 @@ class ReEngagementReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_DAILY)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

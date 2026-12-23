@@ -55,6 +55,7 @@ class ProfileRepository @Inject constructor(
 
     suspend fun deleteProfile(profile: ProfileEntity) {
         profileReminders.cancel(profile.id)
+        com.meucuidado.security.ExportCache.clean(context, olderThanMs = 0)
         profileDao.delete(profile)
         birthdayAlarmScheduler.cancelBirthday(profile.id)
         try { TodayWidget().updateAll(context) } catch (_: Exception) {}

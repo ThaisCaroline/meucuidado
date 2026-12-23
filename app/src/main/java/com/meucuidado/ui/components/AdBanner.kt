@@ -33,7 +33,7 @@ fun AdBanner(modifier: Modifier = Modifier) {
     val viewModel: AdBannerViewModel = hiltViewModel()
     val isPremium by viewModel.isPremium.collectAsStateWithLifecycle()
 
-    if (isPremium) return
+    if (isPremium || !com.meucuidado.ui.ads.AdsConsent.canRequestAds) return
 
     val adMobActive = BuildConfig.BANNER_AD_UNIT_ID.isNotBlank()
     val showAdMob   = remember { adMobActive && Random.nextFloat() < 0.8f }

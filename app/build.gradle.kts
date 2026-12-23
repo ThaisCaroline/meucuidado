@@ -161,6 +161,8 @@ dependencies {
 
     // AdMob — anúncios banner e intersticial
     implementation("com.google.android.gms:play-services-ads:23.6.0")
+    // Consentimento para anúncios (Europa e Reino Unido)
+    implementation("com.google.android.ump:user-messaging-platform:3.0.0")
 
     // RevenueCat — PAUSADO: cobrança desligada. Ao voltar, use 9.x ou mais recente (a 8.x traz Billing 7, que a Play bloqueia).
     // implementation("com.revenuecat.purchases:purchases:9.0.0")

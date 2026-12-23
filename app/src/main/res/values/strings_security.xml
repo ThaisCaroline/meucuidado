@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_hidden_title">Lembrete do MeuCuidado</string>
+    <string name="notif_hidden_text">Desbloqueie o aparelho para ver os detalhes.</string>
+    <string name="super_reminder_see_details">Desbloquear e ver</string>
+    <string name="security_title">Segurança</string>
+    <string name="security_lock_label">Bloquear o app</string>
+    <string name="security_lock_desc">Pede a senha ou a digital do aparelho ao abrir e impede capturas de tela.</string>
+    <string name="security_lock_unavailable">Crie uma senha de tela no aparelho para usar o bloqueio.</string>
+    <string name="security_ads_privacy">Opções de privacidade dos anúncios</string>
+    <string name="lock_title">MeuCuidado bloqueado</string>
+    <string name="lock_prompt">Confirme que é você para continuar</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="backup_warning_title">O backup não tem senha</string>
+    <string name="backup_warning_msg">Quem receber o arquivo consegue ler todos os dados de saúde. Guarde ou envie só para lugares de sua confiança.</string>
+    <string name="backup_warning_confirm">Exportar</string>
+</resources>

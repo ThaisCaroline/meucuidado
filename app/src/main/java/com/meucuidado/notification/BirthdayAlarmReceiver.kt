@@ -45,6 +45,7 @@ class BirthdayAlarmReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_BIRTHDAYS)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_birthday_title))
             .setContentText(context.getString(R.string.notif_birthday_body, profileName))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

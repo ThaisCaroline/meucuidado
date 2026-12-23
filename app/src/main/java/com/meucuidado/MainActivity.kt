@@ -2,7 +2,15 @@ package com.meucuidado
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.view.WindowManager
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.meucuidado.security.AppLock
+import com.meucuidado.security.ExportCache
+import com.meucuidado.security.LockActivity
+import com.meucuidado.ui.ads.AdsConsent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -79,9 +87,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        intent.getIntExtra("cancel_notif_id", -1).also {
-            if (it != -1) NotificationManagerCompat.from(this).cancel(it)
-        }
+        AdsConsent.gather(this)
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(installStateListener)
@@ -121,7 +127,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                AppNavigation()
+                // Bloqueado desde a abertura: nada é montado atrás da tela de bloqueio
+                if (contentAllowed) AppNavigation()
 
                 val downloaded by updateDownloaded.collectAsStateWithLifecycle()
                 if (downloaded) {
@@ -145,8 +152,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var contentAllowed by mutableStateOf(false)
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) AppLock.onLeft()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (AppLock.isEnabled(this)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (AppLock.needsUnlock(this)) startActivity(Intent(this, LockActivity::class.java))
+        else contentAllowed = true
+        ExportCache.clean(this)
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
             if (info.installStatus() == InstallStatus.DOWNLOADED) {
                 updateDownloaded.value = true

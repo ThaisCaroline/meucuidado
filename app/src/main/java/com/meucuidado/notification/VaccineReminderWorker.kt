@@ -48,6 +48,7 @@ class VaccineReminderWorker(
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_VACCINES)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_vaccine_title, typeLabel, profileName))
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

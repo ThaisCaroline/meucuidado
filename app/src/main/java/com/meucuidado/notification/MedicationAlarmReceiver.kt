@@ -108,6 +108,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
             val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEDICATIONS)
                 .setSmallIcon(R.drawable.ic_notification)
+                .privateOnLockScreen(context)
                 .setContentTitle(context.getString(R.string.notif_medication_title))
                 .setContentText("$profileName — $medicationName$doseText")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

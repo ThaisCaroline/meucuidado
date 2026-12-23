@@ -22,7 +22,7 @@ class InterstitialAdManager(context: Context) {
     }
 
     private fun load() {
-        if (BuildConfig.INTERSTITIAL_AD_UNIT_ID.isBlank()) return
+        if (BuildConfig.INTERSTITIAL_AD_UNIT_ID.isBlank() || !AdsConsent.canRequestAds) return
         InterstitialAd.load(
             appContext,
             BuildConfig.INTERSTITIAL_AD_UNIT_ID,

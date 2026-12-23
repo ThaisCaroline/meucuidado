@@ -97,6 +97,7 @@ class CareReminderWorker(
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_DAILY)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(titleRes, profileName))
             .setContentText(context.getString(bodyRes, profileName))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

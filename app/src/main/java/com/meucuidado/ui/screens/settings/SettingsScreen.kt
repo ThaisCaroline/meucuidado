@@ -61,6 +61,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meucuidado.R
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.meucuidado.domain.ProfileDocumentRules
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +93,23 @@ fun SettingsScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         pendingRestoreUri = uri
+    }
+
+    var showExportWarning by remember { mutableStateOf(false) }
+    if (showExportWarning) {
+        AlertDialog(
+            onDismissRequest = { showExportWarning = false },
+            title = { Text(stringResource(R.string.backup_warning_title)) },
+            text = { Text(stringResource(R.string.backup_warning_msg)) },
+            confirmButton = {
+                TextButton(onClick = { showExportWarning = false; viewModel.exportBackup() }) {
+                    Text(stringResource(R.string.backup_warning_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExportWarning = false }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
     }
 
     pendingRestoreUri?.let { uri ->
@@ -195,6 +214,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -232,6 +252,8 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            SecurityCard()
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -278,7 +300,7 @@ fun SettingsScreen(
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
-                                onClick = { viewModel.exportBackup() },
+                                onClick = { showExportWarning = true },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Icon(Icons.Default.Upload, contentDescription = null)
@@ -384,5 +406,52 @@ private fun LastBackupNotice(lastBackupAt: Long?) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
+    }
+}
+
+@Composable
+private fun SecurityCard() {
+    val context = LocalContext.current
+    val available = remember { com.meucuidado.security.AppLock.isAvailable(context) }
+    var locked by remember { mutableStateOf(com.meucuidado.security.AppLock.isEnabled(context)) }
+    val showAdsOptions = remember { com.meucuidado.ui.ads.AdsConsent.privacyOptionsRequired(context) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.security_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.security_lock_label), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = stringResource(if (available) R.string.security_lock_desc else R.string.security_lock_unavailable),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                androidx.compose.material3.Switch(
+                    checked = locked,
+                    enabled = available,
+                    onCheckedChange = {
+                        locked = it
+                        com.meucuidado.security.AppLock.setEnabled(context, it)
+                        val window = (context as? Activity)?.window
+                        if (it) window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                        else window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                )
+            }
+            if (showAdsOptions) {
+                TextButton(onClick = { (context as? Activity)?.let { com.meucuidado.ui.ads.AdsConsent.showPrivacyOptions(it) } }) {
+                    Text(stringResource(R.string.security_ads_privacy))
+                }
+            }
+        }
     }
 }

@@ -152,6 +152,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val doseText = if (dose.isNotBlank()) " • $dose $doseUnit" else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEDICATIONS)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_medication_title))
             .setContentText("$profileName — $medicationName$doseText")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -190,6 +191,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val quantityText = if (description.isNotBlank()) " — $description" else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_meal_title, profileName))
             .setContentText(context.getString(R.string.notif_meal_body, time, quantityText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -225,6 +227,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
+            .privateOnLockScreen(context)
             .setContentTitle(context.getString(R.string.notif_water_title, profileName))
             .setContentText(context.getString(R.string.notif_water_body, targetText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

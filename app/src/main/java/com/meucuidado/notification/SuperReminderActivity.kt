@@ -1,6 +1,10 @@
 package com.meucuidado.notification
 
 import android.app.AlarmManager
+import android.app.KeyguardManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -66,6 +70,7 @@ class SuperReminderActivity : ComponentActivity() {
         const val EXTRA_DOSE            = "super_dose"
         const val EXTRA_SCHEDULED_AT    = "super_scheduled_at"
         const val EXTRA_AMOUNT          = "super_amount"
+        const val EXTRA_OPEN_TODAY      = "super_open_today"
 
         const val TYPE_MEDICATION = "MEDICATION"
         const val TYPE_WATER      = "WATER"
@@ -88,9 +93,22 @@ class SuperReminderActivity : ComponentActivity() {
         val scheduledAt = intent.getLongExtra(EXTRA_SCHEDULED_AT, System.currentTimeMillis())
         val amount      = intent.getDoubleExtra(EXTRA_AMOUNT, 0.0)
 
+        if (intent.getBooleanExtra(EXTRA_OPEN_TODAY, false)) {
+            cancelNotif(notifId)
+            openToday(id)
+            return
+        }
+
         setContent {
             MeuCuidadoTheme {
-                SuperReminderScreen(
+                if (deviceLocked) LockedReminderScreen(
+                    onUnlock = { getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, unlockCallback) },
+                    onSnooze = {
+                        cancelNotif(notifId)
+                        scheduleSnooze(type, id, notifId, profileName, label, dose, scheduledAt, amount)
+                        finish()
+                    }
+                ) else SuperReminderScreen(
                     type     = type,
                     profileName  = profileName,
                     label    = label,
@@ -137,15 +155,7 @@ class SuperReminderActivity : ComponentActivity() {
                     },
                     onGoToToday = {
                         cancelNotif(notifId)
-                        packageManager.getLaunchIntentForPackage(packageName)?.let {
-                            it.putExtra("open_today_profile_id", id)
-                            it.addFlags(
-                                Intent.FLAG_ACTIVITY_NEW_TASK or
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK
-                            )
-                            startActivity(it)
-                        }
-                        finish()
+                        openToday(id)
                     },
                     onSnooze = {
                         cancelNotif(notifId)
@@ -156,6 +166,27 @@ class SuperReminderActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // Com o aparelho bloqueado, nome e remédio não aparecem
+    private var deviceLocked by mutableStateOf(false)
+
+    private val unlockCallback = object : KeyguardManager.KeyguardDismissCallback() {
+        override fun onDismissSucceeded() { deviceLocked = false }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        deviceLocked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    }
+
+    private fun openToday(profileId: Long) {
+        packageManager.getLaunchIntentForPackage(packageName)?.let {
+            it.putExtra("open_today_profile_id", profileId)
+            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            startActivity(it)
+        }
+        finish()
     }
 
     private fun cancelNotif(notifId: Int) {
@@ -196,6 +227,30 @@ class SuperReminderActivity : ComponentActivity() {
             }
         } catch (e: SecurityException) {
             alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+        }
+    }
+}
+
+@Composable
+private fun LockedReminderScreen(onUnlock: () -> Unit, onSnooze: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.75f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(20.dp)) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(stringResource(R.string.notif_hidden_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                Button(onClick = onUnlock, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.super_reminder_see_details))
+                }
+                OutlinedButton(onClick = onSnooze, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.super_reminder_snooze))
+                }
+            }
         }
     }
 }
