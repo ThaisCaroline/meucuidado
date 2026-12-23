@@ -120,4 +120,9 @@
     <string name="report_col_after">Depois</string>
     <string name="report_meal_glucose_line">%1$s %2$s · antes: %3$s · depois: %4$s</string>
     <string name="report_col_date">Data</string>
+    <string name="exact_alarm_notice">Para o lembrete tocar na hora certa, permita alarmes exatos. Sem isso ele pode atrasar até 1 hora.</string>
+    <string name="exact_alarm_allow">Permitir</string>
+    <string name="measure_average_day">média por dia</string>
+    <string name="measure_average_week">média por semana</string>
+    <string name="measure_average_month">média por mês</string>
 </resources>

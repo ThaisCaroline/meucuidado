@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.meucuidado.R
+import com.meucuidado.ui.components.ExactAlarmNotice
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -202,6 +203,8 @@ fun MealPlanFormScreen(
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.meal_plan_add_meal_btn))
             }
+
+            ExactAlarmNotice()
 
             Button(
                 onClick = {

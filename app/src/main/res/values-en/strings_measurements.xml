@@ -120,4 +120,9 @@
     <string name="report_col_after">After</string>
     <string name="report_meal_glucose_line">%1$s %2$s · before: %3$s · after: %4$s</string>
     <string name="report_col_date">Date</string>
+    <string name="exact_alarm_notice">To ring on time, allow exact alarms. Without it the reminder can be up to 1 hour late.</string>
+    <string name="exact_alarm_allow">Allow</string>
+    <string name="measure_average_day">daily average</string>
+    <string name="measure_average_week">weekly average</string>
+    <string name="measure_average_month">monthly average</string>
 </resources>

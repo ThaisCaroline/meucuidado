@@ -68,6 +68,7 @@ import com.meucuidado.domain.MeasurementRanges
 import com.meucuidado.domain.MeasurementType
 import com.meucuidado.domain.RangeStatus
 import com.meucuidado.ui.components.AdBanner
+import com.meucuidado.ui.components.ExactAlarmNotice
 import com.meucuidado.ui.utils.TimeInputField
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import com.patrykandpatrick.vico.compose.axis.horizontal.rememberBottomAxis
@@ -268,6 +269,7 @@ fun MeasurementsScreen(
                     Text(stringResource(R.string.measure_reminder_add), maxLines = 1)
                 }
             }
+            if (state.reminders.any { it.enabled }) ExactAlarmNotice()
             if (state.reminders.isEmpty()) {
                 Text(
                     stringResource(R.string.measure_reminder_none),

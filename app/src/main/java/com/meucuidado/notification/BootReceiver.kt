@@ -1,5 +1,6 @@
 package com.meucuidado.notification
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -39,7 +40,9 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Filtra para garantir que só processamos o boot — o receiver pode receber
         // outros broadcasts dependendo da configuração do sistema
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+        ) return
 
         ReEngagementReceiver.schedule(context)
 
@@ -87,9 +90,9 @@ class BootReceiver : BroadcastReceiver() {
 
     private suspend fun reagendarRefeicoes(profileId: Long, profileName: String) {
         val plans = feedingRepository.getActiveMealPlans(profileId).first()
-        plans.forEach { plan ->
+        plans.filter { it.reminderEnabled }.forEach { plan ->
             val meals = feedingRepository.getMealsForPlan(plan.id).first()
-            meals.forEach { meal -> mealAlarmScheduler.scheduleMeal(meal, profileName) }
+            meals.forEach { meal -> mealAlarmScheduler.scheduleMeal(meal, profileName, plan.isSuperReminder) }
         }
     }
 }

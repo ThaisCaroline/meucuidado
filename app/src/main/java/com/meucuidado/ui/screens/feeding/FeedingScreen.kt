@@ -42,6 +42,7 @@ import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.ui.components.ExactAlarmNotice
 import com.meucuidado.data.PremiumFlags
 import com.meucuidado.data.db.entity.MealEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
@@ -106,6 +107,8 @@ fun FeedingTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Spacer(Modifier.height(12.dp)) }
+
+        if (state.plans.any { it.plan.reminderEnabled }) item { ExactAlarmNotice() }
 
         state.plans.forEach { planWithMeals ->
             item {
