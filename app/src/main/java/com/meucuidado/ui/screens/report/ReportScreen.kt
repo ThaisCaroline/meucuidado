@@ -77,7 +77,7 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
 import com.meucuidado.data.db.entity.WaterLogEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import java.io.File
-import com.meucuidado.domain.PetReport
+import com.meucuidado.domain.ProfileReport
 import com.meucuidado.domain.DiaryOptions
 import com.meucuidado.domain.ReportPeriod
 import com.meucuidado.domain.ReportArea
@@ -99,14 +99,14 @@ private data class WaterDayEditState(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportScreen(
-    petId: Long,
+    profileId: Long,
     area: ReportArea,
     onNavigateBack: () -> Unit,
     viewModel: ReportViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId, area) {
+    LaunchedEffect(profileId, area) {
         viewModel.setArea(area)
-        viewModel.load(petId)
+        viewModel.load(profileId)
     }
 
     val state      by viewModel.state.collectAsStateWithLifecycle()
@@ -114,7 +114,7 @@ fun ReportScreen(
     val context    = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
     val interstitialAd = remember { InterstitialAdManager(context) }
-    LaunchedEffect(petId) {
+    LaunchedEffect(profileId) {
         if (!isPremium) {
             val activity = context as? android.app.Activity
             activity?.let { interstitialAd.show(it) }
@@ -216,7 +216,7 @@ fun ReportScreen(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun ReportContent(
-    report: PetReport,
+    report: ProfileReport,
     area: ReportArea,
     measurementTypes: Set<MeasurementType>,
     onToggleType: (MeasurementType) -> Unit,
@@ -363,7 +363,7 @@ private fun ReportContent(
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(R.string.report_header, report.pet.name),
+                    stringResource(R.string.report_header, report.profile.name),
                     style      = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
@@ -757,7 +757,7 @@ private fun ReportContent(
     }
 }
 
-private fun actualDataDateRange(report: PetReport): Pair<Long, Long> {
+private fun actualDataDateRange(report: ProfileReport): Pair<Long, Long> {
     val timestamps = buildList {
         report.mealLogs.forEach      { add(it.date) }
         report.sporadicLogs.forEach  { add(it.registeredAt) }

@@ -31,16 +31,16 @@ class HealthViewModel @Inject constructor(
     private val _state = MutableStateFlow(HealthUiState())
     val state: StateFlow<HealthUiState> = _state.asStateFlow()
 
-    // Carrega entradas do diário e o peso mais recente do pet
-    fun loadHealthData(petId: Long) {
+    // Carrega entradas do diário e o peso mais recente do perfil
+    fun loadHealthData(profileId: Long) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
             val cutoff = HistoryWindow.cutoff()
             combine(
-                healthRepository.getEntriesSince(petId, cutoff),
-                healthRepository.getLatestWeight(petId),
-                healthRepository.countEntriesBefore(petId, cutoff)
+                healthRepository.getEntriesSince(profileId, cutoff),
+                healthRepository.getLatestWeight(profileId),
+                healthRepository.countEntriesBefore(profileId, cutoff)
             ) { entries, latestWeight, olderCount ->
                 HealthUiState(
                     entries = entries,

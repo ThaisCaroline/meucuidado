@@ -23,7 +23,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
 
         const val EXTRA_TYPE         = "push_type"
         const val EXTRA_NOTIF_ID     = "push_notif_id"
-        const val EXTRA_PET_NAME     = "push_pet_name"
+        const val EXTRA_PROFILE_NAME     = "push_profile_name"
         const val EXTRA_SCHEDULED_AT = "push_scheduled_at"
 
         // Medicamento
@@ -38,7 +38,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         const val EXTRA_DESCRIPTION = "push_meal_description"
 
         // Água
-        const val EXTRA_PET_ID    = "push_pet_id"
+        const val EXTRA_PROFILE_ID    = "push_profile_id"
         const val EXTRA_TARGET_ML = "push_target_ml"
 
         const val TYPE_MEDICATION = "MEDICATION"
@@ -105,15 +105,15 @@ class PushSnoozeReceiver : BroadcastReceiver() {
     private fun handleShow(context: Context, intent: Intent) {
         val type    = intent.getStringExtra(EXTRA_TYPE) ?: return
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, -1).takeIf { it != -1 } ?: return
-        val petName = intent.getStringExtra(EXTRA_PET_NAME) ?: "seu pet"
+        val profileName = intent.getStringExtra(EXTRA_PROFILE_NAME) ?: "seu perfil"
         when (type) {
-            TYPE_MEDICATION -> showMedication(context, intent, notifId, petName)
-            TYPE_MEAL       -> showMeal(context, intent, notifId, petName)
-            TYPE_WATER      -> showWater(context, intent, notifId, petName)
+            TYPE_MEDICATION -> showMedication(context, intent, notifId, profileName)
+            TYPE_MEAL       -> showMeal(context, intent, notifId, profileName)
+            TYPE_WATER      -> showWater(context, intent, notifId, profileName)
         }
     }
 
-    private fun showMedication(context: Context, intent: Intent, notifId: Int, petName: String) {
+    private fun showMedication(context: Context, intent: Intent, notifId: Int, profileName: String) {
         val medicationId   = intent.getLongExtra(EXTRA_MEDICATION_ID, -1L)
         val medicationName = intent.getStringExtra(EXTRA_MEDICATION_NAME) ?: ""
         val dose           = intent.getStringExtra(EXTRA_DOSE) ?: ""
@@ -140,7 +140,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
 
         val snoozeData = Intent().apply {
             putExtra(EXTRA_TYPE, TYPE_MEDICATION)
-            putExtra(EXTRA_PET_NAME, petName)
+            putExtra(EXTRA_PROFILE_NAME, profileName)
             putExtra(EXTRA_MEDICATION_ID, medicationId)
             putExtra(EXTRA_MEDICATION_NAME, medicationName)
             putExtra(EXTRA_DOSE, dose)
@@ -153,7 +153,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEDICATIONS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notif_medication_title))
-            .setContentText("$petName — $medicationName$doseText")
+            .setContentText("$profileName — $medicationName$doseText")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(contentPending)
@@ -167,7 +167,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun showMeal(context: Context, intent: Intent, notifId: Int, petName: String) {
+    private fun showMeal(context: Context, intent: Intent, notifId: Int, profileName: String) {
         val time     = intent.getStringExtra(EXTRA_TIME) ?: ""
         val quantity = intent.getDoubleExtra(EXTRA_QUANTITY, 0.0)
         val description = intent.getStringExtra(EXTRA_DESCRIPTION).orEmpty()
@@ -180,7 +180,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
 
         val snoozeData = Intent().apply {
             putExtra(EXTRA_TYPE, TYPE_MEAL)
-            putExtra(EXTRA_PET_NAME, petName)
+            putExtra(EXTRA_PROFILE_NAME, profileName)
             putExtra(EXTRA_TIME, time)
             putExtra(EXTRA_QUANTITY, quantity)
             putExtra(EXTRA_DESCRIPTION, description)
@@ -190,7 +190,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val quantityText = if (description.isNotBlank()) " — $description" else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notif_meal_title, petName))
+            .setContentTitle(context.getString(R.string.notif_meal_title, profileName))
             .setContentText(context.getString(R.string.notif_meal_body, time, quantityText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -204,9 +204,9 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun showWater(context: Context, intent: Intent, notifId: Int, petName: String) {
+    private fun showWater(context: Context, intent: Intent, notifId: Int, profileName: String) {
         val targetMl = intent.getDoubleExtra(EXTRA_TARGET_ML, 0.0)
-        val petId    = intent.getLongExtra(EXTRA_PET_ID, -1L)
+        val profileId    = intent.getLongExtra(EXTRA_PROFILE_ID, -1L)
 
         val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentPending = PendingIntent.getActivity(
@@ -216,8 +216,8 @@ class PushSnoozeReceiver : BroadcastReceiver() {
 
         val snoozeData = Intent().apply {
             putExtra(EXTRA_TYPE, TYPE_WATER)
-            putExtra(EXTRA_PET_NAME, petName)
-            putExtra(EXTRA_PET_ID, petId)
+            putExtra(EXTRA_PROFILE_NAME, profileName)
+            putExtra(EXTRA_PROFILE_ID, profileId)
             putExtra(EXTRA_TARGET_ML, targetMl)
         }
         val snoozePending = snoozePendingIntent(context, notifId, snoozeData)
@@ -225,7 +225,7 @@ class PushSnoozeReceiver : BroadcastReceiver() {
         val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notif_water_title, petName))
+            .setContentTitle(context.getString(R.string.notif_water_title, profileName))
             .setContentText(context.getString(R.string.notif_water_body, targetText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)

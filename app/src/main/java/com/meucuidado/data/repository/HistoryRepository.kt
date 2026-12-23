@@ -22,50 +22,50 @@ class HistoryRepository @Inject constructor(
         ReportArea.MEASUREMENTS, ReportArea.WEIGHT, ReportArea.DIARY
     )
 
-    suspend fun count(area: ReportArea, petIds: List<Long>, before: Long): Int {
-        if (petIds.isEmpty()) return 0
+    suspend fun count(area: ReportArea, profileIds: List<Long>, before: Long): Int {
+        if (profileIds.isEmpty()) return 0
         return when (area) {
-            ReportArea.MEDICATION   -> dao.countMedicationLogs(petIds, before)
-            ReportArea.MEALS        -> dao.countMealLogs(petIds, before) + dao.countSporadicLogs(petIds, before)
-            ReportArea.WATER        -> dao.countWaterLogs(petIds, before)
-            ReportArea.MEASUREMENTS -> dao.countMeasurements(petIds, before)
-            ReportArea.WEIGHT       -> dao.countWeights(petIds, before)
-            ReportArea.DIARY        -> dao.countDiaryEntries(petIds, before) + dao.countDiaryPhotos(petIds, before)
+            ReportArea.MEDICATION   -> dao.countMedicationLogs(profileIds, before)
+            ReportArea.MEALS        -> dao.countMealLogs(profileIds, before) + dao.countSporadicLogs(profileIds, before)
+            ReportArea.WATER        -> dao.countWaterLogs(profileIds, before)
+            ReportArea.MEASUREMENTS -> dao.countMeasurements(profileIds, before)
+            ReportArea.WEIGHT       -> dao.countWeights(profileIds, before)
+            ReportArea.DIARY        -> dao.countDiaryEntries(profileIds, before) + dao.countDiaryPhotos(profileIds, before)
             ReportArea.EVENTS       -> 0
         }
     }
 
     // Data do registro mais antigo (ou null se não houver)
-    suspend fun oldest(area: ReportArea, petIds: List<Long>): Long? {
-        if (petIds.isEmpty()) return null
+    suspend fun oldest(area: ReportArea, profileIds: List<Long>): Long? {
+        if (profileIds.isEmpty()) return null
         return when (area) {
-            ReportArea.MEDICATION   -> dao.oldestMedicationLog(petIds)
-            ReportArea.MEALS        -> listOfNotNull(dao.oldestMealLog(petIds), dao.oldestSporadicLog(petIds)).minOrNull()
-            ReportArea.WATER        -> dao.oldestWaterLog(petIds)
-            ReportArea.MEASUREMENTS -> dao.oldestMeasurement(petIds)
-            ReportArea.WEIGHT       -> dao.oldestWeight(petIds)
-            ReportArea.DIARY        -> listOfNotNull(dao.oldestDiaryEntry(petIds), dao.oldestDiaryPhoto(petIds)).minOrNull()
+            ReportArea.MEDICATION   -> dao.oldestMedicationLog(profileIds)
+            ReportArea.MEALS        -> listOfNotNull(dao.oldestMealLog(profileIds), dao.oldestSporadicLog(profileIds)).minOrNull()
+            ReportArea.WATER        -> dao.oldestWaterLog(profileIds)
+            ReportArea.MEASUREMENTS -> dao.oldestMeasurement(profileIds)
+            ReportArea.WEIGHT       -> dao.oldestWeight(profileIds)
+            ReportArea.DIARY        -> listOfNotNull(dao.oldestDiaryEntry(profileIds), dao.oldestDiaryPhoto(profileIds)).minOrNull()
             ReportArea.EVENTS       -> null
         }
     }
 
     // Apaga e devolve quantos registros saíram. Tudo numa transação; os arquivos das fotos do diário
     // só são removidos depois que o banco confirmou.
-    suspend fun clear(areas: List<ReportArea>, petIds: List<Long>, before: Long): Int {
-        if (petIds.isEmpty()) return 0
+    suspend fun clear(areas: List<ReportArea>, profileIds: List<Long>, before: Long): Int {
+        if (profileIds.isEmpty()) return 0
         val photoFiles = mutableListOf<String>()
         val deleted = database.withTransaction {
             var total = 0
             areas.forEach { area ->
                 total += when (area) {
-                    ReportArea.MEDICATION   -> dao.deleteMedicationLogs(petIds, before)
-                    ReportArea.MEALS        -> dao.deleteMealLogs(petIds, before) + dao.deleteSporadicLogs(petIds, before)
-                    ReportArea.WATER        -> dao.deleteWaterLogs(petIds, before)
-                    ReportArea.MEASUREMENTS -> dao.deleteMeasurements(petIds, before)
-                    ReportArea.WEIGHT       -> dao.deleteWeights(petIds, before)
+                    ReportArea.MEDICATION   -> dao.deleteMedicationLogs(profileIds, before)
+                    ReportArea.MEALS        -> dao.deleteMealLogs(profileIds, before) + dao.deleteSporadicLogs(profileIds, before)
+                    ReportArea.WATER        -> dao.deleteWaterLogs(profileIds, before)
+                    ReportArea.MEASUREMENTS -> dao.deleteMeasurements(profileIds, before)
+                    ReportArea.WEIGHT       -> dao.deleteWeights(profileIds, before)
                     ReportArea.DIARY        -> {
-                        photoFiles += dao.diaryPhotoPaths(petIds, before)
-                        dao.deleteDiaryEntries(petIds, before) + dao.deleteDiaryPhotos(petIds, before)
+                        photoFiles += dao.diaryPhotoPaths(profileIds, before)
+                        dao.deleteDiaryEntries(profileIds, before) + dao.deleteDiaryPhotos(profileIds, before)
                     }
                     ReportArea.EVENTS       -> 0
                 }

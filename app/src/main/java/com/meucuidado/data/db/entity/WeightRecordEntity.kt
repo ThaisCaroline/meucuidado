@@ -5,27 +5,27 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Registro histórico de peso do pet
-// Cada vez que o tutor pesa o pet, cria um novo registro aqui
+// Registro histórico de peso do perfil
+// Cada vez que o usuário pesa o perfil, cria um novo registro aqui
 // O gráfico de evolução de peso é gerado a partir desta tabela
 @Entity(
     tableName = "weight_records",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class WeightRecordEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
     // Data da pesagem — guardamos o timestamp do início do dia
     // para facilitar a exibição ("pesado em 25/04/2026")

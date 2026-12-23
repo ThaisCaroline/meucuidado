@@ -28,14 +28,14 @@
     <string name="form_med_max_fixed_times">Máximo de 10 horários fixos por medicamento</string>
     <string name="form_med_duration_min">Duração mínima: 1 dia</string>
     <string name="form_med_duration_max">Duração máxima: 3.650 dias (10 anos)</string>
-    <string name="form_med_default_pet_name">a pessoa</string>
+    <string name="form_med_default_profile_name">a pessoa</string>
 
-    <!-- Pet -->
-    <string name="form_pet_name_required">O nome da pessoa é obrigatório</string>
-    <string name="form_pet_breed_too_long">O campo de detalhes deve ter no máximo 100 caracteres</string>
-    <string name="form_pet_weight_invalid">Informe um peso válido (mínimo 0,1 kg)</string>
-    <string name="form_pet_weight_max">Peso máximo permitido: 200 kg</string>
-    <string name="form_pet_clinical_state_required">Selecione ao menos um estado clínico</string>
+    <!-- Profile -->
+    <string name="form_profile_name_required">O nome da pessoa é obrigatório</string>
+    <string name="form_profile_breed_too_long">O campo de detalhes deve ter no máximo 100 caracteres</string>
+    <string name="form_profile_weight_invalid">Informe um peso válido (mínimo 0,1 kg)</string>
+    <string name="form_profile_weight_max">Peso máximo permitido: 200 kg</string>
+    <string name="form_profile_clinical_state_required">Selecione ao menos um estado clínico</string>
 
     <!-- Vacina / vermífugo -->
     <string name="form_vaccine_name_required">Informe o nome do evento.</string>

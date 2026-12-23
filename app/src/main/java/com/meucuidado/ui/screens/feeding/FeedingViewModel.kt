@@ -37,11 +37,11 @@ class FeedingViewModel @Inject constructor(
     private val _state = MutableStateFlow(FeedingUiState())
     val state: StateFlow<FeedingUiState> = _state.asStateFlow()
 
-    fun loadFeedingData(petId: Long) {
+    fun loadFeedingData(profileId: Long) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
-            feedingRepository.getActiveMealPlans(petId)
+            feedingRepository.getActiveMealPlans(profileId)
                 .flatMapLatest { plans ->
                     if (plans.isEmpty()) {
                         flowOf(emptyList())
@@ -59,9 +59,9 @@ class FeedingViewModel @Inject constructor(
         }
     }
 
-    fun deletePlan(petId: Long, planId: Long) {
+    fun deletePlan(profileId: Long, planId: Long) {
         viewModelScope.launch {
-            feedingRepository.deleteMealPlan(petId, planId)
+            feedingRepository.deleteMealPlan(profileId, planId)
         }
     }
 }

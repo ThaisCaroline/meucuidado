@@ -22,12 +22,12 @@
     <string name="home_menu_be_premium">Seja Premium</string>
     <string name="home_menu_settings">Configurações</string>
     <string name="home_menu_privacy">Política de privacidade</string>
-    <string name="home_add_pet_cd">Adicionar perfil</string>
-    <string name="home_pet_options_cd">Opções do perfil</string>
-    <string name="home_no_pets_title">Nenhum perfil cadastrado</string>
-    <string name="home_no_pets_hint">Toque no + para adicionar\no primeiro perfil</string>
-    <string name="dialog_delete_pet_title">Excluir perfil?</string>
-    <string name="dialog_delete_pet_msg">\"%1$s\" e todos os dados vinculados (medicamentos, registros de saúde, água e alimentação) serão excluídos permanentemente.</string>
+    <string name="home_add_profile_cd">Adicionar perfil</string>
+    <string name="home_profile_options_cd">Opções do perfil</string>
+    <string name="home_no_profiles_title">Nenhum perfil cadastrado</string>
+    <string name="home_no_profiles_hint">Toque no + para adicionar\no primeiro perfil</string>
+    <string name="dialog_delete_profile_title">Excluir perfil?</string>
+    <string name="dialog_delete_profile_msg">\"%1$s\" e todos os dados vinculados (medicamentos, registros de saúde, água e alimentação) serão excluídos permanentemente.</string>
 
     <!-- ── Espécies ───────────────────────────────────────────── -->
     <string name="species_dog">Pessoa</string>
@@ -42,7 +42,6 @@
     <!-- ── Sexo ──────────────────────────────────────────────── -->
     <string name="sex_male">Masculino</string>
     <string name="sex_female">Feminino</string>
-    <string name="sex_neutered">Outro</string>
 
     <!-- ── Idade ─────────────────────────────────────────────── -->
     <string name="age_year">ano</string>
@@ -57,7 +56,7 @@
     <string name="tab_meals">Refeições</string>
     <string name="tab_water">Água</string>
     <string name="tab_health">Saúde</string>
-    <string name="dashboard_edit_pet_cd">Editar perfil</string>
+    <string name="dashboard_edit_profile_cd">Editar perfil</string>
     <string name="dashboard_vaccines_cd">Lembretes</string>
     <string name="dashboard_report_cd">Relatório</string>
 
@@ -383,41 +382,41 @@
     <string name="weight_dialog_notes_label">Observação (opcional)</string>
     <string name="weight_dialog_notes_hint">Ex: pesado na farmácia</string>
 
-    <!-- ── Formulário de Pet ─────────────────────────────────── -->
-    <string name="pet_form_new_title">Novo perfil</string>
-    <string name="pet_form_edit_title">Editar perfil</string>
-    <string name="pet_form_photo_section">Foto</string>
-    <string name="pet_form_photo_tap_hint">Toque para alterar</string>
-    <string name="pet_form_photo_add_cd">Adicionar foto</string>
-    <string name="pet_form_basic_section">Informações básicas</string>
-    <string name="pet_form_name_label">Nome *</string>
-    <string name="pet_form_species_label">Parentesco *</string>
-    <string name="pet_form_custom_species_label">Qual parentesco? *</string>
-    <string name="pet_form_custom_species_hint">Ex: Avó, Tio, Amigo…</string>
-    <string name="pet_form_breed_label">Observações (opcional)</string>
-    <string name="pet_form_birthdate_section">Data de nascimento (opcional)</string>
-    <string name="pet_form_birthdate_approx">Pode ser uma data aproximada.</string>
-    <string name="pet_form_birthdate_set_btn">Informar data de nascimento</string>
-    <string name="pet_form_birthdate_display">Nascimento: %1$s</string>
-    <string name="pet_form_birthdate_remove">Remover</string>
-    <string name="pet_form_age_display">Idade: %1$s</string>
-    <string name="pet_form_weight_label">Peso atual (kg) *</string>
-    <string name="pet_form_sex_label">Sexo *</string>
-    <string name="pet_form_neutered">Outras informações</string>
-    <string name="pet_form_clinical_section">Situação de saúde atual</string>
-    <string name="pet_form_clinical_select_all">Selecione todos que se aplicam:</string>
-    <string name="pet_form_clinical_active_treatment">Tratamento ativo</string>
-    <string name="pet_form_clinical_chronic">Doença crônica</string>
-    <string name="pet_form_clinical_post_surgical">Pós-cirúrgico</string>
-    <string name="pet_form_clinical_recovery">Recuperação</string>
-    <string name="pet_form_clinical_preventive">Monitoramento preventivo</string>
-    <string name="pet_form_save_btn">Cadastrar perfil</string>
-    <string name="pet_form_update_btn">Salvar alterações</string>
-    <string name="pet_form_disclaimer">⚠ Este app é uma ferramenta de organização e não substitui a consulta médica. Sempre siga as orientações do seu médico.</string>
-    <string name="pet_form_photo_dialog_title">Foto do perfil</string>
-    <string name="pet_form_photo_dialog_msg">Como você quer adicionar a foto?</string>
-    <string name="pet_form_photo_gallery">  Galeria</string>
-    <string name="pet_form_photo_camera">  Câmera</string>
+    <!-- ── Formulário de Profile ─────────────────────────────────── -->
+    <string name="profile_form_new_title">Novo perfil</string>
+    <string name="profile_form_edit_title">Editar perfil</string>
+    <string name="profile_form_photo_section">Foto</string>
+    <string name="profile_form_photo_tap_hint">Toque para alterar</string>
+    <string name="profile_form_photo_add_cd">Adicionar foto</string>
+    <string name="profile_form_basic_section">Informações básicas</string>
+    <string name="profile_form_name_label">Nome *</string>
+    <string name="profile_form_species_label">Parentesco *</string>
+    <string name="profile_form_custom_species_label">Qual parentesco? *</string>
+    <string name="profile_form_custom_species_hint">Ex: Avó, Tio, Amigo…</string>
+    <string name="profile_form_breed_label">Observações (opcional)</string>
+    <string name="profile_form_birthdate_section">Data de nascimento (opcional)</string>
+    <string name="profile_form_birthdate_approx">Pode ser uma data aproximada.</string>
+    <string name="profile_form_birthdate_set_btn">Informar data de nascimento</string>
+    <string name="profile_form_birthdate_display">Nascimento: %1$s</string>
+    <string name="profile_form_birthdate_remove">Remover</string>
+    <string name="profile_form_age_display">Idade: %1$s</string>
+    <string name="profile_form_weight_label">Peso atual (kg) *</string>
+    <string name="profile_form_sex_label">Sexo *</string>
+    <string name="profile_form_neutered">Outras informações</string>
+    <string name="profile_form_clinical_section">Situação de saúde atual</string>
+    <string name="profile_form_clinical_select_all">Selecione todos que se aplicam:</string>
+    <string name="profile_form_clinical_active_treatment">Tratamento ativo</string>
+    <string name="profile_form_clinical_chronic">Doença crônica</string>
+    <string name="profile_form_clinical_post_surgical">Pós-cirúrgico</string>
+    <string name="profile_form_clinical_recovery">Recuperação</string>
+    <string name="profile_form_clinical_preventive">Monitoramento preventivo</string>
+    <string name="profile_form_save_btn">Cadastrar perfil</string>
+    <string name="profile_form_update_btn">Salvar alterações</string>
+    <string name="profile_form_disclaimer">⚠ Este app é uma ferramenta de organização e não substitui a consulta médica. Sempre siga as orientações do seu médico.</string>
+    <string name="profile_form_photo_dialog_title">Foto do perfil</string>
+    <string name="profile_form_photo_dialog_msg">Como você quer adicionar a foto?</string>
+    <string name="profile_form_photo_gallery">  Galeria</string>
+    <string name="profile_form_photo_camera">  Câmera</string>
 
     <!-- ── Configurações ─────────────────────────────────────── -->
     <string name="settings_title">Configurações</string>
@@ -579,9 +578,9 @@
     <string name="notif_reengagement_d15_1">Parece que essas notificações não estão funcionando. Vamos pausá-las por enquanto.</string>
     <string name="notif_reengagement_d15_2">Sem pressão! Vamos dar uma pausa. Quando quiser, o MeuCuidado estará aqui por %1$s.</string>
     <string name="notif_reengagement_d15_3">Não queremos incomodar. Se um dia quiser voltar, %1$s vai estar esperando.</string>
-    <string name="reengagement_pets_fallback">quem você ama</string>
-    <string name="reengagement_pets_two">%1$s e %2$s</string>
-    <string name="reengagement_pets_multiple">%1$s e as outras pessoas que você cuida</string>
+    <string name="reengagement_profiles_fallback">quem você ama</string>
+    <string name="reengagement_profiles_two">%1$s e %2$s</string>
+    <string name="reengagement_profiles_multiple">%1$s e as outras pessoas que você cuida</string>
 
     <!-- ── Widget ───────────────────────────────────────────────── -->
     <string name="widget_all_up_to_date">Tudo em dia!</string>
@@ -671,7 +670,7 @@
     <string name="scan_disclaimer_ok">Entendi</string>
     <string name="scan_limit_error">Esta pessoa já tem %1$d medicamentos ativos. Desative alguns antes de importar a receita.</string>
     <string name="scan_invalid_items">Confira os medicamentos marcados: nome, dose e duração (1 a 3650 dias) são obrigatórios.</string>
-    <string name="scan_default_pet_name">esta pessoa</string>
+    <string name="scan_default_profile_name">esta pessoa</string>
     <string name="scan_save_button">Salvar %1$d medicamento(s)</string>
     <string name="scan_fixed_times">Horários: %1$s</string>
     <string name="scan_name_label">Medicamento</string>

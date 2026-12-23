@@ -39,9 +39,9 @@ class HealthDaoTest {
     @Test
     fun getWeightRecordForDate_retornaRegistroCorreto() = runTest {
         val date = 1_000_000L
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = date, weightKg = 5.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = date, weightKg = 5.0))
 
-        val result = dao.getWeightRecordForDate(petId = 1L, date = date)
+        val result = dao.getWeightRecordForDate(profileId = 1L, date = date)
 
         assertNotNull(result)
         assertEquals(5.0, result!!.weightKg, 0.001)
@@ -49,29 +49,29 @@ class HealthDaoTest {
 
     @Test
     fun getWeightRecordForDate_retornaNull_quandoNaoExiste() = runTest {
-        assertNull(dao.getWeightRecordForDate(petId = 1L, date = 1_000_000L))
+        assertNull(dao.getWeightRecordForDate(profileId = 1L, date = 1_000_000L))
     }
 
-    // Reproduz o bug original: peso do pet 2 não pode aparecer na busca do pet 1
+    // Reproduz o bug original: peso do perfil 2 não pode aparecer na busca do perfil 1
     @Test
-    fun getWeightRecordForDate_naoConfundePets() = runTest {
+    fun getWeightRecordForDate_naoConfundeProfiles() = runTest {
         val date = 1_000_000L
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = date, weightKg = 5.0))
-        dao.insertWeightRecord(WeightRecordEntity(petId = 2L, date = date, weightKg = 10.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = date, weightKg = 5.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 2L, date = date, weightKg = 10.0))
 
-        assertEquals(5.0,  dao.getWeightRecordForDate(petId = 1L, date = date)?.weightKg ?: -1.0, 0.001)
-        assertEquals(10.0, dao.getWeightRecordForDate(petId = 2L, date = date)?.weightKg ?: -1.0, 0.001)
+        assertEquals(5.0,  dao.getWeightRecordForDate(profileId = 1L, date = date)?.weightKg ?: -1.0, 0.001)
+        assertEquals(10.0, dao.getWeightRecordForDate(profileId = 2L, date = date)?.weightKg ?: -1.0, 0.001)
     }
 
     @Test
     fun getWeightRecordForDate_naoConfundeDatas() = runTest {
         val ontem = 0L
         val hoje  = 86_400_000L
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = ontem, weightKg = 4.5))
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = hoje,  weightKg = 5.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = ontem, weightKg = 4.5))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = hoje,  weightKg = 5.0))
 
-        assertEquals(4.5, dao.getWeightRecordForDate(petId = 1L, date = ontem)?.weightKg ?: -1.0, 0.001)
-        assertEquals(5.0, dao.getWeightRecordForDate(petId = 1L, date = hoje )?.weightKg ?: -1.0, 0.001)
+        assertEquals(4.5, dao.getWeightRecordForDate(profileId = 1L, date = ontem)?.weightKg ?: -1.0, 0.001)
+        assertEquals(5.0, dao.getWeightRecordForDate(profileId = 1L, date = hoje )?.weightKg ?: -1.0, 0.001)
     }
 
     // ── updateWeightRecord ────────────────────────────────────────────────────
@@ -79,26 +79,26 @@ class HealthDaoTest {
     @Test
     fun updateWeightRecord_atualizaPesoSemCriarRegistroDuplicado() = runTest {
         val date = 1_000_000L
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = date, weightKg = 5.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = date, weightKg = 5.0))
 
-        val existing = dao.getWeightRecordForDate(petId = 1L, date = date)!!
+        val existing = dao.getWeightRecordForDate(profileId = 1L, date = date)!!
         dao.updateWeightRecord(existing.copy(weightKg = 6.0))
 
-        val result = dao.getWeightRecordForDate(petId = 1L, date = date)
+        val result = dao.getWeightRecordForDate(profileId = 1L, date = date)
         assertNotNull(result)
         assertEquals(6.0, result!!.weightKg, 0.001)
     }
 
     @Test
-    fun updateWeightRecord_naoAfetaOutroPet() = runTest {
+    fun updateWeightRecord_naoAfetaOutroProfile() = runTest {
         val date = 1_000_000L
-        dao.insertWeightRecord(WeightRecordEntity(petId = 1L, date = date, weightKg = 5.0))
-        dao.insertWeightRecord(WeightRecordEntity(petId = 2L, date = date, weightKg = 10.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 1L, date = date, weightKg = 5.0))
+        dao.insertWeightRecord(WeightRecordEntity(profileId = 2L, date = date, weightKg = 10.0))
 
-        val existing = dao.getWeightRecordForDate(petId = 1L, date = date)!!
+        val existing = dao.getWeightRecordForDate(profileId = 1L, date = date)!!
         dao.updateWeightRecord(existing.copy(weightKg = 6.0))
 
-        // Pet 2 não pode ter sido alterado
-        assertEquals(10.0, dao.getWeightRecordForDate(petId = 2L, date = date)?.weightKg ?: -1.0, 0.001)
+        // Profile 2 não pode ter sido alterado
+        assertEquals(10.0, dao.getWeightRecordForDate(profileId = 2L, date = date)?.weightKg ?: -1.0, 0.001)
     }
 }

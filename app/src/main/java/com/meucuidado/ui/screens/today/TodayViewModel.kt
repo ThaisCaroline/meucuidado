@@ -63,7 +63,7 @@ class TodayViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
-    fun load(petId: Long) {
+    fun load(profileId: Long) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             val dayStart = startOfDay()
@@ -71,7 +71,7 @@ class TodayViewModel @Inject constructor(
 
             // Refeições de todos os planos ativos, achatadas e ordenadas por horário.
             // flatMapLatest recria os flows quando a lista de planos muda.
-            val mealsFlow = feedingRepository.getActiveMealPlans(petId)
+            val mealsFlow = feedingRepository.getActiveMealPlans(profileId)
                 .flatMapLatest { plans ->
                     if (plans.isEmpty()) {
                         flowOf(emptyList<Pair<MealPlanEntity, List<MealEntity>>>())
@@ -88,11 +88,11 @@ class TodayViewModel @Inject constructor(
             // Sempre que qualquer flow emite um novo valor, o bloco de transformação
             // é reexecutado e a tela atualiza automaticamente.
             combine(
-                medicationRepository.getActiveMedications(petId),
-                medicationRepository.getLogsForPetInPeriod(petId, dayStart, dayEnd),
+                medicationRepository.getActiveMedications(profileId),
+                medicationRepository.getLogsForProfileInPeriod(profileId, dayStart, dayEnd),
                 mealsFlow,
-                feedingRepository.getLogsForPetInPeriod(petId, dayStart, dayEnd),
-                waterRepository.getTotalForDay(petId, dayStart, dayEnd)
+                feedingRepository.getLogsForProfileInPeriod(profileId, dayStart, dayEnd),
+                waterRepository.getTotalForDay(profileId, dayStart, dayEnd)
             ) { meds, medLogs, planAndMeals, mealLogs, waterTotal ->
                 val doses = buildDoseItems(meds, medLogs, dayStart, dayEnd)
                 val mealItems = planAndMeals.flatMap { (plan, meals) ->
@@ -109,7 +109,7 @@ class TodayViewModel @Inject constructor(
                 Triple(doses, mealItems, waterTotal)
             }
             // Encadeia com o 6º flow (waterConfig) — combine() suporta até 5; usamos .combine()
-            .combine(waterRepository.getWaterConfig(petId)) { (doses, mealItems, waterTotal), config ->
+            .combine(waterRepository.getWaterConfig(profileId)) { (doses, mealItems, waterTotal), config ->
                 TodayUiState(
                     doses         = doses,
                     meals         = mealItems,
@@ -118,7 +118,7 @@ class TodayViewModel @Inject constructor(
                     isLoading     = false
                 )
             }
-            .combine(feedingRepository.getSporadicLogsForDay(petId, dayStart, dayEnd)) { state, sporadic ->
+            .combine(feedingRepository.getSporadicLogsForDay(profileId, dayStart, dayEnd)) { state, sporadic ->
                state.copy(sporadicLogs = sporadic)
             }
 
@@ -140,7 +140,7 @@ class TodayViewModel @Inject constructor(
         }
     }
 
-    // Registra o resultado de uma refeição (quanto o pet comeu)
+    // Registra o resultado de uma refeição (quanto o perfil comeu)
     fun markMeal(meal: MealEntity, eatenPercentage: Int, appetiteStatus: String) {
         viewModelScope.launch {
             val date = startOfDay()
@@ -160,10 +160,10 @@ class TodayViewModel @Inject constructor(
     }
 
     // Registra água rápida (+ml) direto da aba "Hoje"
-    fun addWater(petId: Long, amountMl: Double) {
+    fun addWater(profileId: Long, amountMl: Double) {
         viewModelScope.launch {
             waterRepository.addWaterLog(
-                WaterLogEntity(petId = petId, amountMl = amountMl)
+                WaterLogEntity(profileId = profileId, amountMl = amountMl)
             )
         }
     }
@@ -202,11 +202,11 @@ class TodayViewModel @Inject constructor(
         dayEnd: Long
     ): List<Long> = DoseScheduler.calculateDosesForDay(med, dayStart, dayEnd)
 
-    fun addSporadicMeal(petId: Long, description: String, amountValue: Double?, amountUnit: String) {
+    fun addSporadicMeal(profileId: Long, description: String, amountValue: Double?, amountUnit: String) {
         viewModelScope.launch {
             feedingRepository.saveSporadicLog(
                 SporadicMealLogEntity(
-                    petId = petId,
+                    profileId = profileId,
                     description = description.ifBlank { null },
                     amountGrams = amountValue,
                     amountUnit = amountUnit

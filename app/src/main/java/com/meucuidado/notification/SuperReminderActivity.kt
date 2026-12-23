@@ -61,7 +61,7 @@ class SuperReminderActivity : ComponentActivity() {
         const val EXTRA_TYPE            = "super_type"
         const val EXTRA_ID              = "super_id"
         const val EXTRA_NOTIFICATION_ID = "super_notification_id"
-        const val EXTRA_PET_NAME        = "super_pet_name"
+        const val EXTRA_PROFILE_NAME        = "super_profile_name"
         const val EXTRA_LABEL           = "super_label"
         const val EXTRA_DOSE            = "super_dose"
         const val EXTRA_SCHEDULED_AT    = "super_scheduled_at"
@@ -82,7 +82,7 @@ class SuperReminderActivity : ComponentActivity() {
         val type        = intent.getStringExtra(EXTRA_TYPE) ?: TYPE_MEDICATION
         val id          = intent.getLongExtra(EXTRA_ID, -1L)
         val notifId     = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
-        val petName     = intent.getStringExtra(EXTRA_PET_NAME) ?: ""
+        val profileName     = intent.getStringExtra(EXTRA_PROFILE_NAME) ?: ""
         val label       = intent.getStringExtra(EXTRA_LABEL) ?: ""
         val dose        = intent.getStringExtra(EXTRA_DOSE) ?: ""
         val scheduledAt = intent.getLongExtra(EXTRA_SCHEDULED_AT, System.currentTimeMillis())
@@ -92,7 +92,7 @@ class SuperReminderActivity : ComponentActivity() {
             MeuCuidadoTheme {
                 SuperReminderScreen(
                     type     = type,
-                    petName  = petName,
+                    profileName  = profileName,
                     label    = label,
                     dose     = dose,
                     onAdministered = {
@@ -138,7 +138,7 @@ class SuperReminderActivity : ComponentActivity() {
                     onGoToToday = {
                         cancelNotif(notifId)
                         getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            .edit().putLong("open_today_pet_id", id).apply()
+                            .edit().putLong("open_today_profile_id", id).apply()
                         packageManager.getLaunchIntentForPackage(packageName)?.let {
                             it.addFlags(
                                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -150,7 +150,7 @@ class SuperReminderActivity : ComponentActivity() {
                     },
                     onSnooze = {
                         cancelNotif(notifId)
-                        scheduleSnooze(type, id, notifId, petName, label, dose, scheduledAt, amount)
+                        scheduleSnooze(type, id, notifId, profileName, label, dose, scheduledAt, amount)
                         finish()
                     },
                     onDismiss = { finish() }
@@ -165,13 +165,13 @@ class SuperReminderActivity : ComponentActivity() {
 
     private fun scheduleSnooze(
         type: String, id: Long, notifId: Int,
-        petName: String, label: String, dose: String, scheduledAt: Long, amount: Double
+        profileName: String, label: String, dose: String, scheduledAt: Long, amount: Double
     ) {
         val snoozeIntent = Intent(this, SuperReminderSnoozeReceiver::class.java).apply {
             putExtra(EXTRA_TYPE, type)
             putExtra(EXTRA_ID, id)
             putExtra(EXTRA_NOTIFICATION_ID, notifId)
-            putExtra(EXTRA_PET_NAME, petName)
+            putExtra(EXTRA_PROFILE_NAME, profileName)
             putExtra(EXTRA_LABEL, label)
             putExtra(EXTRA_DOSE, dose)
             putExtra(EXTRA_SCHEDULED_AT, scheduledAt)
@@ -204,7 +204,7 @@ class SuperReminderActivity : ComponentActivity() {
 @Composable
 private fun SuperReminderScreen(
     type: String,
-    petName: String,
+    profileName: String,
     label: String,
     dose: String,
     onAdministered: () -> Unit,
@@ -232,9 +232,9 @@ private fun SuperReminderScreen(
             ) {
                 Text(text = "🔔", fontSize = 48.sp, textAlign = TextAlign.Center)
 
-                if (petName.isNotBlank()) {
+                if (profileName.isNotBlank()) {
                     Text(
-                        text  = petName,
+                        text  = profileName,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

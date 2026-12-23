@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface HealthPhotoDao {
 
-    @Query("SELECT * FROM health_photos WHERE petId = :petId AND entryDate = :date ORDER BY id ASC")
-    fun observeForDay(petId: Long, date: Long): Flow<List<HealthPhotoEntity>>
+    @Query("SELECT * FROM health_photos WHERE profileId = :profileId AND entryDate = :date ORDER BY id ASC")
+    fun observeForDay(profileId: Long, date: Long): Flow<List<HealthPhotoEntity>>
 
-    @Query("SELECT * FROM health_photos WHERE petId = :petId AND entryDate BETWEEN :start AND :end ORDER BY entryDate ASC, id ASC")
-    suspend fun getForPeriod(petId: Long, start: Long, end: Long): List<HealthPhotoEntity>
+    @Query("SELECT * FROM health_photos WHERE profileId = :profileId AND entryDate BETWEEN :start AND :end ORDER BY entryDate ASC, id ASC")
+    suspend fun getForPeriod(profileId: Long, start: Long, end: Long): List<HealthPhotoEntity>
 
     @Query("SELECT * FROM health_photos")
     suspend fun getAllForBackup(): List<HealthPhotoEntity>

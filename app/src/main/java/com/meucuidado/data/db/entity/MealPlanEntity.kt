@@ -5,27 +5,27 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Plano alimentar do pet — define o que, quanto e quando ele come
-// Um pet tem um plano ativo por vez (isActive = true)
+// Plano alimentar do perfil — define o que, quanto e quando ele come
+// Um perfil tem um plano ativo por vez (isActive = true)
 // Planos anteriores são mantidos para histórico (isActive = false)
 @Entity(
     tableName = "meal_plans",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class MealPlanEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
     // Tipo de alimento principal:
     // "DRY_KIBBLE"   = ração seca
@@ -43,15 +43,15 @@ data class MealPlanEntity(
     // Ex: "Sem sódio, sem frango, sem glúten"
     val restrictions: String? = null,
 
-    // Meta calórica diária em kcal — calculada pelo app ou informada pelo tutor
-    // Nullable: pode não estar definida se o tutor preferir trabalhar só com gramas
+    // Meta calórica diária em kcal — calculada pelo app ou informada pelo usuário
+    // Nullable: pode não estar definida se o usuário preferir trabalhar só com gramas
     val dailyKcalTarget: Double? = null,
 
     // Quantidade total diária em gramas — calculada ou informada
     // Esta é a referência principal exibida no app
     val dailyQuantityGrams: Double? = null,
 
-    // Se true, este é o plano alimentar atual do pet
+    // Se true, este é o plano alimentar atual do perfil
     val isActive: Boolean = true,
 
     @androidx.room.ColumnInfo(name = "reminder_enabled", defaultValue = "1")

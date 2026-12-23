@@ -15,7 +15,7 @@ import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.db.entity.MeasurementEntity
 import com.meucuidado.data.db.entity.MedicationEntity
-import com.meucuidado.data.db.entity.PetEntity
+import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.data.db.entity.SporadicMealLogEntity
 import com.meucuidado.data.db.entity.WaterLogEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
@@ -26,10 +26,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-// Reúne todos os dados necessários para gerar o relatório do pet.
+// Reúne todos os dados necessários para gerar o relatório do perfil.
 // É preenchida pelo ReportRepository com consultas a todos os outros repositórios.
-data class PetReport(
-    val pet: PetEntity,
+data class ProfileReport(
+    val profile: ProfileEntity,
     val periodStart: Long,
     val periodEnd: Long,
     val activeMedications: List<MedicationEntity>,
@@ -78,12 +78,12 @@ object ReportGenerator {
     private val BLUE   = Color.parseColor("#1565C0")
 
     fun generateText(
-        context: Context, report: PetReport, area: ReportArea,
+        context: Context, report: ProfileReport, area: ReportArea,
         types: Set<MeasurementType> = MeasurementType.entries.toSet()
     ): String = renderText(context, buildDoc(context, report, area, types))
 
     fun buildDoc(
-        context: Context, report: PetReport, area: ReportArea,
+        context: Context, report: ProfileReport, area: ReportArea,
         types: Set<MeasurementType> = MeasurementType.entries.toSet()
     ): ReportDoc {
         val blocks = mutableListOf<Block>()
@@ -98,7 +98,7 @@ object ReportGenerator {
             ReportArea.EVENTS       -> eventsBlocks(context, report, blocks)
         }
         return ReportDoc(
-            personName = report.pet.name,
+            personName = report.profile.name,
             areaLabel  = context.getString(area.labelRes),
             period     = periodLabel(context, report, area),
             blocks     = blocks
@@ -135,7 +135,7 @@ object ReportGenerator {
         SimpleDateFormat(if (b == Bucket.MONTH) "MM/yy" else "dd/MM", Locale.forLanguageTag("pt-BR")).format(Date(key))
 
     // ── Período mostrado: o dos dados da área (ou o pedido, se não houver dados) ──
-    private fun periodLabel(context: Context, report: PetReport, area: ReportArea): String {
+    private fun periodLabel(context: Context, report: ProfileReport, area: ReportArea): String {
         val ts = when (area) {
             ReportArea.MEDICATION   -> report.medicationLogs.map { it.scheduledAt }
             ReportArea.MEALS        -> report.mealLogs.map { it.date } + report.sporadicLogs.map { it.registeredAt }
@@ -151,20 +151,20 @@ object ReportGenerator {
         else context.getString(R.string.report_date_range, dayKey(a), dayKey(b))
     }
 
-    private fun personBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
-        val pet = report.pet
-        out += Block.Heading(context.getString(R.string.report_section_pet))
-        out += Block.Line(context.getString(R.string.report_person_name, pet.name))
+    private fun personBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
+        val profile = report.profile
+        out += Block.Heading(context.getString(R.string.report_section_profile))
+        out += Block.Line(context.getString(R.string.report_person_name, profile.name))
         val details = buildList {
-            add(context.getString(R.string.report_sex, sexLabel(context, pet.sex)))
-            add(context.getString(R.string.report_person_weight, com.meucuidado.ui.utils.formatKg(pet.weightKg)))
-            pet.birthDate?.let { add(context.getString(R.string.report_age, calculateAge(context, it))) }
+            add(context.getString(R.string.report_sex, sexLabel(context, profile.sex)))
+            add(context.getString(R.string.report_person_weight, com.meucuidado.ui.utils.formatKg(profile.weightKg)))
+            profile.birthDate?.let { add(context.getString(R.string.report_age, calculateAge(context, it))) }
         }
         out += Block.Line(details.joinToString(" · "))
     }
 
     // ── Medicação ───────────────────────────────────────────────────────────────
-    private fun medicationBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun medicationBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         val now = System.currentTimeMillis()
         out += Block.Heading(context.getString(R.string.report_section_meds))
         if (report.activeMedications.isEmpty()) {
@@ -223,7 +223,7 @@ object ReportGenerator {
 
     // ── Refeições ───────────────────────────────────────────────────────────────
     // Plano (nome, restrições e o que comer em cada horário), resumo do período, gráfico e extras.
-    private fun mealsBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun mealsBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_meals))
         val mealsById = report.meals.associateBy { it.id }
         if (report.mealPlans.isEmpty()) {
@@ -284,7 +284,7 @@ object ReportGenerator {
     }
 
     // Glicemia medida antes/depois de cada refeição registrada
-    private fun mealGlucoseBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun mealGlucoseBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         val rows = MealGlucose.rows(report.meals, report.mealLogs, report.measurements)
         if (rows.isEmpty()) return
         out += Block.Sub(context.getString(R.string.report_meal_glucose))
@@ -306,7 +306,7 @@ object ReportGenerator {
     }
 
     // ── Água ────────────────────────────────────────────────────────────────────
-    private fun waterBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun waterBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_water))
         if (report.waterLogs.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_water))
@@ -339,7 +339,7 @@ object ReportGenerator {
     }
 
     // ── Medições ────────────────────────────────────────────────────────────────
-    private fun measurementsBlocks(context: Context, report: PetReport, types: Set<MeasurementType>, out: MutableList<Block>) {
+    private fun measurementsBlocks(context: Context, report: ProfileReport, types: Set<MeasurementType>, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_measurements))
         out += Block.Line(context.getString(R.string.measure_disclaimer), 0, true)
         val dtFmt = SimpleDateFormat("dd/MM HH:mm", Locale.forLanguageTag("pt-BR"))
@@ -399,7 +399,7 @@ object ReportGenerator {
     }
 
     // ── Peso ────────────────────────────────────────────────────────────────────
-    private fun weightBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun weightBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_weights))
         if (report.weightRecords.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_weight))
@@ -418,7 +418,7 @@ object ReportGenerator {
     }
 
     // ── Diário de saúde ─────────────────────────────────────────────────────────
-    private fun diaryBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun diaryBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_health, report.healthEntries.size))
         if (report.healthEntries.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_health))
@@ -446,7 +446,7 @@ object ReportGenerator {
     }
 
     // ── Eventos (consultas, exames, outros) ─────────────────────────────────────
-    private fun eventsBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+    private fun eventsBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_vaccines))
         if (report.lastVaccineDoses.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_events))
@@ -494,7 +494,7 @@ object ReportGenerator {
     // ─── PDF ─────────────────────────────────────────────────────────────────
 
     fun generatePdf(
-        context: Context, report: PetReport, area: ReportArea,
+        context: Context, report: ProfileReport, area: ReportArea,
         types: Set<MeasurementType> = MeasurementType.entries.toSet()
     ): File = renderPdf(context, buildDoc(context, report, area, types), area)
 
@@ -692,7 +692,7 @@ object ReportGenerator {
     )
 
     // Intervalo real dos dados — evita exibir "01/01 a 26/04" quando só há dados de hoje
-    private fun actualDataPeriod(report: PetReport): Pair<Long, Long> {
+    private fun actualDataPeriod(report: ProfileReport): Pair<Long, Long> {
         val timestamps = buildList {
             report.mealLogs.forEach      { add(it.date) }
             report.sporadicLogs.forEach  { add(it.registeredAt) }

@@ -8,7 +8,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.meucuidado.R
 import com.meucuidado.data.repository.MeasurementRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import com.meucuidado.domain.MeasurementType
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +23,7 @@ import javax.inject.Inject
 class MeasurementReminderReceiver : BroadcastReceiver() {
 
     @Inject lateinit var measurementRepository: MeasurementRepository
-    @Inject lateinit var petRepository: PetRepository
+    @Inject lateinit var profileRepository: ProfileRepository
     @Inject lateinit var scheduler: MeasurementReminderScheduler
 
     companion object {
@@ -40,11 +40,11 @@ class MeasurementReminderReceiver : BroadcastReceiver() {
                 // Lembrete apagado ou desligado: não notifica nem reagenda
                 val reminder = measurementRepository.getReminderById(reminderId) ?: return@launch
                 if (!reminder.enabled) return@launch
-                val pet = petRepository.getPetById(reminder.petId).first() ?: return@launch
+                val profile = profileRepository.getProfileById(reminder.profileId).first() ?: return@launch
 
                 val typeName = context.getString(MeasurementType.fromCode(reminder.type).labelRes)
-                val body = if (pet.isSelf) context.getString(R.string.notif_measure_body_self)
-                           else context.getString(R.string.notif_measure_body_other, pet.name)
+                val body = if (profile.isSelf) context.getString(R.string.notif_measure_body_self)
+                           else context.getString(R.string.notif_measure_body_other, profile.name)
 
                 val openApp = context.packageManager.getLaunchIntentForPackage(context.packageName)
                 val contentIntent = PendingIntent.getActivity(

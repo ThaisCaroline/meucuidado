@@ -77,7 +77,7 @@ class PrescriptionParserTest {
         assertEquals("2", med.dose)
         assertEquals("INTERVAL", med.frequencyType)
         assertEquals(24, med.frequencyHours)
-        // Sem duração na receita: não assume tratamento, o tutor precisa preencher
+        // Sem duração na receita: não assume tratamento, o usuário precisa preencher
         assertNull(med.durationDays)
         assertTrue(med.needsReview)
     }

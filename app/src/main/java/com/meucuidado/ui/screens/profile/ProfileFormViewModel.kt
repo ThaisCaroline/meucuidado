@@ -1,13 +1,13 @@
-package com.meucuidado.ui.screens.pet
+package com.meucuidado.ui.screens.profile
 
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.meucuidado.data.db.entity.PetEntity
+import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import com.meucuidado.data.repository.HealthRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +23,7 @@ import java.io.FileOutputStream
 import java.util.Calendar
 import javax.inject.Inject
 
-data class PetFormState(
+data class ProfileFormState(
     val name: String = "",
     val species: String = "DOG",
     val customSpecies: String = "",
@@ -41,41 +41,41 @@ data class PetFormState(
 )
 
 @HiltViewModel
-class PetFormViewModel @Inject constructor(
-    private val petRepository: PetRepository,
+class ProfileFormViewModel @Inject constructor(
+    private val profileRepository: ProfileRepository,
     private val healthRepository: HealthRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PetFormState())
-    val uiState: StateFlow<PetFormState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(ProfileFormState())
+    val uiState: StateFlow<ProfileFormState> = _uiState.asStateFlow()
 
     // Primeiro perfil do app: sugere "sou eu" já marcado (a pessoa pode desmarcar).
     init {
         viewModelScope.launch {
-            if (petRepository.getAllPets().first().isEmpty()) {
+            if (profileRepository.getAllProfiles().first().isEmpty()) {
                 _uiState.update { if (it.name.isEmpty()) it.copy(isSelf = true) else it }
             }
         }
     }
 
-    fun loadPet(petId: Long) {
+    fun loadProfile(profileId: Long) {
         viewModelScope.launch {
-            petRepository.getPetById(petId).collect { pet ->
-                if (pet != null) {
+            profileRepository.getProfileById(profileId).collect { profile ->
+                if (profile != null) {
                     _uiState.update {
                         it.copy(
-                            name           = pet.name,
-                            species        = pet.species,
-                            customSpecies  = pet.customSpecies ?: "",
-                            breed          = pet.breed ?: "",
-                            birthDate      = pet.birthDate,
-                            weightKg       = formatWeightForDisplay(pet.weightKg),
-                            sex            = pet.sex,
-                            isNeutered     = pet.isNeutered,
-                            clinicalStates = parseClinicalStates(pet.clinicalStates),
-                            photoPath      = pet.photoPath,
-                            isSelf         = pet.isSelf
+                            name           = profile.name,
+                            species        = profile.species,
+                            customSpecies  = profile.customSpecies ?: "",
+                            breed          = profile.breed ?: "",
+                            birthDate      = profile.birthDate,
+                            weightKg       = formatWeightForDisplay(profile.weightKg),
+                            sex            = profile.sex,
+                            isNeutered     = profile.isNeutered,
+                            clinicalStates = parseClinicalStates(profile.clinicalStates),
+                            photoPath      = profile.photoPath,
+                            isSelf         = profile.isSelf
                         )
                     }
                 }
@@ -123,7 +123,7 @@ class PetFormViewModel @Inject constructor(
         }
     }
 
-    // Chamado quando o tutor escolhe uma foto da galeria.
+    // Chamado quando o usuário escolhe uma foto da galeria.
     // Copia o arquivo para o armazenamento interno do app (filesDir/photos/).
     // Isso é necessário porque a URI da galeria pode ficar inválida depois,
     // especialmente se o arquivo original for movido ou deletado.
@@ -147,11 +147,11 @@ class PetFormViewModel @Inject constructor(
         return File(dir, "photo_${System.currentTimeMillis()}.jpg")
     }
 
-    fun savePet(existingPetId: Long? = null) {
+    fun saveProfile(existingProfileId: Long? = null) {
         val state = _uiState.value
 
         if (state.name.isBlank()) {
-            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_pet_name_required)) }
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_profile_name_required)) }
             return
         }
         if (state.name.length > 100) {
@@ -159,28 +159,28 @@ class PetFormViewModel @Inject constructor(
             return
         }
         if (state.breed.length > 100) {
-            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_pet_breed_too_long)) }
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_profile_breed_too_long)) }
             return
         }
         val weight = state.weightKg.replace(",", ".").toDoubleOrNull()
         if (weight == null || weight < 0.1) {
-            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_pet_weight_invalid)) }
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_profile_weight_invalid)) }
             return
         }
         if (weight > 200) {
-            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_pet_weight_max)) }
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_profile_weight_max)) }
             return
         }
         if (state.clinicalStates.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_pet_clinical_state_required)) }
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_profile_clinical_state_required)) }
             return
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val pet = PetEntity(
-                id             = existingPetId ?: 0L,
+            val profile = ProfileEntity(
+                id             = existingProfileId ?: 0L,
                 name           = state.name.trim(),
                 species        = state.species,
                 customSpecies  = if (state.species == "OTHER") state.customSpecies.trim().ifBlank { null } else null,
@@ -194,21 +194,21 @@ class PetFormViewModel @Inject constructor(
                 isSelf         = state.isSelf
             )
 
-            val petId = if (existingPetId != null) {
-                petRepository.updatePet(pet)
-                existingPetId
+            val profileId = if (existingProfileId != null) {
+                profileRepository.updateProfile(profile)
+                existingProfileId
             } else {
-                petRepository.insertPet(pet)
+                profileRepository.insertProfile(profile)
             }
 
             // Sincroniza o peso com o histórico do dia atual.
             // Usa query direta (não Flow) para evitar leitura de cache reativo.
             // Se já existe um registro para hoje, atualiza o peso; caso contrário, cria.
             val today = startOfDay()
-            val existing = healthRepository.getWeightRecordForDate(petId, today)
+            val existing = healthRepository.getWeightRecordForDate(profileId, today)
             if (existing == null) {
                 healthRepository.saveWeightRecord(
-                    WeightRecordEntity(petId = petId, date = today, weightKg = weight)
+                    WeightRecordEntity(profileId = profileId, date = today, weightKg = weight)
                 )
             } else if (existing.weightKg != weight) {
                 healthRepository.updateWeightRecord(existing.copy(weightKg = weight))

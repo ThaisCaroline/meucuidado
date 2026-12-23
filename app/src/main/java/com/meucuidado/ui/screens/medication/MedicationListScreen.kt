@@ -63,7 +63,7 @@ import java.util.Locale
 
 @Composable
 fun MedicationListScreen(
-    petId: Long,
+    profileId: Long,
     modifier: Modifier = Modifier,
     onAddClick: (() -> Unit)? = null,
     onScanClick: (() -> Unit)? = null,
@@ -71,7 +71,7 @@ fun MedicationListScreen(
     onOpenPaywall: () -> Unit = {},
     viewModel: MedicationListViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.loadMedications(petId) }
+    LaunchedEffect(profileId) { viewModel.loadMedications(profileId) }
 
     val medications by viewModel.medications.collectAsStateWithLifecycle()
 

@@ -1,4 +1,4 @@
-package com.meucuidado.ui.screens.pet
+package com.meucuidado.ui.screens.profile
 
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,26 +92,26 @@ private val speciesOptions = listOf(
 )
 
 private val clinicalStateLabels = mapOf(
-    "ACTIVE_TREATMENT" to R.string.pet_form_clinical_active_treatment,
-    "CHRONIC_DISEASE"  to R.string.pet_form_clinical_chronic,
-    "POST_SURGICAL"    to R.string.pet_form_clinical_post_surgical,
-    "RECOVERY"         to R.string.pet_form_clinical_recovery,
-    "PREVENTIVE"       to R.string.pet_form_clinical_preventive
+    "ACTIVE_TREATMENT" to R.string.profile_form_clinical_active_treatment,
+    "CHRONIC_DISEASE"  to R.string.profile_form_clinical_chronic,
+    "POST_SURGICAL"    to R.string.profile_form_clinical_post_surgical,
+    "RECOVERY"         to R.string.profile_form_clinical_recovery,
+    "PREVENTIVE"       to R.string.profile_form_clinical_preventive
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PetFormScreen(
-    petId: Long?,
+fun ProfileFormScreen(
+    profileId: Long?,
     onNavigateBack: () -> Unit,
-    viewModel: PetFormViewModel = hiltViewModel()
+    viewModel: ProfileFormViewModel = hiltViewModel()
 ) {
     val uiState           = viewModel.uiState.collectAsStateWithLifecycle().value
     val snackbarHostState = remember { SnackbarHostState() }
     val context           = LocalContext.current
     val dateFmt           = remember { SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("pt-BR")) }
 
-    LaunchedEffect(petId) { if (petId != null) viewModel.loadPet(petId) }
+    LaunchedEffect(profileId) { if (profileId != null) viewModel.loadProfile(profileId) }
     LaunchedEffect(uiState.isSaved) { if (uiState.isSaved) onNavigateBack() }
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { snackbarHostState.showSnackbar(it); viewModel.clearError() }
@@ -160,7 +160,7 @@ fun PetFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (petId == null) R.string.pet_form_new_title else R.string.pet_form_edit_title)) },
+                title = { Text(stringResource(if (profileId == null) R.string.profile_form_new_title else R.string.profile_form_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back),
@@ -186,7 +186,7 @@ fun PetFormScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            SectionTitle(stringResource(R.string.pet_form_photo_section))
+            SectionTitle(stringResource(R.string.profile_form_photo_section))
 
             Box(
                 modifier         = Modifier.fillMaxWidth(),
@@ -216,7 +216,7 @@ fun PetFormScreen(
                             } else {
                                 Icon(
                                     Icons.Default.Person,
-                                    contentDescription = stringResource(R.string.pet_form_photo_add_cd),
+                                    contentDescription = stringResource(R.string.profile_form_photo_add_cd),
                                     modifier           = Modifier.size(40.dp),
                                     tint               = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -239,19 +239,19 @@ fun PetFormScreen(
                         }
                     }
                     Text(
-                        stringResource(R.string.pet_form_photo_tap_hint),
+                        stringResource(R.string.profile_form_photo_tap_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            SectionTitle(stringResource(R.string.pet_form_basic_section))
+            SectionTitle(stringResource(R.string.profile_form_basic_section))
 
             OutlinedTextField(
                 value         = uiState.name,
                 onValueChange = viewModel::onNameChange,
-                label         = { Text(stringResource(R.string.pet_form_name_label)) },
+                label         = { Text(stringResource(R.string.profile_form_name_label)) },
                 modifier      = Modifier.fillMaxWidth(),
                 singleLine    = true
             )
@@ -272,9 +272,9 @@ fun PetFormScreen(
                 Switch(checked = uiState.isSelf, onCheckedChange = viewModel::onIsSelfChange)
             }
 
-            SectionTitle(stringResource(R.string.pet_form_birthdate_section))
+            SectionTitle(stringResource(R.string.profile_form_birthdate_section))
             Text(
-                stringResource(R.string.pet_form_birthdate_approx),
+                stringResource(R.string.profile_form_birthdate_approx),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -284,7 +284,7 @@ fun PetFormScreen(
                     onClick  = { showBirthDatePicker = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(R.string.pet_form_birthdate_set_btn))
+                    Text(stringResource(R.string.profile_form_birthdate_set_btn))
                 }
             } else {
                 Row(
@@ -296,14 +296,14 @@ fun PetFormScreen(
                         onClick  = { showBirthDatePicker = true },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(stringResource(R.string.pet_form_birthdate_display, dateFmt.format(Date(birthDateMs))))
+                        Text(stringResource(R.string.profile_form_birthdate_display, dateFmt.format(Date(birthDateMs))))
                     }
                     TextButton(onClick = { viewModel.onBirthDateChange(null) }) {
-                        Text(stringResource(R.string.pet_form_birthdate_remove))
+                        Text(stringResource(R.string.profile_form_birthdate_remove))
                     }
                 }
                 Text(
-                    stringResource(R.string.pet_form_age_display, calculatePetAge(context, birthDateMs)),
+                    stringResource(R.string.profile_form_age_display, calculateProfileAge(context, birthDateMs)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -312,14 +312,14 @@ fun PetFormScreen(
             OutlinedTextField(
                 value         = uiState.weightKg,
                 onValueChange = viewModel::onWeightChange,
-                label         = { Text(stringResource(R.string.pet_form_weight_label)) },
+                label         = { Text(stringResource(R.string.profile_form_weight_label)) },
                 modifier      = Modifier.fillMaxWidth(),
                 singleLine    = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 suffix        = { Text("kg") }
             )
 
-            Text(stringResource(R.string.pet_form_sex_label), style = MaterialTheme.typography.labelLarge,
+            Text(stringResource(R.string.profile_form_sex_label), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = uiState.sex == "MALE",
@@ -329,8 +329,8 @@ fun PetFormScreen(
             }
 
             Spacer(Modifier.height(4.dp))
-            SectionTitle(stringResource(R.string.pet_form_clinical_section))
-            Text(stringResource(R.string.pet_form_clinical_select_all),
+            SectionTitle(stringResource(R.string.profile_form_clinical_section))
+            Text(stringResource(R.string.profile_form_clinical_select_all),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -348,7 +348,7 @@ fun PetFormScreen(
 
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick  = { viewModel.savePet(existingPetId = petId) },
+                onClick  = { viewModel.saveProfile(existingProfileId = profileId) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled  = !uiState.isLoading
             ) {
@@ -356,7 +356,7 @@ fun PetFormScreen(
                     CircularProgressIndicator(modifier = Modifier.height(20.dp),
                         color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text(stringResource(if (petId == null) R.string.pet_form_save_btn else R.string.pet_form_update_btn))
+                    Text(stringResource(if (profileId == null) R.string.profile_form_save_btn else R.string.profile_form_update_btn))
                 }
             }
 
@@ -367,8 +367,8 @@ fun PetFormScreen(
     if (showPhotoPickerDialog) {
         AlertDialog(
             onDismissRequest = { showPhotoPickerDialog = false },
-            title            = { Text(stringResource(R.string.pet_form_photo_dialog_title)) },
-            text             = { Text(stringResource(R.string.pet_form_photo_dialog_msg)) },
+            title            = { Text(stringResource(R.string.profile_form_photo_dialog_title)) },
+            text             = { Text(stringResource(R.string.profile_form_photo_dialog_msg)) },
             confirmButton    = {
                 Button(onClick = {
                     showPhotoPickerDialog = false
@@ -377,7 +377,7 @@ fun PetFormScreen(
                     )
                 }) {
                     Icon(Icons.Default.Photo, null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.pet_form_photo_gallery))
+                    Text(stringResource(R.string.profile_form_photo_gallery))
                 }
             },
             dismissButton = {
@@ -393,7 +393,7 @@ fun PetFormScreen(
                     cameraLauncher.launch(uri)
                 }) {
                     Icon(Icons.Default.CameraAlt, null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.pet_form_photo_camera))
+                    Text(stringResource(R.string.profile_form_photo_camera))
                 }
             }
         )
@@ -405,7 +405,7 @@ private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
 }
 
-private fun calculatePetAge(context: Context, birthDateMs: Long): String {
+private fun calculateProfileAge(context: Context, birthDateMs: Long): String {
     val birth = Calendar.getInstance().also { it.timeInMillis = birthDateMs }
     val today = Calendar.getInstance()
     var years  = today.get(Calendar.YEAR)  - birth.get(Calendar.YEAR)
@@ -425,7 +425,7 @@ private fun calculatePetAge(context: Context, birthDateMs: Long): String {
 @Composable
 private fun DisclaimerText() {
     Text(
-        stringResource(R.string.pet_form_disclaimer),
+        stringResource(R.string.profile_form_disclaimer),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

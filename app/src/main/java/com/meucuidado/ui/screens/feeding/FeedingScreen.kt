@@ -50,14 +50,14 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
 @Composable
 fun FeedingTabContent(
-    petId: Long,
+    profileId: Long,
     onConfigurePlan: (planId: Long?) -> Unit,
     onOpenPaywall: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: FeedingViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) {
-        viewModel.loadFeedingData(petId)
+    LaunchedEffect(profileId) {
+        viewModel.loadFeedingData(profileId)
     }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -112,7 +112,7 @@ fun FeedingTabContent(
                 PlanSectionHeader(
                     plan     = planWithMeals.plan,
                     onEdit   = { onConfigurePlan(planWithMeals.plan.id) },
-                    onDelete = { viewModel.deletePlan(petId, planWithMeals.plan.id) }
+                    onDelete = { viewModel.deletePlan(profileId, planWithMeals.plan.id) }
                 )
             }
 

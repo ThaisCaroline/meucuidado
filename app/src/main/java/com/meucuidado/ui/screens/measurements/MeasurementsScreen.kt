@@ -98,14 +98,14 @@ private fun timeFormat() = SimpleDateFormat("HH:mm", Locale.getDefault())
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MeasurementsScreen(
-    petId: Long,
+    profileId: Long,
     onNavigateBack: () -> Unit = {},
     embedded: Boolean = false,                 // true = dentro da aba (sem barra de título)
     onOpenHealth: (() -> Unit)? = null,        // atalho para peso, exames e diário
     onOpenChart: ((MeasurementType) -> Unit)? = null,   // abre o gráfico em tela cheia
     viewModel: MeasurementsViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    LaunchedEffect(profileId) { viewModel.load(profileId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }

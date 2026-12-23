@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.VaccineEntity
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import com.meucuidado.data.repository.VaccineRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -35,16 +35,16 @@ data class VaccineFormUiState(
 class VaccineFormViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val vaccineRepository: VaccineRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VaccineFormUiState())
     val uiState: StateFlow<VaccineFormUiState> = _uiState.asStateFlow()
 
-    private var petId: Long = 0
+    private var profileId: Long = 0
 
-    fun init(petId: Long, vaccineId: Long?) {
-        this.petId = petId
+    fun init(profileId: Long, vaccineId: Long?) {
+        this.profileId = profileId
         if (vaccineId != null) {
             viewModelScope.launch {
                 vaccineRepository.getById(vaccineId).first()?.let { vaccine ->
@@ -94,10 +94,10 @@ class VaccineFormViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val petName = petRepository.getPetById(petId).first()?.name ?: ""
+                val profileName = profileRepository.getProfileById(profileId).first()?.name ?: ""
                 val vaccine = VaccineEntity(
                     id              = existingId ?: 0L,
-                    petId           = petId,
+                    profileId           = profileId,
                     type            = state.type,
                     name            = state.name.trim(),
                     administeredAt  = if (state.isAdministered) (state.administeredAt ?: System.currentTimeMillis()) else null,
@@ -106,9 +106,9 @@ class VaccineFormViewModel @Inject constructor(
                     reminderEnabled = state.reminderEnabled
                 )
                 if (existingId == null) {
-                    vaccineRepository.insert(vaccine, petName)
+                    vaccineRepository.insert(vaccine, profileName)
                 } else {
-                    vaccineRepository.update(vaccine, petName)
+                    vaccineRepository.update(vaccine, profileName)
                 }
                 _uiState.update { it.copy(isLoading = false, isSaved = true) }
             } catch (e: Exception) {

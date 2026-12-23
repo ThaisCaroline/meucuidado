@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.meucuidado.R
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.repository.MedicationRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import com.meucuidado.domain.ParsedMedication
 import com.meucuidado.domain.PrescriptionParser
 import com.google.mlkit.vision.common.InputImage
@@ -29,7 +29,7 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-// Item da lista de revisão. Todos os campos são texto editável pelo tutor antes de salvar.
+// Item da lista de revisão. Todos os campos são texto editável pelo usuário antes de salvar.
 data class ScanItem(
     val id: Int,
     val name: String,
@@ -45,7 +45,7 @@ data class ScanItem(
     val timesText: String,
     val durationDays: String,
     val needsReview: Boolean,
-    // Já existe um medicamento ativo com o mesmo nome no pet
+    // Já existe um medicamento ativo com o mesmo nome no perfil
     val isDuplicate: Boolean,
     // false quando o nome não parece de medicamento; o item começa desmarcado
     val nameRecognized: Boolean = true,
@@ -57,7 +57,7 @@ data class ScanItem(
 
 data class PrescriptionScanState(
     val showDisclaimer: Boolean = false,
-    // Nomes (em minúsculas) dos medicamentos ativos do pet, para detectar duplicados
+    // Nomes (em minúsculas) dos medicamentos ativos do perfil, para detectar duplicados
     val activeNames: List<String> = emptyList(),
     val isReading: Boolean = false,
     val hasScanned: Boolean = false,
@@ -102,7 +102,7 @@ internal fun isSimilarMedicationName(a: String, b: String): Boolean {
 class PrescriptionScanViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val medicationRepository: MedicationRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     // Aviso de "pode errar" aparece só na primeira vez que a tela abre
@@ -118,17 +118,17 @@ class PrescriptionScanViewModel @Inject constructor(
         _uiState.update { it.copy(showDisclaimer = false) }
     }
 
-    // Pet da tela, para recarregar os ativos antes de cada leitura
-    private var currentPetId: Long? = null
+    // Profile da tela, para recarregar os ativos antes de cada leitura
+    private var currentProfileId: Long? = null
 
-    // Carrega os medicamentos ativos do pet para avisar sobre duplicados
-    fun loadActiveNames(petId: Long) {
-        currentPetId = petId
-        viewModelScope.launch { refreshActiveNames(petId) }
+    // Carrega os medicamentos ativos do perfil para avisar sobre duplicados
+    fun loadActiveNames(profileId: Long) {
+        currentProfileId = profileId
+        viewModelScope.launch { refreshActiveNames(profileId) }
     }
 
-    private suspend fun refreshActiveNames(petId: Long) {
-        val names = medicationRepository.getActiveMedications(petId).first().map { it.name }
+    private suspend fun refreshActiveNames(profileId: Long) {
+        val names = medicationRepository.getActiveMedications(profileId).first().map { it.name }
         _uiState.update { it.copy(activeNames = names) }
     }
 
@@ -139,7 +139,7 @@ class PrescriptionScanViewModel @Inject constructor(
             }
             try {
                 // Recarrega os ativos antes de comparar: evita perder duplicados se a tela carregou tarde
-                currentPetId?.let { refreshActiveNames(it) }
+                currentProfileId?.let { refreshActiveNames(it) }
                 val text = recognizeText(uri)
                 val activeNames = _uiState.value.activeNames
                 // Interpretação do texto em segundo plano, fora da thread principal
@@ -179,7 +179,7 @@ class PrescriptionScanViewModel @Inject constructor(
 
     fun clearError() = _uiState.update { it.copy(errorMessage = null) }
 
-    fun saveSelected(petId: Long) {
+    fun saveSelected(profileId: Long) {
         // Evita salvar duas vezes se o botão for tocado de novo durante o salvamento
         if (_uiState.value.isSaving) return
         val selected = _uiState.value.items.filter { it.selected }
@@ -204,7 +204,7 @@ class PrescriptionScanViewModel @Inject constructor(
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             try {
                 // PAUSADO: limite de 20 medicamentos ativos desligado (sem plano pago)
-                // val activeCount = medicationRepository.getActiveMedications(petId).first().size
+                // val activeCount = medicationRepository.getActiveMedications(profileId).first().size
                 // if (activeCount + selected.size > MAX_ACTIVE_MEDICATIONS) {
                 //     _uiState.update {
                 //         it.copy(
@@ -215,10 +215,10 @@ class PrescriptionScanViewModel @Inject constructor(
                 //     return@launch
                 // }
 
-                val petName = petRepository.getPetById(petId).first()?.name
-                    ?: context.getString(R.string.scan_default_pet_name)
+                val profileName = profileRepository.getProfileById(profileId).first()?.name
+                    ?: context.getString(R.string.scan_default_profile_name)
                 // Tudo ou nada: se o banco falhar em uma linha, nenhum medicamento da receita é salvo
-                medicationRepository.insertMedications(selected.map { it.toEntity(petId) }, petName)
+                medicationRepository.insertMedications(selected.map { it.toEntity(profileId) }, profileName)
                 _uiState.update { it.copy(isSaving = false, isSaved = true) }
             } catch (_: Exception) {
                 _uiState.update {
@@ -258,7 +258,7 @@ class PrescriptionScanViewModel @Inject constructor(
     }
 
     // Duplicado e nome desconhecido começam desmarcados para não gerar dose dobrada sem querer.
-    // Sem dose na receita, também começa desmarcado: o tutor preenche antes de incluir.
+    // Sem dose na receita, também começa desmarcado: o usuário preenche antes de incluir.
     private fun ParsedMedication.toScanItem(id: Int, duplicate: Boolean) = ScanItem(
         id = id,
         name = name,
@@ -291,7 +291,7 @@ class PrescriptionScanViewModel @Inject constructor(
             parseTimes(timesText) != null
         }
 
-    private fun ScanItem.toEntity(petId: Long): MedicationEntity {
+    private fun ScanItem.toEntity(profileId: Long): MedicationEntity {
         val days = durationDays.toInt()
         val isInterval = frequencyType == "INTERVAL"
         // Intervalo começa no horário escolhido de hoje; horários fixos começam à meia-noite (como no formulário)
@@ -303,7 +303,7 @@ class PrescriptionScanViewModel @Inject constructor(
         }
         val times = parseTimes(timesText).orEmpty()
         return MedicationEntity(
-            petId = petId,
+            profileId = profileId,
             name = name.trim(),
             form = "ORAL",
             dose = dose.trim(),

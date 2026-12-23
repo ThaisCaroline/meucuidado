@@ -8,16 +8,16 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "vaccines",
     foreignKeys = [ForeignKey(
-        entity = PetEntity::class,
+        entity = ProfileEntity::class,
         parentColumns = ["id"],
-        childColumns = ["petId"],
+        childColumns = ["profileId"],
         onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class VaccineEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val petId: Long,
+    val profileId: Long,
     val type: String,           // "APPOINTMENT", "EXAM", "OTHER" (legado: "VACCINE", "DEWORMER")
     val name: String,
     val administeredAt: Long?,  // null = ainda não administrada (só agendada)

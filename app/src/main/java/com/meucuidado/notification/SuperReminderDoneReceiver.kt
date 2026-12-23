@@ -53,7 +53,7 @@ class SuperReminderDoneReceiver : BroadcastReceiver() {
                     }
                     SuperReminderActivity.TYPE_WATER -> {
                         context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            .edit().putLong("open_today_pet_id", id).apply()
+                            .edit().putLong("open_today_profile_id", id).apply()
                         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                             it.addFlags(
                                 Intent.FLAG_ACTIVITY_NEW_TASK or

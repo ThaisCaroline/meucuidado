@@ -28,7 +28,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
     companion object {
         // Chaves dos extras passados pelo AlarmScheduler para este receiver
         const val EXTRA_MEAL_ID           = "meal_id"
-        const val EXTRA_PET_NAME          = "pet_name"
+        const val EXTRA_PROFILE_NAME          = "profile_name"
         const val EXTRA_TIME              = "time_of_day"  // ex: "07:00"
         const val EXTRA_QUANTITY          = "quantity_grams"
         const val EXTRA_DESCRIPTION       = "meal_description"   // o que comer nesta refeição
@@ -37,7 +37,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val mealId          = intent.getLongExtra(EXTRA_MEAL_ID, -1L)
-        val petName         = intent.getStringExtra(EXTRA_PET_NAME) ?: "seu pet"
+        val profileName         = intent.getStringExtra(EXTRA_PROFILE_NAME) ?: "seu perfil"
         val time            = intent.getStringExtra(EXTRA_TIME) ?: ""
         val quantity        = intent.getDoubleExtra(EXTRA_QUANTITY, 0.0)
         val description     = intent.getStringExtra(EXTRA_DESCRIPTION).orEmpty()
@@ -67,8 +67,8 @@ class MealAlarmReceiver : BroadcastReceiver() {
                             type        = SuperReminderActivity.TYPE_MEAL,
                             id          = mealId,
                             notifId     = NotificationChannels.NOTIFICATION_BASE_SUPER + mealId.toInt() + 10000,
-                            petName     = petName,
-                            label       = context.getString(R.string.notif_meal_title, petName),
+                            profileName     = profileName,
+                            label       = context.getString(R.string.notif_meal_title, profileName),
                             dose        = if (quantityText.isNotBlank()) "$time • $quantityText" else time,
                             scheduledAt = System.currentTimeMillis(),
                             amount      = quantity
@@ -82,7 +82,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
                         val quantityText = if (description.isNotBlank()) " — $description" else ""
                         val snoozeData = Intent().apply {
                             putExtra(PushSnoozeReceiver.EXTRA_TYPE, PushSnoozeReceiver.TYPE_MEAL)
-                            putExtra(PushSnoozeReceiver.EXTRA_PET_NAME, petName)
+                            putExtra(PushSnoozeReceiver.EXTRA_PROFILE_NAME, profileName)
                             putExtra(PushSnoozeReceiver.EXTRA_TIME, time)
                             putExtra(PushSnoozeReceiver.EXTRA_QUANTITY, quantity)
                             putExtra(PushSnoozeReceiver.EXTRA_DESCRIPTION, description)
@@ -90,7 +90,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
                         val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
                         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEALS)
                             .setSmallIcon(R.drawable.ic_notification)
-                            .setContentTitle(context.getString(R.string.notif_meal_title, petName))
+                            .setContentTitle(context.getString(R.string.notif_meal_title, profileName))
                             .setContentText(context.getString(R.string.notif_meal_body, time, quantityText))
                             .setPriority(NotificationCompat.PRIORITY_HIGH)
                             .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -108,7 +108,7 @@ class MealAlarmReceiver : BroadcastReceiver() {
                 // Busca dados atuais do banco — se o plano foi substituído, getMealByIdIfActive
                 // retorna null e o alarme não é reagendado (evita fantasmas de planos antigos).
                 val meal = feedingRepository.getMealByIdIfActive(mealId)
-                if (meal != null) mealAlarmScheduler.scheduleMeal(meal, petName)
+                if (meal != null) mealAlarmScheduler.scheduleMeal(meal, profileName)
             } finally {
                 pendingResult.finish()
             }

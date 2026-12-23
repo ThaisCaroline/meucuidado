@@ -62,12 +62,12 @@ private val quickAmounts = listOf(200.0, 300.0, 500.0, 750.0, 1000.0)
 // Aba "Água" do dashboard — mostra o total bebido hoje, barra de progresso e histórico
 @Composable
 fun WaterTabContent(
-    petId: Long,
+    profileId: Long,
     onConfigureWater: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WaterViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.loadWaterData(petId) }
+    LaunchedEffect(profileId) { viewModel.loadWaterData(profileId) }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -79,7 +79,7 @@ fun WaterTabContent(
     }
 
     if (state.config == null) {
-        // Sem configuração — convida o tutor a configurar
+        // Sem configuração — convida o usuário a configurar
         NoWaterConfigContent(onConfigureWater = onConfigureWater, modifier = modifier)
         return
     }
@@ -107,9 +107,9 @@ fun WaterTabContent(
         item {
             Text(stringResource(R.string.water_register_title), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(4.dp))
-            QuickAddButtons(onAdd = { ml -> viewModel.addWaterLog(petId, ml) })
+            QuickAddButtons(onAdd = { ml -> viewModel.addWaterLog(profileId, ml) })
             Spacer(Modifier.height(8.dp))
-            CustomAmountInput(onAdd = { ml -> viewModel.addWaterLog(petId, ml) })
+            CustomAmountInput(onAdd = { ml -> viewModel.addWaterLog(profileId, ml) })
         }
 
         // Histórico do dia

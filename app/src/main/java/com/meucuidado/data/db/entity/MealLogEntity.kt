@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 
 // Registra o que realmente aconteceu em cada refeição
 // Para cada refeição programada (MealEntity) + cada dia,
-// o tutor registra aqui quanto o pet comeu
+// o usuário registra aqui quanto o perfil comeu
 @Entity(
     tableName = "meal_logs",
     foreignKeys = [
@@ -32,7 +32,7 @@ data class MealLogEntity(
     // Guardamos assim para facilitar consultas como "tudo que aconteceu hoje"
     val date: Long,
 
-    // Porcentagem do que foi oferecido que o pet comeu
+    // Porcentagem do que foi oferecido que o perfil comeu
     // Valores sugeridos na interface: 0, 25, 50, 75, 100
     val eatenPercentage: Int,
 

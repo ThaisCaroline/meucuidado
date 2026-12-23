@@ -1,6 +1,6 @@
 package com.meucuidado.domain
 
-// Princípios ativos comuns no Brasil, para pessoas e pets (sem acento, minúsculas, uma palavra por item).
+// Princípios ativos comuns no Brasil, para pessoas e perfis (sem acento, minúsculas, uma palavra por item).
 // Não é a lista oficial da DCB (Anvisa): é uma lista de referência para reconhecer nomes na receita.
 // Para acrescentar um nome, inclua aqui.
 internal object MedicationNamesList {
@@ -139,7 +139,7 @@ internal object MedicationNamesList {
         "pralidoxima", "atropina", "fomepizol", "dimercaprol", "edetato", "succinilcolina",
         "rocuronio", "vecuronio", "atracurio", "cisatracurio", "pancuronio", "neostigmina", "sugammadex",
 
-        // Veterinários adicionais (pets)
+        // Veterinários adicionais (perfis)
         "meloxicam", "robenacoxibe", "grapiprant", "mavacoxibe", "firocoxibe", "tepoxalina", "tolfenamico",
         "carprofeno", "cetorolac", "buprenorfina", "metadona", "fentanil", "nalbufina", "dipirona", "clindamicina",
         "cefovecina", "pradofloxacino", "enrofloxacino", "amoxicilina", "clavulanato", "trimetoprim",

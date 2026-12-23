@@ -30,56 +30,56 @@ class WaterRepository @Inject constructor(
 
     // ─── Configuração ────────────────────────────────────────────────────────
 
-    fun getWaterConfig(petId: Long): Flow<WaterConfigEntity?> =
-        waterDao.getWaterConfig(petId)
+    fun getWaterConfig(profileId: Long): Flow<WaterConfigEntity?> =
+        waterDao.getWaterConfig(profileId)
 
     // Salva a configuração e atualiza o lembrete do WorkManager conforme as preferências
-    suspend fun saveWaterConfig(config: WaterConfigEntity, petName: String) {
+    suspend fun saveWaterConfig(config: WaterConfigEntity, profileName: String) {
         // Reutiliza o id existente para que REPLACE atualize a linha correta
-        val existing = waterDao.getWaterConfig(config.petId).first()
+        val existing = waterDao.getWaterConfig(config.profileId).first()
         val toSave = if (existing != null) config.copy(id = existing.id) else config
 
         waterDao.insertWaterConfig(toSave)
 
         if (config.remindersEnabled) {
-            scheduleWaterReminder(config, petName)
+            scheduleWaterReminder(config, profileName)
         } else {
-            cancelWaterReminder(config.petId)
+            cancelWaterReminder(config.profileId)
         }
     }
 
     // Reagenda ou cancela o lembrete de água de uma configuração já salva (usado na restauração de backup)
-    fun restoreReminder(config: WaterConfigEntity, petName: String) {
+    fun restoreReminder(config: WaterConfigEntity, profileName: String) {
         if (config.remindersEnabled) {
-            scheduleWaterReminder(config, petName)
+            scheduleWaterReminder(config, profileName)
         } else {
-            cancelWaterReminder(config.petId)
+            cancelWaterReminder(config.profileId)
         }
     }
 
-    suspend fun deleteWaterConfig(petId: Long) {
-        cancelWaterReminder(petId)
-        waterDao.deleteWaterConfig(petId)
+    suspend fun deleteWaterConfig(profileId: Long) {
+        cancelWaterReminder(profileId)
+        waterDao.deleteWaterConfig(profileId)
     }
 
     // ─── Logs de ingestão ────────────────────────────────────────────────────
 
-    // Registros de água de um pet em um dia específico
+    // Registros de água de um perfil em um dia específico
     // dayStart = meia-noite do dia (00:00:00), dayEnd = 23:59:59 do mesmo dia
-    fun getLogsForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<List<WaterLogEntity>> =
-        waterDao.getLogsForDay(petId, dayStart, dayEnd)
+    fun getLogsForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<List<WaterLogEntity>> =
+        waterDao.getLogsForDay(profileId, dayStart, dayEnd)
 
     // Total em ml bebido no dia — SQL faz a soma direto no banco (mais eficiente)
-    fun getTotalForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<Double> =
-        waterDao.getTotalForDay(petId, dayStart, dayEnd)
+    fun getTotalForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<Double> =
+        waterDao.getTotalForDay(profileId, dayStart, dayEnd)
 
     // Histórico de um período para o relatório
     fun getLogsForPeriod(
-        petId: Long,
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<WaterLogEntity>> =
-        waterDao.getLogsForPeriod(petId, startDate, endDate)
+        waterDao.getLogsForPeriod(profileId, startDate, endDate)
 
     // Registra o consumo de água — cada toque no botão "+Xml" cria um novo log
     suspend fun addWaterLog(log: WaterLogEntity): Long =
@@ -88,18 +88,18 @@ class WaterRepository @Inject constructor(
     suspend fun updateWaterLog(log: WaterLogEntity) =
         waterDao.updateLog(log)
 
-    // Remove um registro (caso o tutor tenha errado o valor)
+    // Remove um registro (caso o usuário tenha errado o valor)
     suspend fun deleteWaterLog(logId: Long) =
         waterDao.deleteLog(logId)
 
     // ─── WorkManager — lembretes periódicos ──────────────────────────────────
 
-    // Agenda um lembrete periódico de água para o pet.
+    // Agenda um lembrete periódico de água para o perfil.
     // O WorkManager garante que o lembrete seja disparado mesmo após o app ser fechado.
-    private fun scheduleWaterReminder(config: WaterConfigEntity, petName: String) {
+    private fun scheduleWaterReminder(config: WaterConfigEntity, profileName: String) {
         val inputData = Data.Builder()
-            .putString(WaterReminderWorker.KEY_PET_NAME,           petName)
-            .putLong(WaterReminderWorker.KEY_PET_ID,               config.petId)
+            .putString(WaterReminderWorker.KEY_PROFILE_NAME,           profileName)
+            .putLong(WaterReminderWorker.KEY_PROFILE_ID,               config.profileId)
             .putDouble(WaterReminderWorker.KEY_TARGET_ML,          config.dailyTargetMl)
             .putString(WaterReminderWorker.KEY_START_TIME,         config.reminderStartTime)
             .putString(WaterReminderWorker.KEY_END_TIME,           config.reminderEndTime)
@@ -116,11 +116,11 @@ class WaterRepository @Inject constructor(
         )
             .setInitialDelay(initialDelay, TimeUnit.MILLISECONDS)
             .setInputData(inputData)
-            .addTag(WaterReminderWorker.workTag(config.petId))
+            .addTag(WaterReminderWorker.workTag(config.profileId))
             .build()
 
         workManager.enqueueUniquePeriodicWork(
-            WaterReminderWorker.workTag(config.petId),
+            WaterReminderWorker.workTag(config.profileId),
             ExistingPeriodicWorkPolicy.REPLACE,
             workRequest
         )
@@ -155,8 +155,8 @@ class WaterRepository @Inject constructor(
         return (next - now).coerceAtLeast(0L)
     }
 
-    // Cancela os lembretes de água de um pet — chamado quando remindersEnabled = false
-    fun cancelWaterReminder(petId: Long) {
-        workManager.cancelAllWorkByTag(WaterReminderWorker.workTag(petId))
+    // Cancela os lembretes de água de um perfil — chamado quando remindersEnabled = false
+    fun cancelWaterReminder(profileId: Long) {
+        workManager.cancelAllWorkByTag(WaterReminderWorker.workTag(profileId))
     }
 }

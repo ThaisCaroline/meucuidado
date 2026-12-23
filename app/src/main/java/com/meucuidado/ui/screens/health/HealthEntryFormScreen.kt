@@ -81,12 +81,12 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HealthEntryFormScreen(
-    petId: Long,
+    profileId: Long,
     entryId: Long?,
     onNavigateBack: () -> Unit,
     viewModel: HealthEntryFormViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId, entryId) { viewModel.loadEntry(petId, entryId) }
+    LaunchedEffect(profileId, entryId) { viewModel.loadEntry(profileId, entryId) }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -332,7 +332,7 @@ fun HealthEntryFormScreen(
             )
 
             Button(
-                onClick = { viewModel.save(petId, entryId) },
+                onClick = { viewModel.save(profileId, entryId) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isSaving
             ) {

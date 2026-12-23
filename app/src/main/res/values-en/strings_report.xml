@@ -7,8 +7,8 @@
     <string name="report_period">Period: %1$s</string>
     <string name="report_date_range">%1$s to %2$s</string>
 
-    <string name="report_text_section_pet">*💜 Person information*</string>
-    <string name="report_section_pet">Person information</string>
+    <string name="report_text_section_profile">*💜 Person information*</string>
+    <string name="report_section_profile">Person information</string>
     <string name="report_male">Male</string>
     <string name="report_female">Female</string>
     <string name="report_neutered"></string>
@@ -125,7 +125,7 @@
     <string name="report_appetite_refused">Skipped</string>
     <string name="report_appetite_pct">%1$d%%</string>
 
-    <string name="report_error_pet_not_found">Profile not found.</string>
+    <string name="report_error_profile_not_found">Profile not found.</string>
     <string name="report_error_load">Error loading data: %1$s</string>
     <string name="report_error_pdf">Error generating PDF: %1$s</string>
     <string name="report_error_total_too_low">The total cannot be less than the other entries for the day.</string>

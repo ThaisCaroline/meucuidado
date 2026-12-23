@@ -49,18 +49,18 @@ class HealthEntryFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(HealthEntryFormState())
     val state: StateFlow<HealthEntryFormState> = _state.asStateFlow()
 
-    private var currentPetId: Long = 0
+    private var currentProfileId: Long = 0
     private var currentEntryDate: Long = todayStartOfDay()
 
-    fun loadEntry(petId: Long, entryId: Long?) {
-        currentPetId = petId
+    fun loadEntry(profileId: Long, entryId: Long?) {
+        currentProfileId = profileId
         if (entryId == null) {
             currentEntryDate = todayStartOfDay()
             observePhotos()
             return
         }
         viewModelScope.launch {
-            val entries = healthRepository.getAllEntries(petId).first()
+            val entries = healthRepository.getAllEntries(profileId).first()
             val entry = entries.find { it.id == entryId } ?: return@launch
             currentEntryDate = startOfDay(entry.registeredAt)
             _state.update {
@@ -84,7 +84,7 @@ class HealthEntryFormViewModel @Inject constructor(
 
     private fun observePhotos() {
         viewModelScope.launch {
-            photoRepository.observeForDay(currentPetId, currentEntryDate).collect { photos ->
+            photoRepository.observeForDay(currentProfileId, currentEntryDate).collect { photos ->
                 _state.update { it.copy(photos = photos) }
             }
         }
@@ -93,7 +93,7 @@ class HealthEntryFormViewModel @Inject constructor(
     fun addPhoto(uri: Uri) {
         viewModelScope.launch {
             try {
-                photoRepository.savePhoto(currentPetId, currentEntryDate, uri)
+                photoRepository.savePhoto(currentProfileId, currentEntryDate, uri)
             } catch (e: Exception) {
                 _state.update { it.copy(error = context.getString(com.meucuidado.R.string.error_save_photo_detail, e.message ?: "")) }
             }
@@ -133,7 +133,7 @@ class HealthEntryFormViewModel @Inject constructor(
         _state.update { it.copy(sleepHours = sb.toString().take(4)) }
     }
 
-    fun save(petId: Long, entryId: Long?) {
+    fun save(profileId: Long, entryId: Long?) {
         val s = _state.value
 
         val hasAnyData = s.behavior != null || s.fecesStatus != null ||
@@ -175,7 +175,7 @@ class HealthEntryFormViewModel @Inject constructor(
             try {
                 val entry = HealthEntryEntity(
                     id          = entryId ?: 0L,
-                    petId       = petId,
+                    profileId       = profileId,
                     registeredAt = if (entryId != null) s.registeredAt ?: System.currentTimeMillis() else System.currentTimeMillis(),
                     behavior    = s.behavior,
                     fecesStatus = s.fecesStatus,

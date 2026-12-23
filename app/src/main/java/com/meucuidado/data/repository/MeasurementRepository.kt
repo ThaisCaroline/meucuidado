@@ -15,18 +15,18 @@ class MeasurementRepository @Inject constructor(
     private val scheduler: MeasurementReminderScheduler
 ) {
 
-    fun getByType(petId: Long, type: String): Flow<List<MeasurementEntity>> = dao.getByType(petId, type)
+    fun getByType(profileId: Long, type: String): Flow<List<MeasurementEntity>> = dao.getByType(profileId, type)
 
-    fun getRecent(petId: Long, type: String, since: Long): Flow<List<MeasurementEntity>> = dao.getByTypeSince(petId, type, since)
+    fun getRecent(profileId: Long, type: String, since: Long): Flow<List<MeasurementEntity>> = dao.getByTypeSince(profileId, type, since)
 
-    fun countBefore(petId: Long, type: String, before: Long): Flow<Int> = dao.countBefore(petId, type, before)
+    fun countBefore(profileId: Long, type: String, before: Long): Flow<Int> = dao.countBefore(profileId, type, before)
 
-    suspend fun getForPeriod(petId: Long, startDate: Long, endDate: Long): List<MeasurementEntity> =
-        dao.getForPeriod(petId, startDate, endDate)
+    suspend fun getForPeriod(profileId: Long, startDate: Long, endDate: Long): List<MeasurementEntity> =
+        dao.getForPeriod(profileId, startDate, endDate)
 
-    fun getForRange(petId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>> = dao.getForDayFlow(petId, start, end)
+    fun getForRange(profileId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>> = dao.getForDayFlow(profileId, start, end)
 
-    fun getEnabledRemindersFor(petId: Long): Flow<List<MeasurementReminderEntity>> = dao.getEnabledRemindersFor(petId)
+    fun getEnabledRemindersFor(profileId: Long): Flow<List<MeasurementReminderEntity>> = dao.getEnabledRemindersFor(profileId)
 
     suspend fun save(measurement: MeasurementEntity): Long = dao.insert(measurement)
 
@@ -34,16 +34,16 @@ class MeasurementRepository @Inject constructor(
 
     // ─── Lembretes ──────────────────────────────────────────────────────────
 
-    fun getReminders(petId: Long, type: String): Flow<List<MeasurementReminderEntity>> =
-        dao.getReminders(petId, type)
+    fun getReminders(profileId: Long, type: String): Flow<List<MeasurementReminderEntity>> =
+        dao.getReminders(profileId, type)
 
     suspend fun getReminderById(id: Long): MeasurementReminderEntity? = dao.getReminderById(id)
 
     suspend fun getEnabledReminders(): List<MeasurementReminderEntity> = dao.getEnabledReminders()
 
-    suspend fun addReminder(petId: Long, type: String, timeOfDay: String) {
-        val id = dao.insertReminder(MeasurementReminderEntity(petId = petId, type = type, timeOfDay = timeOfDay))
-        scheduler.schedule(MeasurementReminderEntity(id = id, petId = petId, type = type, timeOfDay = timeOfDay))
+    suspend fun addReminder(profileId: Long, type: String, timeOfDay: String) {
+        val id = dao.insertReminder(MeasurementReminderEntity(profileId = profileId, type = type, timeOfDay = timeOfDay))
+        scheduler.schedule(MeasurementReminderEntity(id = id, profileId = profileId, type = type, timeOfDay = timeOfDay))
     }
 
     suspend fun setReminderEnabled(reminder: MeasurementReminderEntity, enabled: Boolean) {

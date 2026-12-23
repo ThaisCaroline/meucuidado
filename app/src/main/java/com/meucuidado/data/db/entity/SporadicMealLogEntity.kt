@@ -5,25 +5,25 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Representa uma refeição extra (esporádica) que o pet comeu fora do plano alimentar.
+// Representa uma refeição extra (esporádica) que o perfil comeu fora do plano alimentar.
 // Ex: um petisco, uma sobra, algo dado fora do horário programado.
 // Diferente de MealLogEntity, não tem vínculo com nenhuma refeição do plano.
 @Entity(
     tableName = "sporadic_meal_logs",
 
-    // ForeignKey garante que se o pet for excluído, todos os logs dele
+    // ForeignKey garante que se o perfil for excluído, todos os logs dele
     // também são excluídos automaticamente (CASCADE)
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
-            parentColumns = ["id"],   // coluna na tabela "pets"
-            childColumns = ["petId"], // coluna nesta tabela
+            entity = ProfileEntity::class,
+            parentColumns = ["id"],   // coluna na tabela "perfis"
+            childColumns = ["profileId"], // coluna nesta tabela
             onDelete = ForeignKey.CASCADE
         )
     ],
 
-    // Index melhora a performance das consultas que filtram por petId
-    indices = [Index("petId")]
+    // Index melhora a performance das consultas que filtram por profileId
+    indices = [Index("profileId")]
 )
 data class SporadicMealLogEntity(
 
@@ -31,14 +31,14 @@ data class SporadicMealLogEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    // A qual pet este registro pertence
-    val petId: Long,
+    // A qual perfil este registro pertence
+    val profileId: Long,
 
-    // Descrição livre — o tutor pode escrever "petisco", "frango cozido", etc.
-    // É opcional (nullable) — o tutor pode registrar sem descrever
+    // Descrição livre — o usuário pode escrever "petisco", "frango cozido", etc.
+    // É opcional (nullable) — o usuário pode registrar sem descrever
     val description: String? = null,
 
-    // Valor numérico da quantidade — opcional (o tutor pode não saber o peso exato)
+    // Valor numérico da quantidade — opcional (o usuário pode não saber o peso exato)
     val amountGrams: Double? = null,
 
     // Unidade da quantidade: "g" (gramas) ou "ml" (mililitros)

@@ -21,13 +21,13 @@ class FeedingRepository @Inject constructor(
 
     // ─── Plano alimentar ────────────────────────────────────────────────────
 
-    // Retorna o plano ativo do pet como Flow — mantido para compatibilidade com ReportRepository
-    fun getActiveMealPlan(petId: Long): Flow<MealPlanEntity?> =
-        feedingDao.getActiveMealPlan(petId)
+    // Retorna o plano ativo do perfil como Flow — mantido para compatibilidade com ReportRepository
+    fun getActiveMealPlan(profileId: Long): Flow<MealPlanEntity?> =
+        feedingDao.getActiveMealPlan(profileId)
 
-    // Retorna todos os planos ativos do pet — suporta múltiplos planos simultâneos
-    fun getActiveMealPlans(petId: Long): Flow<List<MealPlanEntity>> =
-        feedingDao.getActiveMealPlans(petId)
+    // Retorna todos os planos ativos do perfil — suporta múltiplos planos simultâneos
+    fun getActiveMealPlans(profileId: Long): Flow<List<MealPlanEntity>> =
+        feedingDao.getActiveMealPlans(profileId)
 
     // Busca um plano específico pelo ID — usado ao editar um plano existente
     suspend fun getMealPlanById(planId: Long): MealPlanEntity? =
@@ -39,7 +39,7 @@ class FeedingRepository @Inject constructor(
     suspend fun setMealPlan(
         plan: MealPlanEntity,
         meals: List<MealEntity>,
-        petName: String,
+        profileName: String,
         planIdToReplace: Long? = null
     ) {
         val oldMeals = if (planIdToReplace != null)
@@ -70,11 +70,11 @@ class FeedingRepository @Inject constructor(
         }
 
         if (plan.reminderEnabled) {
-            newMeals.forEach { mealAlarmScheduler.scheduleMeal(it, petName, plan.isSuperReminder) }
+            newMeals.forEach { mealAlarmScheduler.scheduleMeal(it, profileName, plan.isSuperReminder) }
         }
     }
 
-    suspend fun deleteMealPlan(petId: Long, planId: Long) {
+    suspend fun deleteMealPlan(profileId: Long, planId: Long) {
         val oldMeals = feedingDao.getMealsForPlanOnce(planId)
         oldMeals.forEach { mealAlarmScheduler.cancelMeal(it.id) }
         feedingDao.deleteMealPlan(planId)
@@ -91,10 +91,10 @@ class FeedingRepository @Inject constructor(
     fun getMealsForPlan(planId: Long): Flow<List<MealEntity>> =
         feedingDao.getMealsForPlan(planId)
 
-    // Lista as refeições de todos os planos do pet — necessário no relatório para
+    // Lista as refeições de todos os planos do perfil — necessário no relatório para
     // resolver mealId de logs que referenciam planos anteriores já desativados
-    fun getAllMealsForPet(petId: Long): Flow<List<MealEntity>> =
-        feedingDao.getAllMealsForPet(petId)
+    fun getAllMealsForProfile(profileId: Long): Flow<List<MealEntity>> =
+        feedingDao.getAllMealsForProfile(profileId)
 
     // ─── Logs de refeição ───────────────────────────────────────────────────
 
@@ -107,15 +107,15 @@ class FeedingRepository @Inject constructor(
     suspend fun getLogForMealOnDateOnce(mealId: Long, date: Long): MealLogEntity? =
         feedingDao.getLogForMealOnDateOnce(mealId, date)
 
-    // Histórico de logs de um pet em um período — usado na tela de relatório
-    fun getLogsForPetInPeriod(
-        petId: Long,
+    // Histórico de logs de um perfil em um período — usado na tela de relatório
+    fun getLogsForProfileInPeriod(
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<MealLogEntity>> =
-        feedingDao.getLogsForPetInPeriod(petId, startDate, endDate)
+        feedingDao.getLogsForProfileInPeriod(profileId, startDate, endDate)
 
-    // Salva ou atualiza o registro de uma refeição (o que o pet comeu)
+    // Salva ou atualiza o registro de uma refeição (o que o perfil comeu)
     // O DAO usa OnConflictStrategy.REPLACE, então serve para insert e update
     suspend fun saveMealLog(log: MealLogEntity): Long =
         feedingDao.insertMealLog(log)
@@ -128,9 +128,9 @@ class FeedingRepository @Inject constructor(
 
     // ─── Refeições esporádicas ──────────────────────────────────────────────
 
-    // Busca os registros extras do pet em um dia específico
-    fun getSporadicLogsForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<List<SporadicMealLogEntity>> =
-        feedingDao.getSporadicLogsForDay(petId, dayStart, dayEnd)
+    // Busca os registros extras do perfil em um dia específico
+    fun getSporadicLogsForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<List<SporadicMealLogEntity>> =
+        feedingDao.getSporadicLogsForDay(profileId, dayStart, dayEnd)
 
     // Salva uma refeição esporádica (ex: petisco fora do plano)
     suspend fun saveSporadicLog(log: SporadicMealLogEntity): Long =
@@ -143,7 +143,7 @@ class FeedingRepository @Inject constructor(
     suspend fun deleteSporadicLog(id: Long) =
         feedingDao.deleteSporadicLog(id)
 
-    // Busca todos os registros esporádicos do pet em um período — para o relatório
-    suspend fun getSporadicLogsForPeriod(petId: Long, start: Long, end: Long): List<SporadicMealLogEntity> =
-        feedingDao.getSporadicLogsForPeriodOnce(petId, start, end)
+    // Busca todos os registros esporádicos do perfil em um período — para o relatório
+    suspend fun getSporadicLogsForPeriod(profileId: Long, start: Long, end: Long): List<SporadicMealLogEntity> =
+        feedingDao.getSporadicLogsForPeriodOnce(profileId, start, end)
 }

@@ -6,9 +6,9 @@ import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.R
-import com.meucuidado.data.db.entity.PetDocumentEntity
-import com.meucuidado.data.repository.PetDocumentRepository
-import com.meucuidado.domain.PetDocumentRules
+import com.meucuidado.data.db.entity.ProfileDocumentEntity
+import com.meucuidado.data.repository.ProfileDocumentRepository
+import com.meucuidado.domain.ProfileDocumentRules
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +30,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 // Filtros da busca. Datas são início do dia no horário local; o fim do período é o fim do dia "Até".
-data class PetDocumentsFilter(
+data class ProfileDocumentsFilter(
     val query: String = "",
     val fromDate: Long? = null,
     val toDate: Long? = null
@@ -39,13 +39,13 @@ data class PetDocumentsFilter(
 }
 
 // Documento da lista, com a indicação de que o arquivo PDF não existe mais no aparelho
-data class DocumentItem(val document: PetDocumentEntity, val fileMissing: Boolean)
+data class DocumentItem(val document: ProfileDocumentEntity, val fileMissing: Boolean)
 
-data class PetDocumentsUiState(
-    val filter: PetDocumentsFilter = PetDocumentsFilter(),
+data class ProfileDocumentsUiState(
+    val filter: ProfileDocumentsFilter = ProfileDocumentsFilter(),
     // Documentos que passam pelos filtros, do mais recente para o mais antigo
     val documents: List<DocumentItem> = emptyList(),
-    // Total de documentos do pet, sem filtro (para diferenciar "vazio" de "nada encontrado")
+    // Total de documentos do perfil, sem filtro (para diferenciar "vazio" de "nada encontrado")
     val totalCount: Int = 0,
     val isBusy: Boolean = false,
     // Mensagem já traduzida, mostrada uma vez e depois limpa
@@ -53,24 +53,24 @@ data class PetDocumentsUiState(
 )
 
 @HiltViewModel
-class PetDocumentsViewModel @Inject constructor(
+class ProfileDocumentsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val repository: PetDocumentRepository
+    private val repository: ProfileDocumentRepository
 ) : ViewModel() {
 
-    private val petId = MutableStateFlow(0L)
+    private val profileId = MutableStateFlow(0L)
     // Filtros ficam salvos entre aberturas do app, para não precisar montar a busca de novo
     private val prefs = context.getSharedPreferences("documents_prefs", Context.MODE_PRIVATE)
     private val filter = MutableStateFlow(loadFilter())
     private val status = MutableStateFlow(Status())
 
-    private fun loadFilter(): PetDocumentsFilter = PetDocumentsFilter(
+    private fun loadFilter(): ProfileDocumentsFilter = ProfileDocumentsFilter(
         query = prefs.getString(KEY_QUERY, "") ?: "",
         fromDate = prefs.getLong(KEY_FROM, NO_DATE).takeIf { it != NO_DATE },
         toDate = prefs.getLong(KEY_TO, NO_DATE).takeIf { it != NO_DATE }
     )
 
-    private fun saveFilter(f: PetDocumentsFilter) {
+    private fun saveFilter(f: ProfileDocumentsFilter) {
         prefs.edit()
             .putString(KEY_QUERY, f.query)
             .putLong(KEY_FROM, f.fromDate ?: NO_DATE)
@@ -78,7 +78,7 @@ class PetDocumentsViewModel @Inject constructor(
             .apply()
     }
 
-    private fun updateFilter(transform: (PetDocumentsFilter) -> PetDocumentsFilter) {
+    private fun updateFilter(transform: (ProfileDocumentsFilter) -> ProfileDocumentsFilter) {
         filter.update(transform)
         saveFilter(filter.value)
     }
@@ -86,33 +86,33 @@ class PetDocumentsViewModel @Inject constructor(
     private data class Status(val isBusy: Boolean = false, val message: String? = null)
 
     // Verifica no armazenamento se cada PDF ainda existe (fora da thread principal)
-    private val allDocuments: Flow<List<DocumentItem>> = petId
+    private val allDocuments: Flow<List<DocumentItem>> = profileId
         .filter { it != 0L }
-        .flatMapLatest { repository.observeForPet(it) }
+        .flatMapLatest { repository.observeForProfile(it) }
         .map { docs -> docs.map { DocumentItem(it, fileMissing = !File(it.filePath).exists()) } }
         .flowOn(Dispatchers.IO)
 
-    val uiState: StateFlow<PetDocumentsUiState> = combine(allDocuments, filter, status) { all, f, s ->
-        val toEnd = f.toDate?.let { PetDocumentRules.localEndOfDay(it) }
-        PetDocumentsUiState(
+    val uiState: StateFlow<ProfileDocumentsUiState> = combine(allDocuments, filter, status) { all, f, s ->
+        val toEnd = f.toDate?.let { ProfileDocumentRules.localEndOfDay(it) }
+        ProfileDocumentsUiState(
             filter = f,
             documents = all.filter {
-                PetDocumentRules.matches(it.document.title, it.document.documentDate, f.query, f.fromDate, toEnd)
+                ProfileDocumentRules.matches(it.document.title, it.document.documentDate, f.query, f.fromDate, toEnd)
             },
             totalCount = all.size,
             isBusy = s.isBusy,
             message = s.message
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PetDocumentsUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileDocumentsUiState())
 
-    fun setPetId(id: Long) {
-        petId.value = id
+    fun setProfileId(id: Long) {
+        profileId.value = id
     }
 
     fun onQueryChange(query: String) = updateFilter { it.copy(query = query) }
     fun onFromDateChange(date: Long?) = updateFilter { it.copy(fromDate = date) }
     fun onToDateChange(date: Long?) = updateFilter { it.copy(toDate = date) }
-    fun clearFilters() = updateFilter { PetDocumentsFilter() }
+    fun clearFilters() = updateFilter { ProfileDocumentsFilter() }
 
     private companion object {
         const val KEY_QUERY = "query"
@@ -123,7 +123,7 @@ class PetDocumentsViewModel @Inject constructor(
 
     fun clearMessage() = status.update { it.copy(message = null) }
 
-    fun uriFor(document: PetDocumentEntity): Uri = repository.uriFor(document)
+    fun uriFor(document: ProfileDocumentEntity): Uri = repository.uriFor(document)
 
     // Sugere o título pelo nome do arquivo, sem a extensão .pdf
     suspend fun suggestTitle(uri: Uri): String = withContext(Dispatchers.IO) {
@@ -141,27 +141,27 @@ class PetDocumentsViewModel @Inject constructor(
         viewModelScope.launch {
             status.update { it.copy(isBusy = true, message = null) }
             val error = try {
-                repository.addDocument(petId.value, uri, title, documentDate)
+                repository.addDocument(profileId.value, uri, title, documentDate)
                 null
-            } catch (e: PetDocumentRepository.PetDocumentException) {
+            } catch (e: ProfileDocumentRepository.ProfileDocumentException) {
                 when (e.reason) {
-                    PetDocumentRepository.Reason.NOT_PDF -> context.getString(R.string.docs_error_not_pdf)
-                    PetDocumentRepository.Reason.TOO_LARGE -> context.getString(R.string.docs_error_too_large)
-                    PetDocumentRepository.Reason.DUPLICATE -> context.getString(R.string.docs_error_duplicate)
-                    PetDocumentRepository.Reason.FAILED -> context.getString(R.string.docs_error_save)
+                    ProfileDocumentRepository.Reason.NOT_PDF -> context.getString(R.string.docs_error_not_pdf)
+                    ProfileDocumentRepository.Reason.TOO_LARGE -> context.getString(R.string.docs_error_too_large)
+                    ProfileDocumentRepository.Reason.DUPLICATE -> context.getString(R.string.docs_error_duplicate)
+                    ProfileDocumentRepository.Reason.FAILED -> context.getString(R.string.docs_error_save)
                 }
             }
             status.update { it.copy(isBusy = false, message = error) }
         }
     }
 
-    fun updateDocument(document: PetDocumentEntity, title: String, documentDate: Long) {
+    fun updateDocument(document: ProfileDocumentEntity, title: String, documentDate: Long) {
         viewModelScope.launch {
             val error = try {
                 repository.updateDocument(document, title, documentDate)
                 null
-            } catch (e: PetDocumentRepository.PetDocumentException) {
-                if (e.reason == PetDocumentRepository.Reason.DUPLICATE) {
+            } catch (e: ProfileDocumentRepository.ProfileDocumentException) {
+                if (e.reason == ProfileDocumentRepository.Reason.DUPLICATE) {
                     context.getString(R.string.docs_error_duplicate)
                 } else {
                     context.getString(R.string.docs_error_save)
@@ -173,7 +173,7 @@ class PetDocumentsViewModel @Inject constructor(
         }
     }
 
-    fun deleteDocument(document: PetDocumentEntity) {
+    fun deleteDocument(document: ProfileDocumentEntity) {
         viewModelScope.launch {
             val error = try {
                 repository.deleteDocument(document)
@@ -185,7 +185,7 @@ class PetDocumentsViewModel @Inject constructor(
         }
     }
 
-    fun saveCopy(document: PetDocumentEntity, target: Uri) {
+    fun saveCopy(document: ProfileDocumentEntity, target: Uri) {
         viewModelScope.launch {
             status.update { it.copy(isBusy = true, message = null) }
             val message = try {

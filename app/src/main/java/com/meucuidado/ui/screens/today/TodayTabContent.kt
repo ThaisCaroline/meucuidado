@@ -72,18 +72,18 @@ import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 
 @Composable
 fun TodayTabContent(
-    petId: Long,
+    profileId: Long,
     onOpenMeals: () -> Unit = {},
     onOpenWater: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    LaunchedEffect(profileId) { viewModel.load(profileId) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(petId, lifecycleOwner) {
+    DisposableEffect(profileId, lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.load(petId)
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.load(profileId)
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -125,7 +125,7 @@ fun TodayTabContent(
 
 
         // ── Medições de hoje (horários de "Lembretes para medir") ───────────────
-        TodayMeasurementsSection(petId = petId)
+        TodayMeasurementsSection(profileId = profileId)
 
         val measuresViewModel: TodayMeasurementsViewModel = hiltViewModel()
         var measuringMealGlucose by remember { mutableStateOf(false) }
@@ -135,7 +135,7 @@ fun TodayTabContent(
                 type = MeasurementType.GLUCOSE,
                 initialContext = GlucoseContext.AFTER_MEAL,
                 onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
-                    if (measuresViewModel.save(petId, MeasurementType.GLUCOSE, value, value2, pulse, ctx, notes, measuredAt)) {
+                    if (measuresViewModel.save(profileId, MeasurementType.GLUCOSE, value, value2, pulse, ctx, notes, measuredAt)) {
                         measuringMealGlucose = false
                     }
                 },
@@ -215,7 +215,7 @@ fun TodayTabContent(
         if (showSporadicDialog) {
             SporadicMealDialog(
                 onConfirm = { desc, amount, unit ->
-                    viewModel.addSporadicMeal(petId, desc, amount, unit)
+                    viewModel.addSporadicMeal(profileId, desc, amount, unit)
                     showSporadicDialog = false
                 },
                 onDismiss = { showSporadicDialog = false }
@@ -234,7 +234,7 @@ fun TodayTabContent(
         WaterCard(
             totalMl  = state.waterTotalMl,
             targetMl = state.waterTargetMl,
-            onAdd    = { ml -> viewModel.addWater(petId, ml) }
+            onAdd    = { ml -> viewModel.addWater(profileId, ml) }
         )
 
         FilledTonalButton(onClick = onOpenWater, modifier = Modifier.fillMaxWidth()) {

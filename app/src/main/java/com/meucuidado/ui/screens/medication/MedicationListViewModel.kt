@@ -21,9 +21,9 @@ class MedicationListViewModel @Inject constructor(
     private val medicationRepository: MedicationRepository
 ) : ViewModel() {
 
-    private val _petId = MutableStateFlow(-1L)
+    private val _profileId = MutableStateFlow(-1L)
 
-    val medications: StateFlow<List<MedicationEntity>> = _petId
+    val medications: StateFlow<List<MedicationEntity>> = _profileId
         .flatMapLatest { id ->
             if (id == -1L) emptyFlow()
             else medicationRepository.getActiveMedications(id)
@@ -34,8 +34,8 @@ class MedicationListViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    fun loadMedications(petId: Long) {
-        _petId.value = petId
+    fun loadMedications(profileId: Long) {
+        _profileId.value = profileId
     }
 
     fun deactivateMedication(medicationId: Long) {

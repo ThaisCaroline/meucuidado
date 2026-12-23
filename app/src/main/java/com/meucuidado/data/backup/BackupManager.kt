@@ -11,16 +11,16 @@ import com.meucuidado.data.db.dao.HealthPhotoDao
 import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
-import com.meucuidado.data.db.dao.PetDao
-import com.meucuidado.data.db.dao.PetDocumentDao
+import com.meucuidado.data.db.dao.ProfileDao
+import com.meucuidado.data.db.dao.ProfileDocumentDao
 import com.meucuidado.data.db.dao.VaccineDao
 import com.meucuidado.data.db.dao.WaterDao
 import com.meucuidado.data.db.entity.HealthPhotoEntity
-import com.meucuidado.data.db.entity.PetDocumentEntity
-import com.meucuidado.data.db.entity.PetEntity
+import com.meucuidado.data.db.entity.ProfileDocumentEntity
+import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.data.repository.VaccineRepository
 import com.meucuidado.data.repository.WaterRepository
-import com.meucuidado.domain.PetDocumentRules
+import com.meucuidado.domain.ProfileDocumentRules
 import com.meucuidado.notification.AlarmScheduler
 import com.meucuidado.notification.BirthdayAlarmScheduler
 import com.meucuidado.notification.MealAlarmScheduler
@@ -56,14 +56,14 @@ class BackupException(val reason: Reason, val detail: String = "") : IOException
 class BackupManager @Inject constructor(
     private val database: AppDatabase,
     private val backupRestoreDao: BackupRestoreDao,
-    private val petDao: PetDao,
+    private val profileDao: ProfileDao,
     private val medicationDao: MedicationDao,
     private val feedingDao: FeedingDao,
     private val waterDao: WaterDao,
     private val healthDao: HealthDao,
     private val healthPhotoDao: HealthPhotoDao,
     private val vaccineDao: VaccineDao,
-    private val petDocumentDao: PetDocumentDao,
+    private val profileDocumentDao: ProfileDocumentDao,
     private val measurementDao: MeasurementDao,
     private val historyDao: HistoryDao,
     private val measurementReminderScheduler: MeasurementReminderScheduler,
@@ -86,15 +86,15 @@ class BackupManager @Inject constructor(
         private const val MAX_DATA_JSON_BYTES = 150L * 1024 * 1024
         private const val DATA_JSON_NAME = "data.json"
         private const val BYTES_PER_HISTORY_ROW = 220L   // estimativa por linha (medições, doses, água...)
-        private const val MAX_TOTAL_BYTES = PetDocumentRules.BACKUP_LIMIT_BYTES  // 500 MB no total
+        private const val MAX_TOTAL_BYTES = ProfileDocumentRules.BACKUP_LIMIT_BYTES  // 500 MB no total
         private const val SPACE_MARGIN_BYTES = 50L * 1024 * 1024
     }
 
     // Tamanho do conteúdo que entraria no backup (fotos, PDFs e registros). A tela de backup usa para avisar o limite.
     suspend fun estimateBackupBytes(): Long = withContext(Dispatchers.IO) {
-        val photos = petDao.getAllOnce().mapNotNull { it.photoPath }.sumOf { sizeOf(it) }
+        val photos = profileDao.getAllOnce().mapNotNull { it.photoPath }.sumOf { sizeOf(it) }
         val healthPhotos = healthPhotoDao.getAllForBackup().sumOf { sizeOf(it.filePath) }
-        val documents = petDocumentDao.getAllForBackup().sumOf { sizeOf(it.filePath) }
+        val documents = profileDocumentDao.getAllForBackup().sumOf { sizeOf(it.filePath) }
         photos + healthPhotos + documents + historyDao.countHistoryRows() * BYTES_PER_HISTORY_ROW
     }
 
@@ -135,33 +135,33 @@ class BackupManager @Inject constructor(
         if (context.cacheDir.usableSpace < needed + SPACE_MARGIN_BYTES) {
             throw BackupException(
                 BackupException.Reason.NO_SPACE,
-                PetDocumentRules.formatMegabytes(needed + SPACE_MARGIN_BYTES)
+                ProfileDocumentRules.formatMegabytes(needed + SPACE_MARGIN_BYTES)
             )
         }
 
-        val pets = petDao.getAllOnce()
+        val profiles = profileDao.getAllOnce()
         val healthPhotos = healthPhotoDao.getAllForBackup().filter { File(it.filePath).exists() }
-        val documents = petDocumentDao.getAllForBackup().filter { File(it.filePath).exists() }
+        val documents = profileDocumentDao.getAllForBackup().filter { File(it.filePath).exists() }
 
-        pets.mapNotNull { it.photoPath }.forEach { requireEntrySize(it) }
+        profiles.mapNotNull { it.photoPath }.forEach { requireEntrySize(it) }
         healthPhotos.forEach { requireEntrySize(it.filePath) }
         documents.forEach { requireEntrySize(it.filePath) }
 
-        val petBackups = pets.map { pet ->
-            val photoFile = pet.photoPath?.let { path ->
+        val profileBackups = profiles.map { profile ->
+            val photoFile = profile.photoPath?.let { path ->
                 val src = File(path)
                 if (src.exists()) {
-                    val destName = "pet_${pet.id}_${src.name}"
+                    val destName = "profile_${profile.id}_${src.name}"
                     images += destName to src
                     destName
                 } else null
             }
-            PetBackup(
-                id = pet.id, name = pet.name, species = pet.species,
-                breed = pet.breed, birthDate = pet.birthDate, weightKg = pet.weightKg,
-                sex = pet.sex, isNeutered = pet.isNeutered,
-                clinicalStates = pet.clinicalStates,
-                photoFile = photoFile, createdAt = pet.createdAt, isSelf = pet.isSelf
+            ProfileBackup(
+                id = profile.id, name = profile.name, species = profile.species,
+                breed = profile.breed, birthDate = profile.birthDate, weightKg = profile.weightKg,
+                sex = profile.sex, isNeutered = profile.isNeutered,
+                clinicalStates = profile.clinicalStates,
+                photoFile = photoFile, createdAt = profile.createdAt, isSelf = profile.isSelf
             )
         }
 
@@ -170,7 +170,7 @@ class BackupManager @Inject constructor(
             val destName = "health_${hp.id}_${src.name}"
             images += destName to src
             HealthPhotoBackup(
-                id = hp.id, petId = hp.petId, entryDate = hp.entryDate,
+                id = hp.id, profileId = hp.profileId, entryDate = hp.entryDate,
                 imageFile = destName, caption = hp.caption
             )
         }
@@ -190,7 +190,7 @@ class BackupManager @Inject constructor(
 
             val backupData = BackupData(
                 exportedAt = timestamp,
-                pets = petBackups,
+                profiles = profileBackups,
                 medications = medicationDao.getAllForBackup(),
                 medicationLogs = medicationDao.getAllLogsForBackup(),
                 mealPlans = feedingDao.getAllMealPlansForBackup(),
@@ -205,9 +205,9 @@ class BackupManager @Inject constructor(
                 vaccines = vaccineDao.getAllForBackup(),
                 measurements = measurementDao.getAllForBackup(),
                 measurementReminders = measurementDao.getAllRemindersForBackup(),
-                petDocuments = writtenDocuments.map { doc ->
-                    PetDocumentBackup(
-                        id = doc.id, petId = doc.petId, title = doc.title,
+                profileDocuments = writtenDocuments.map { doc ->
+                    ProfileDocumentBackup(
+                        id = doc.id, profileId = doc.profileId, title = doc.title,
                         documentDate = doc.documentDate,
                         fileName = File(doc.filePath).name,
                         createdAt = doc.createdAt
@@ -302,46 +302,46 @@ class BackupManager @Inject constructor(
 
             // 1) Copia os arquivos para pastas do app. Os nomes são novos, então não sobrescrevem arquivos atuais.
             val newFiles = mutableListOf<File>()
-            val petPhotosDir = File(context.filesDir, "photos").also { it.mkdirs() }
-            val photoPathByPetId = mutableMapOf<Long, String>()
-            for (pet in backup.pets) {
-                val fileName = pet.photoFile ?: continue
+            val profilePhotosDir = File(context.filesDir, "photos").also { it.mkdirs() }
+            val photoPathByProfileId = mutableMapOf<Long, String>()
+            for (profile in backup.profiles) {
+                val fileName = profile.photoFile ?: continue
                 val src = File(tempDir, "images/$fileName")
                 if (!src.exists()) continue
-                val dest = File(petPhotosDir, fileName)
+                val dest = File(profilePhotosDir, fileName)
                 src.copyTo(dest, overwrite = true)
                 newFiles += dest
-                photoPathByPetId[pet.id] = dest.absolutePath
+                photoPathByProfileId[profile.id] = dest.absolutePath
             }
 
             val healthPhotoRows = mutableListOf<HealthPhotoEntity>()
             for (hp in backup.healthPhotos) {
                 val src = File(tempDir, "images/${hp.imageFile}")
                 if (!src.exists()) continue
-                val dir = File(context.filesDir, "health_photos/${hp.petId}").also { it.mkdirs() }
+                val dir = File(context.filesDir, "health_photos/${hp.profileId}").also { it.mkdirs() }
                 val dest = File(dir, hp.imageFile)
                 src.copyTo(dest, overwrite = true)
                 newFiles += dest
                 healthPhotoRows += HealthPhotoEntity(
-                    id = hp.id, petId = hp.petId, entryDate = hp.entryDate,
+                    id = hp.id, profileId = hp.profileId, entryDate = hp.entryDate,
                     filePath = dest.absolutePath, caption = hp.caption
                 )
             }
 
-            val documentRows = mutableListOf<PetDocumentEntity>()
+            val documentRows = mutableListOf<ProfileDocumentEntity>()
             var skippedDocuments = 0
-            for (doc in backup.petDocuments) {
+            for (doc in backup.profileDocuments) {
                 val src = File(tempDir, "documents/${doc.fileName}")
                 if (!src.exists()) {
                     skippedDocuments++
                     continue
                 }
-                val dir = File(context.filesDir, "documents/pet_${doc.petId}").also { it.mkdirs() }
+                val dir = File(context.filesDir, "documents/profile_${doc.profileId}").also { it.mkdirs() }
                 val dest = File(dir, doc.fileName)
                 src.copyTo(dest, overwrite = true)
                 newFiles += dest
-                documentRows += PetDocumentEntity(
-                    id = doc.id, petId = doc.petId, title = doc.title,
+                documentRows += ProfileDocumentEntity(
+                    id = doc.id, profileId = doc.profileId, title = doc.title,
                     documentDate = doc.documentDate, filePath = dest.absolutePath,
                     fileSizeBytes = dest.length(), createdAt = doc.createdAt
                 )
@@ -352,15 +352,15 @@ class BackupManager @Inject constructor(
                 database.withTransaction {
                     clearAllTables()
 
-                    // Ordem respeitando as chaves estrangeiras: pets primeiro, depois dependentes
-                    for (pet in backup.pets) {
-                        petDao.insert(
-                            PetEntity(
-                                id = pet.id, name = pet.name, species = pet.species,
-                                breed = pet.breed, birthDate = pet.birthDate, weightKg = pet.weightKg,
-                                sex = pet.sex, isNeutered = pet.isNeutered,
-                                clinicalStates = pet.clinicalStates,
-                                photoPath = photoPathByPetId[pet.id], createdAt = pet.createdAt, isSelf = pet.isSelf
+                    // Ordem respeitando as chaves estrangeiras: perfis primeiro, depois dependentes
+                    for (profile in backup.profiles) {
+                        profileDao.insert(
+                            ProfileEntity(
+                                id = profile.id, name = profile.name, species = profile.species,
+                                breed = profile.breed, birthDate = profile.birthDate, weightKg = profile.weightKg,
+                                sex = profile.sex, isNeutered = profile.isNeutered,
+                                clinicalStates = profile.clinicalStates,
+                                photoPath = photoPathByProfileId[profile.id], createdAt = profile.createdAt, isSelf = profile.isSelf
                             )
                         )
                     }
@@ -379,7 +379,7 @@ class BackupManager @Inject constructor(
                     for (vaccine in backup.vaccines) vaccineDao.insert(vaccine)
                     for (m in backup.measurements.orEmpty()) measurementDao.insert(m)
                     for (r in backup.measurementReminders.orEmpty()) measurementDao.insertReminder(r)
-                    for (row in documentRows) petDocumentDao.insert(row)
+                    for (row in documentRows) profileDocumentDao.insert(row)
                 }
             } catch (e: Exception) {
                 newFiles.forEach { it.delete() }
@@ -393,12 +393,12 @@ class BackupManager @Inject constructor(
 
             reagendarAlarmes(backup)
             for (r in backup.measurementReminders.orEmpty()) measurementReminderScheduler.schedule(r)
-            val petNameById = backup.pets.associate { it.id to it.name }
+            val profileNameById = backup.profiles.associate { it.id to it.name }
             for (vaccine in backup.vaccines) {
-                vaccineRepository.scheduleReminderFor(vaccine, petNameById[vaccine.petId] ?: "")
+                vaccineRepository.scheduleReminderFor(vaccine, profileNameById[vaccine.profileId] ?: "")
             }
             for (config in backup.waterConfigs) {
-                waterRepository.restoreReminder(config, petNameById[config.petId] ?: "")
+                waterRepository.restoreReminder(config, profileNameById[config.profileId] ?: "")
             }
 
             RestoreReport(skippedDocuments = skippedDocuments)
@@ -411,7 +411,7 @@ class BackupManager @Inject constructor(
     private suspend fun clearAllTables() {
         backupRestoreDao.deleteMeasurementReminders()
         backupRestoreDao.deleteMeasurements()
-        backupRestoreDao.deletePetDocuments()
+        backupRestoreDao.deleteProfileDocuments()
         backupRestoreDao.deleteVaccines()
         backupRestoreDao.deleteHealthPhotos()
         backupRestoreDao.deleteHealthEntries()
@@ -424,11 +424,11 @@ class BackupManager @Inject constructor(
         backupRestoreDao.deleteMealPlans()
         backupRestoreDao.deleteWaterLogs()
         backupRestoreDao.deleteWaterConfigs()
-        backupRestoreDao.deletePets()
+        backupRestoreDao.deleteProfiles()
     }
 
     private class CurrentData(
-        val petIds: List<Long>,
+        val profileIds: List<Long>,
         val medicationIds: List<Long>,
         val mealIds: List<Long>,
         val vaccineIds: List<Long>,
@@ -437,16 +437,16 @@ class BackupManager @Inject constructor(
     )
 
     private suspend fun snapshotCurrentData(): CurrentData {
-        val pets = petDao.getAllOnce()
+        val profiles = profileDao.getAllOnce()
         val healthPhotos = healthPhotoDao.getAllForBackup()
-        val documents = petDocumentDao.getAllForBackup()
+        val documents = profileDocumentDao.getAllForBackup()
         return CurrentData(
-            petIds = pets.map { it.id },
+            profileIds = profiles.map { it.id },
             medicationIds = medicationDao.getAllForBackup().map { it.id },
             mealIds = feedingDao.getAllMealsForBackup().map { it.id },
             vaccineIds = vaccineDao.getAllForBackup().map { it.id },
             measurementReminderIds = measurementDao.getAllRemindersForBackup().map { it.id },
-            files = pets.mapNotNull { it.photoPath }.map { File(it) } +
+            files = profiles.mapNotNull { it.photoPath }.map { File(it) } +
                 healthPhotos.map { File(it.filePath) } +
                 documents.map { File(it.filePath) }
         )
@@ -455,21 +455,21 @@ class BackupManager @Inject constructor(
     private fun cancelCurrentAlarms(current: CurrentData) {
         current.medicationIds.forEach { alarmScheduler.cancelMedication(it) }
         current.mealIds.forEach { mealAlarmScheduler.cancelMeal(it) }
-        current.petIds.forEach { birthdayAlarmScheduler.cancelBirthday(it) }
-        current.petIds.forEach { waterRepository.cancelWaterReminder(it) }
+        current.profileIds.forEach { birthdayAlarmScheduler.cancelBirthday(it) }
+        current.profileIds.forEach { waterRepository.cancelWaterReminder(it) }
         current.vaccineIds.forEach { vaccineRepository.cancelReminder(it) }
         current.measurementReminderIds.forEach { measurementReminderScheduler.cancel(it) }
     }
 
     private fun reagendarAlarmes(backup: BackupData) {
-        val petNameById = backup.pets.associate { it.id to it.name }
+        val profileNameById = backup.profiles.associate { it.id to it.name }
         val now = System.currentTimeMillis()
 
         for (med in backup.medications) {
             if (!med.isActive || !med.reminderEnabled) continue
             if (med.endDate != null && med.endDate < now) continue
-            val petName = petNameById[med.petId] ?: continue
-            alarmScheduler.scheduleMedication(med, petName)
+            val profileName = profileNameById[med.profileId] ?: continue
+            alarmScheduler.scheduleMedication(med, profileName)
         }
 
         val activePlanById = backup.mealPlans
@@ -477,19 +477,19 @@ class BackupManager @Inject constructor(
             .associateBy { it.id }
         for (meal in backup.meals) {
             val plan = activePlanById[meal.mealPlanId] ?: continue
-            val petName = petNameById[plan.petId] ?: continue
-            mealAlarmScheduler.scheduleMeal(meal, petName, plan.isSuperReminder)
+            val profileName = profileNameById[plan.profileId] ?: continue
+            mealAlarmScheduler.scheduleMeal(meal, profileName, plan.isSuperReminder)
         }
 
-        for (petBackup in backup.pets) {
-            if (petBackup.birthDate == null) continue
+        for (profileBackup in backup.profiles) {
+            if (profileBackup.birthDate == null) continue
             birthdayAlarmScheduler.scheduleBirthday(
-                PetEntity(
-                    id = petBackup.id, name = petBackup.name, species = petBackup.species,
-                    breed = petBackup.breed, birthDate = petBackup.birthDate,
-                    weightKg = petBackup.weightKg, sex = petBackup.sex,
-                    isNeutered = petBackup.isNeutered, clinicalStates = petBackup.clinicalStates,
-                    photoPath = null, createdAt = petBackup.createdAt, isSelf = petBackup.isSelf
+                ProfileEntity(
+                    id = profileBackup.id, name = profileBackup.name, species = profileBackup.species,
+                    breed = profileBackup.breed, birthDate = profileBackup.birthDate,
+                    weightKg = profileBackup.weightKg, sex = profileBackup.sex,
+                    isNeutered = profileBackup.isNeutered, clinicalStates = profileBackup.clinicalStates,
+                    photoPath = null, createdAt = profileBackup.createdAt, isSelf = profileBackup.isSelf
                 )
             )
         }

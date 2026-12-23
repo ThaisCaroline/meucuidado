@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 // Estado da aba de hidratação do dia
 data class WaterUiState(
-    val config: WaterConfigEntity? = null,      // configuração de água do pet
+    val config: WaterConfigEntity? = null,      // configuração de água do perfil
     val totalMlToday: Double = 0.0,             // total bebido hoje em ml
     val logsToday: List<WaterLogEntity> = emptyList(), // histórico de registros do dia
     val hydrationStatus: HydrationStatus = HydrationStatus.NO_RECORD,
@@ -40,7 +40,7 @@ class WaterViewModel @Inject constructor(
 
     // Carrega a configuração e os logs de hoje.
     // Chamado quando a aba "Água" é aberta no dashboard.
-    fun loadWaterData(petId: Long) {
+    fun loadWaterData(profileId: Long) {
         val dayStart = startOfDay() // pega o horário atual e zera horas/minutos/segundos/milissegundos — ou seja, retorna o timestamp da meia-noite de hoje (ex: 29/04/2026 00:00:00.000).
         val dayEnd   = dayStart + 86_400_000L - 1L //  86_400_000L - 1L 86_400_000 é o total de milissegundos em 24 horas (24h × 60min × 60s × 1000ms). Então dayEnd = meia-noite de hoje + 24h - 1ms = 29/04/2026 23:59:59.999. O -1L evita que pegue o primeiro milissegundo do dia seguinte.
         viewModelScope.launch {
@@ -48,9 +48,9 @@ class WaterViewModel @Inject constructor(
 
             // Combina config + total + lista de logs em um único estado reativo
             combine(
-                waterRepository.getWaterConfig(petId),
-                waterRepository.getTotalForDay(petId, dayStart, dayEnd),
-                waterRepository.getLogsForDay(petId, dayStart, dayEnd)
+                waterRepository.getWaterConfig(profileId),
+                waterRepository.getTotalForDay(profileId, dayStart, dayEnd),
+                waterRepository.getLogsForDay(profileId, dayStart, dayEnd)
             ) { config, totalMl, logs ->
                 val target = config?.dailyTargetMl ?: 0.0
                 WaterUiState(
@@ -68,12 +68,12 @@ class WaterViewModel @Inject constructor(
     }
 
     // Registra um consumo de água.
-    // amountMl = quanto o pet bebeu neste registro (ex: 150.0)
-    fun addWaterLog(petId: Long, amountMl: Double, notes: String = "") {
+    // amountMl = quanto o perfil bebeu neste registro (ex: 150.0)
+    fun addWaterLog(profileId: Long, amountMl: Double, notes: String = "") {
         if (amountMl <= 0) return
         viewModelScope.launch {
             val log = WaterLogEntity(
-                petId = petId,
+                profileId = profileId,
                 amountMl = amountMl,
                 notes = notes.ifBlank { null }
             )
@@ -81,7 +81,7 @@ class WaterViewModel @Inject constructor(
         }
     }
 
-    // Remove um registro incorreto (o tutor digitou o valor errado)
+    // Remove um registro incorreto (o usuário digitou o valor errado)
     fun deleteLog(logId: Long) {
         viewModelScope.launch {
             waterRepository.deleteWaterLog(logId)

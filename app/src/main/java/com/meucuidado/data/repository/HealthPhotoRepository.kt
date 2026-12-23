@@ -16,16 +16,16 @@ class HealthPhotoRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
 
-    fun observeForDay(petId: Long, date: Long): Flow<List<HealthPhotoEntity>> =
-        dao.observeForDay(petId, date)
+    fun observeForDay(profileId: Long, date: Long): Flow<List<HealthPhotoEntity>> =
+        dao.observeForDay(profileId, date)
 
-    suspend fun getForPeriod(petId: Long, start: Long, end: Long): List<HealthPhotoEntity> =
-        dao.getForPeriod(petId, start, end)
+    suspend fun getForPeriod(profileId: Long, start: Long, end: Long): List<HealthPhotoEntity> =
+        dao.getForPeriod(profileId, start, end)
 
-    suspend fun savePhoto(petId: Long, entryDate: Long, uri: Uri, caption: String = ""): HealthPhotoEntity {
-        val file = copyToInternalStorage(petId, uri)
+    suspend fun savePhoto(profileId: Long, entryDate: Long, uri: Uri, caption: String = ""): HealthPhotoEntity {
+        val file = copyToInternalStorage(profileId, uri)
         val entity = HealthPhotoEntity(
-            petId = petId,
+            profileId = profileId,
             entryDate = entryDate,
             filePath = file.absolutePath,
             caption = caption
@@ -39,8 +39,8 @@ class HealthPhotoRepository @Inject constructor(
         dao.delete(photo)
     }
 
-    private fun copyToInternalStorage(petId: Long, uri: Uri): File {
-        val dir = File(context.filesDir, "health_photos/$petId").also { it.mkdirs() }
+    private fun copyToInternalStorage(profileId: Long, uri: Uri): File {
+        val dir = File(context.filesDir, "health_photos/$profileId").also { it.mkdirs() }
         val file = File(dir, "${System.currentTimeMillis()}.jpg")
         context.contentResolver.openInputStream(uri)?.use { input ->
             file.outputStream().use { output -> input.copyTo(output) }

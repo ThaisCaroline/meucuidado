@@ -59,14 +59,14 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VaccineListScreen(
-    petId: Long,
+    profileId: Long,
     onNavigateBack: () -> Unit = {},
     embedded: Boolean = false,   // true = dentro da aba Lembretes (sem barra de título)
     onAddVaccine: () -> Unit,
     onEditVaccine: (Long) -> Unit,
     viewModel: VaccineListViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.setPetId(petId) }
+    LaunchedEffect(profileId) { viewModel.setProfileId(profileId) }
 
     val vaccines by viewModel.vaccines.collectAsStateWithLifecycle()
     var deleteTarget by remember { mutableStateOf<VaccineEntity?>(null) }

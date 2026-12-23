@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface VaccineDao {
 
-    @Query("SELECT * FROM vaccines WHERE petId = :petId ORDER BY administeredAt DESC, createdAt DESC")
-    fun getVaccinesForPet(petId: Long): Flow<List<VaccineEntity>>
+    @Query("SELECT * FROM vaccines WHERE profileId = :profileId ORDER BY administeredAt DESC, createdAt DESC")
+    fun getVaccinesForProfile(profileId: Long): Flow<List<VaccineEntity>>
 
     @Query("SELECT * FROM vaccines WHERE id = :id")
     fun getById(id: Long): Flow<VaccineEntity?>
@@ -23,13 +23,13 @@ interface VaccineDao {
         INNER JOIN (
             SELECT name, MAX(administeredAt) AS maxDate
             FROM vaccines
-            WHERE petId = :petId AND administeredAt IS NOT NULL
+            WHERE profileId = :profileId AND administeredAt IS NOT NULL
             GROUP BY name
         ) sub ON v.name = sub.name AND v.administeredAt = sub.maxDate
-        WHERE v.petId = :petId
+        WHERE v.profileId = :profileId
         ORDER BY v.type, v.name
     """)
-    suspend fun getLastDosesPerVaccine(petId: Long): List<VaccineEntity>
+    suspend fun getLastDosesPerVaccine(profileId: Long): List<VaccineEntity>
 
     @Query("SELECT * FROM vaccines")
     suspend fun getAllForBackup(): List<VaccineEntity>

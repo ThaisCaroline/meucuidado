@@ -59,12 +59,12 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VaccineFormScreen(
-    petId: Long,
+    profileId: Long,
     vaccineId: Long?,
     onNavigateBack: () -> Unit,
     viewModel: VaccineFormViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId, vaccineId) { viewModel.init(petId, vaccineId) }
+    LaunchedEffect(profileId, vaccineId) { viewModel.init(profileId, vaccineId) }
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

@@ -11,10 +11,10 @@ import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.entity.MeasurementEntity
 import com.meucuidado.data.db.entity.MeasurementReminderEntity
-import com.meucuidado.data.db.dao.PetDao
-import com.meucuidado.data.db.dao.PetDocumentDao
+import com.meucuidado.data.db.dao.ProfileDao
+import com.meucuidado.data.db.dao.ProfileDocumentDao
 import com.meucuidado.data.db.dao.VaccineDao
-import com.meucuidado.data.db.entity.PetDocumentEntity
+import com.meucuidado.data.db.entity.ProfileDocumentEntity
 import com.meucuidado.data.db.dao.WaterDao
 import com.meucuidado.data.db.entity.HealthEntryEntity
 import com.meucuidado.data.db.entity.MealEntity
@@ -22,7 +22,7 @@ import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
-import com.meucuidado.data.db.entity.PetEntity
+import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.data.db.entity.VaccineEntity
 import com.meucuidado.data.db.entity.WaterConfigEntity
 import com.meucuidado.data.db.entity.WaterLogEntity
@@ -42,7 +42,7 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
 //   Em produção deve ser true — deixamos false por simplicidade no desenvolvimento inicial.
 @Database(
     entities = [
-        PetEntity::class,
+        ProfileEntity::class,
         MedicationEntity::class,
         MedicationLogEntity::class,
         MealPlanEntity::class,
@@ -55,7 +55,7 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
         WeightRecordEntity::class,
         HealthPhotoEntity::class,
         VaccineEntity::class,
-        PetDocumentEntity::class,
+        ProfileDocumentEntity::class,
         MeasurementEntity::class,
         MeasurementReminderEntity::class
     ],
@@ -69,14 +69,14 @@ abstract class AppDatabase : RoomDatabase() {
     // Cada função abstrata aqui "entrega" o DAO correspondente.
     // O Room gera a implementação automaticamente.
     // Você pede o DAO, o Room devolve pronto para usar.
-    abstract fun petDao(): PetDao
+    abstract fun profileDao(): ProfileDao
     abstract fun medicationDao(): MedicationDao
     abstract fun feedingDao(): FeedingDao
     abstract fun waterDao(): WaterDao
     abstract fun healthDao(): HealthDao
     abstract fun healthPhotoDao(): HealthPhotoDao
     abstract fun vaccineDao(): VaccineDao
-    abstract fun petDocumentDao(): PetDocumentDao
+    abstract fun profileDocumentDao(): ProfileDocumentDao
     abstract fun measurementDao(): MeasurementDao
     abstract fun historyDao(): HistoryDao
     abstract fun backupRestoreDao(): BackupRestoreDao

@@ -20,24 +20,24 @@ class VaccineRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
 
-    fun getVaccinesForPet(petId: Long): Flow<List<VaccineEntity>> =
-        vaccineDao.getVaccinesForPet(petId)
+    fun getVaccinesForProfile(profileId: Long): Flow<List<VaccineEntity>> =
+        vaccineDao.getVaccinesForProfile(profileId)
 
     fun getById(id: Long): Flow<VaccineEntity?> = vaccineDao.getById(id)
 
-    suspend fun getLastDosesPerVaccine(petId: Long): List<VaccineEntity> =
-        vaccineDao.getLastDosesPerVaccine(petId)
+    suspend fun getLastDosesPerVaccine(profileId: Long): List<VaccineEntity> =
+        vaccineDao.getLastDosesPerVaccine(profileId)
 
-    suspend fun insert(vaccine: VaccineEntity, petName: String): Long {
+    suspend fun insert(vaccine: VaccineEntity, profileName: String): Long {
         val id = vaccineDao.insert(vaccine)
-        scheduleReminderIfNeeded(vaccine.copy(id = id), petName)
+        scheduleReminderIfNeeded(vaccine.copy(id = id), profileName)
         return id
     }
 
-    suspend fun update(vaccine: VaccineEntity, petName: String) {
+    suspend fun update(vaccine: VaccineEntity, profileName: String) {
         vaccineDao.update(vaccine)
         cancelReminder(vaccine.id)
-        scheduleReminderIfNeeded(vaccine, petName)
+        scheduleReminderIfNeeded(vaccine, profileName)
     }
 
     suspend fun delete(id: Long) {
@@ -46,11 +46,11 @@ class VaccineRepository @Inject constructor(
     }
 
     // Agenda os avisos de uma vacina (usado também na restauração de backup)
-    fun scheduleReminderFor(vaccine: VaccineEntity, petName: String) {
-        scheduleReminderIfNeeded(vaccine, petName)
+    fun scheduleReminderFor(vaccine: VaccineEntity, profileName: String) {
+        scheduleReminderIfNeeded(vaccine, profileName)
     }
 
-    private fun scheduleReminderIfNeeded(vaccine: VaccineEntity, petName: String) {
+    private fun scheduleReminderIfNeeded(vaccine: VaccineEntity, profileName: String) {
         val nextDue = vaccine.nextDueDate ?: return
         if (!vaccine.reminderEnabled) return
 
@@ -66,7 +66,7 @@ class VaccineRepository @Inject constructor(
                 VaccineReminderWorker.KEY_VACCINE_ID   to vaccine.id,
                 VaccineReminderWorker.KEY_VACCINE_NAME to vaccine.name,
                 VaccineReminderWorker.KEY_VACCINE_TYPE to vaccine.type,
-                VaccineReminderWorker.KEY_PET_NAME     to petName,
+                VaccineReminderWorker.KEY_PROFILE_NAME     to profileName,
                 VaccineReminderWorker.KEY_DAYS_BEFORE  to daysBefore
             )
 

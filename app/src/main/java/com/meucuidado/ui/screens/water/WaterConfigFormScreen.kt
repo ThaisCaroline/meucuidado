@@ -63,11 +63,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WaterConfigFormScreen(
-    petId: Long,
+    profileId: Long,
     onNavigateBack: () -> Unit,
     viewModel: WaterConfigFormViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    LaunchedEffect(profileId) { viewModel.load(profileId) }
 
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,7 +85,7 @@ fun WaterConfigFormScreen(
             text = { Text(stringResource(R.string.dialog_delete_water_config_msg)) },
             confirmButton = {
                 Button(
-                    onClick = { showDeleteDialog = false; viewModel.delete(petId) },
+                    onClick = { showDeleteDialog = false; viewModel.delete(profileId) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text(stringResource(R.string.action_delete)) }
             },
@@ -102,12 +102,12 @@ fun WaterConfigFormScreen(
         }
     }
 
-    val petName = state.petName.ifBlank { stringResource(R.string.loading) }
+    val profileName = state.profileName.ifBlank { stringResource(R.string.loading) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.water_config_title, petName)) },
+                title = { Text(stringResource(R.string.water_config_title, profileName)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
@@ -284,7 +284,7 @@ fun WaterConfigFormScreen(
             }
 
             Button(
-                onClick = { viewModel.save(petId) },
+                onClick = { viewModel.save(profileId) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isSaving
             ) {

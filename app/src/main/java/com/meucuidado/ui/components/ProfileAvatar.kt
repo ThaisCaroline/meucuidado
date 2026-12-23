@@ -20,13 +20,13 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import java.io.File
 
-// Exibe a foto do pet em um círculo.
+// Exibe a foto do perfil em um círculo.
 // Se não houver foto (photoPath == null), mostra um ícone de pata como placeholder.
-// Reutilizado no HomeScreen (lista de pets) e no PetDashboardScreen (cabeçalho).
+// Reutilizado no HomeScreen (lista de perfis) e no ProfileDashboardScreen (cabeçalho).
 @Composable
-fun PetAvatar(
+fun ProfileAvatar(
     photoPath: String?,
-    petName: String,
+    profileName: String,
     size: Dp = 48.dp,
     modifier: Modifier = Modifier
 ) {
@@ -44,7 +44,7 @@ fun PetAvatar(
             // ContentScale.Crop preenche o círculo sem distorção.
             AsyncImage(
                 model              = File(photoPath),
-                contentDescription = androidx.compose.ui.res.stringResource(com.meucuidado.R.string.audit_photo_of, petName),
+                contentDescription = androidx.compose.ui.res.stringResource(com.meucuidado.R.string.audit_photo_of, profileName),
                 contentScale       = ContentScale.Crop,
                 modifier           = Modifier.fillMaxSize()
             )

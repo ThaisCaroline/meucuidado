@@ -5,29 +5,29 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Registra cada vez que o tutor anota que o pet bebeu água
-// O tutor pode registrar várias vezes ao dia — o app soma tudo
+// Registra cada vez que o usuário anota que o perfil bebeu água
+// O usuário pode registrar várias vezes ao dia — o app soma tudo
 // para comparar com a meta diária
 @Entity(
     tableName = "water_logs",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class WaterLogEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
-    // Momento exato em que o tutor registrou (timestamp completo)
+    // Momento exato em que o usuário registrou (timestamp completo)
     // Diferente do MealLogEntity que guarda só a data —
     // aqui guardamos hora também para exibir "bebeu às 10h, às 14h..."
     val registeredAt: Long = System.currentTimeMillis(),

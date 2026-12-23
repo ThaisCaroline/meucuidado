@@ -57,12 +57,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MealPlanFormScreen(
-    petId: Long,
+    profileId: Long,
     planId: Long?,
     onNavigateBack: () -> Unit,
     viewModel: MealPlanFormViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId, planId) { viewModel.loadPlan(petId, planId) }
+    LaunchedEffect(profileId, planId) { viewModel.loadPlan(profileId, planId) }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -101,14 +101,14 @@ fun MealPlanFormScreen(
                 TextButton(onClick = {
                     showNotifDialog = false
                     viewModel.setReminderOptions(reminderEnabled = true, isSuperReminder = dialogSuperReminder)
-                    viewModel.savePlan(petId, state.petName)
+                    viewModel.savePlan(profileId, state.profileName)
                 }) { Text(stringResource(R.string.meal_plan_notif_enable)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showNotifDialog = false
                     viewModel.setReminderOptions(reminderEnabled = false, isSuperReminder = false)
-                    viewModel.savePlan(petId, state.petName)
+                    viewModel.savePlan(profileId, state.profileName)
                 }) { Text(stringResource(R.string.meal_plan_notif_skip)) }
             }
         )
@@ -125,13 +125,13 @@ fun MealPlanFormScreen(
         }
     }
 
-    val petName   = state.petName.ifBlank { stringResource(R.string.loading) }
+    val profileName   = state.profileName.ifBlank { stringResource(R.string.loading) }
     val isEditing = state.editingPlanId != null
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (isEditing) R.string.meal_plan_edit_title else R.string.meal_plan_new_title, petName)) },
+                title = { Text(stringResource(if (isEditing) R.string.meal_plan_edit_title else R.string.meal_plan_new_title, profileName)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))

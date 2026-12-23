@@ -110,21 +110,21 @@ fun ManageDataScreen(
             )
 
             // Só faz sentido escolher perfil quando há mais de um
-            if (state.pets.size > 1) {
+            if (state.profiles.size > 1) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     FilterChip(
-                        selected = state.selectedPetId == null,
-                        onClick = { viewModel.selectPet(null) },
+                        selected = state.selectedProfileId == null,
+                        onClick = { viewModel.selectProfile(null) },
                         label = { Text(stringResource(R.string.manage_all_profiles)) }
                     )
-                    state.pets.forEach { pet ->
+                    state.profiles.forEach { profile ->
                         FilterChip(
-                            selected = state.selectedPetId == pet.id,
-                            onClick = { viewModel.selectPet(pet.id) },
-                            label = { Text(pet.name, maxLines = 1) }
+                            selected = state.selectedProfileId == profile.id,
+                            onClick = { viewModel.selectProfile(profile.id) },
+                            label = { Text(profile.name, maxLines = 1) }
                         )
                     }
                 }

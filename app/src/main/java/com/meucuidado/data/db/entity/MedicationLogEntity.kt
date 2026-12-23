@@ -31,8 +31,8 @@ data class MedicationLogEntity(
     // Ex: hoje às 20:00 = 1745614800000
     val scheduledAt: Long,
 
-    // Horário em que o tutor registrou a ação — pode ser diferente do programado
-    // Nullable: preenchido só quando o tutor registrar algo
+    // Horário em que o usuário registrou a ação — pode ser diferente do programado
+    // Nullable: preenchido só quando o usuário registrar algo
     val registeredAt: Long? = null,
 
     // O que aconteceu com a dose:

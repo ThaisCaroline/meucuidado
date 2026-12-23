@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.repository.MedicationRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +43,7 @@ data class MedicationFormState(
 class MedicationFormViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val medicationRepository: MedicationRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -137,7 +137,7 @@ class MedicationFormViewModel @Inject constructor(
         }
     }
 
-    // Insere ':' automaticamente conforme o tutor digita.
+    // Insere ':' automaticamente conforme o usuário digita.
     // Hora com um algarismo (ex: 3-9): "8" → "8", "83" → "8:3", "830" → "8:30"
     // Hora com dois algarismos (ex: 0-2): "08" → "08:", "083" → "08:3", "0830" → "08:30"
     private fun autoFormatTime(raw: String): String {
@@ -202,7 +202,7 @@ class MedicationFormViewModel @Inject constructor(
         }
     }
 
-    fun saveMedication(petId: Long, existingMedicationId: Long? = null) {
+    fun saveMedication(profileId: Long, existingMedicationId: Long? = null) {
         // Normaliza horários incompletos antes de validar: "8" → "8:00", "08:" → "08:00"
         _uiState.update { s ->
             s.copy(
@@ -265,8 +265,8 @@ class MedicationFormViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            // Busca o nome do pet para personalizar a notificação
-            val petName = petRepository.getPetById(petId).first()?.name ?: context.getString(com.meucuidado.R.string.form_med_default_pet_name)
+            // Busca o nome do perfil para personalizar a notificação
+            val profileName = profileRepository.getProfileById(profileId).first()?.name ?: context.getString(com.meucuidado.R.string.form_med_default_profile_name)
 
             val startDate = if (state.frequencyType == "INTERVAL" && state.intervalStartTime.isNotBlank()) {
                 val parts = state.intervalStartTime.split(":")
@@ -287,7 +287,7 @@ class MedicationFormViewModel @Inject constructor(
 
             val medication = MedicationEntity(
                 id = existingMedicationId ?: 0L,
-                petId = petId,
+                profileId = profileId,
                 name = state.name.trim(),
                 form = state.form,
                 dose = state.dose.trim(),
@@ -308,9 +308,9 @@ class MedicationFormViewModel @Inject constructor(
             )
 
             if (existingMedicationId != null) {
-                medicationRepository.updateMedication(medication, petName)
+                medicationRepository.updateMedication(medication, profileName)
             } else {
-                medicationRepository.insertMedication(medication, petName)
+                medicationRepository.insertMedication(medication, profileName)
             }
 
             _uiState.update { it.copy(isLoading = false, isSaved = true) }

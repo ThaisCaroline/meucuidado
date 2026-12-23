@@ -5,27 +5,27 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Entrada do diário de saúde — o tutor registra como o pet está
+// Entrada do diário de saúde — o usuário registra como o perfil está
 // Todos os campos de observação são opcionais (nullable)
-// porque o tutor não precisa preencher tudo em toda entrada
+// porque o usuário não precisa preencher tudo em toda entrada
 @Entity(
     tableName = "health_entries",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class HealthEntryEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
     // Data e hora do registro
     val registeredAt: Long = System.currentTimeMillis(),
@@ -62,13 +62,13 @@ data class HealthEntryEntity(
     // "IMMOBILE" = não está se movendo
     val mobility: String? = null,
 
-    // Sinais de dor (comportamentais — o tutor não mede, apenas observa):
+    // Sinais de dor (comportamentais — o usuário não mede, apenas observa):
     // "NONE"     = não aparenta dor
     // "APPARENT" = parece estar com dor (geme, se lambe em excesso, postura encurvada)
     // "EVIDENT"  = demonstra dor claramente
     val painSigns: String? = null,
 
-    // Campo livre para o tutor descrever qualquer observação não coberta acima
+    // Campo livre para o usuário descrever qualquer observação não coberta acima
     // Ex: "dormiu o dia todo", "não quer brincar", "latiu quando toquei na barriga"
     val observations: String? = null,
 

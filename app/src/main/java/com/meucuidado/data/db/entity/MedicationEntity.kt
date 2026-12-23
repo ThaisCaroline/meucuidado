@@ -5,36 +5,36 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// ForeignKey conecta esta tabela à tabela "pets"
-// É o equivalente no banco de dados à relação "um pet tem vários medicamentos"
+// ForeignKey conecta esta tabela à tabela "perfis"
+// É o equivalente no banco de dados à relação "um perfil tem vários medicamentos"
 //
-// onDelete = CASCADE significa: se o pet for deletado,
+// onDelete = CASCADE significa: se o perfil for deletado,
 // todos os seus medicamentos são deletados automaticamente também.
 // Evita "lixo" no banco — medicamentos sem dono.
 @Entity(
     tableName = "medications",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,       // tabela pai
+            entity = ProfileEntity::class,       // tabela pai
             parentColumns = ["id"],           // coluna na tabela pai
-            childColumns = ["petId"],         // coluna nesta tabela que aponta para o pai
-            onDelete = ForeignKey.CASCADE     // deleta junto quando o pet for removido
+            childColumns = ["profileId"],         // coluna nesta tabela que aponta para o pai
+            onDelete = ForeignKey.CASCADE     // deleta junto quando o perfil for removido
         )
     ],
-    // Index melhora a performance das consultas por petId
-    // Sem index, o banco leria TODOS os medicamentos para encontrar os do pet certo
+    // Index melhora a performance das consultas por profileId
+    // Sem index, o banco leria TODOS os medicamentos para encontrar os do perfil certo
     // Com index, ele vai direto — como um índice de livro
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class MedicationEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    // ID do pet dono deste medicamento — conectado via ForeignKey acima
-    val petId: Long,
+    // ID do perfil dono deste medicamento — conectado via ForeignKey acima
+    val profileId: Long,
 
-    // Nome do medicamento — o tutor digita exatamente como está na receita
+    // Nome do medicamento — o usuário digita exatamente como está na receita
     // Ex: "Amoxicilina", "Prednisolona"
     val name: String,
 
@@ -83,7 +83,7 @@ data class MedicationEntity(
     // Ex: "Esconder na comida", "Amarga — usar seringa"
     val guidelineDetail: String? = null,
 
-    // Observações livres do tutor sobre este medicamento
+    // Observações livres do usuário sobre este medicamento
     val observations: String? = null,
 
     // Se false, o medicamento foi encerrado (tratamento concluído ou cancelado)

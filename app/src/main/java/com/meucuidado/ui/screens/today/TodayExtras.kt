@@ -82,16 +82,16 @@ class TodayMeasurementsViewModel @Inject constructor(
         const val LEAD_MS = 90 * 60_000L
     }
 
-    fun load(petId: Long) {
-        if (loadedFor == petId) return
-        loadedFor = petId
+    fun load(profileId: Long) {
+        if (loadedFor == profileId) return
+        loadedFor = profileId
         val cal = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
         val start = cal.timeInMillis
         val end = start + 24 * 3_600_000L - 1
         viewModelScope.launch {
-            combine(repository.getEnabledRemindersFor(petId), repository.getForRange(petId, start, end)) { reminders, measures ->
+            combine(repository.getEnabledRemindersFor(profileId), repository.getForRange(profileId, start, end)) { reminders, measures ->
                 val used = mutableSetOf<Long>()
                 val sorted = reminders.sortedBy { it.timeOfDay }
                 // 1) Medições registradas pelo cartão do horário (vínculo direto)
@@ -114,14 +114,14 @@ class TodayMeasurementsViewModel @Inject constructor(
         }
     }
 
-    fun save(petId: Long, type: MeasurementType, value: Int?, value2: Int?, pulse: Int?, ctx: GlucoseContext, notes: String, measuredAt: Long, reminderId: Long? = null): Boolean {
+    fun save(profileId: Long, type: MeasurementType, value: Int?, value2: Int?, pulse: Int?, ctx: GlucoseContext, notes: String, measuredAt: Long, reminderId: Long? = null): Boolean {
         if (!MeasurementRules.isValid(type, value, value2, pulse)) return false
         if (measuredAt > System.currentTimeMillis() + 60_000L) return false
         val isToday = utcDayOf(measuredAt) == utcDayOf(System.currentTimeMillis())
         viewModelScope.launch {
             repository.save(
                 MeasurementEntity(
-                    petId = petId, type = type.code, measuredAt = measuredAt, reminderId = reminderId.takeIf { isToday },
+                    profileId = profileId, type = type.code, measuredAt = measuredAt, reminderId = reminderId.takeIf { isToday },
                     value = value!!,
                     value2 = if (type == MeasurementType.PRESSURE) value2 else null,
                     pulse = if (type == MeasurementType.PRESSURE) pulse else null,
@@ -137,8 +137,8 @@ class TodayMeasurementsViewModel @Inject constructor(
 }
 
 @Composable
-fun TodayMeasurementsSection(petId: Long, viewModel: TodayMeasurementsViewModel = hiltViewModel()) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+fun TodayMeasurementsSection(profileId: Long, viewModel: TodayMeasurementsViewModel = hiltViewModel()) {
+    LaunchedEffect(profileId) { viewModel.load(profileId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-BR")) }
@@ -247,7 +247,7 @@ fun TodayMeasurementsSection(petId: Long, viewModel: TodayMeasurementsViewModel 
         AddMeasurementDialog(
             type = type,
             onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
-                if (viewModel.save(petId, type, value, value2, pulse, ctx, notes, measuredAt, dialogReminderId)) dialogType = null
+                if (viewModel.save(profileId, type, value, value2, pulse, ctx, notes, measuredAt, dialogReminderId)) dialogType = null
             },
             onDismiss = { dialogType = null }
         )

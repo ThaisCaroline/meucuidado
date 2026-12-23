@@ -18,17 +18,17 @@ interface FeedingDao {
 
     // ─── Plano alimentar ────────────────────────────────────────────
 
-    // Busca o plano alimentar ativo do pet
+    // Busca o plano alimentar ativo do perfil
     // LIMIT 1 garante que retornamos no máximo um resultado
-    @Query("SELECT * FROM meal_plans WHERE petId = :petId AND isActive = 1 LIMIT 1")
-    fun getActiveMealPlan(petId: Long): Flow<MealPlanEntity?>
+    @Query("SELECT * FROM meal_plans WHERE profileId = :profileId AND isActive = 1 LIMIT 1")
+    fun getActiveMealPlan(profileId: Long): Flow<MealPlanEntity?>
 
-    // Busca todos os planos ativos do pet — suporta múltiplos planos simultâneos
-    @Query("SELECT * FROM meal_plans WHERE petId = :petId AND isActive = 1 ORDER BY createdAt ASC")
-    fun getActiveMealPlans(petId: Long): Flow<List<MealPlanEntity>>
+    // Busca todos os planos ativos do perfil — suporta múltiplos planos simultâneos
+    @Query("SELECT * FROM meal_plans WHERE profileId = :profileId AND isActive = 1 ORDER BY createdAt ASC")
+    fun getActiveMealPlans(profileId: Long): Flow<List<MealPlanEntity>>
 
-    @Query("SELECT * FROM meal_plans WHERE petId = :petId AND isActive = 1 ORDER BY createdAt ASC")
-    suspend fun getActiveMealPlansOnce(petId: Long): List<MealPlanEntity>
+    @Query("SELECT * FROM meal_plans WHERE profileId = :profileId AND isActive = 1 ORDER BY createdAt ASC")
+    suspend fun getActiveMealPlansOnce(profileId: Long): List<MealPlanEntity>
 
     @Query("SELECT * FROM meal_plans WHERE id = :planId LIMIT 1")
     suspend fun getMealPlanById(planId: Long): MealPlanEntity?
@@ -51,9 +51,9 @@ interface FeedingDao {
     @Update
     suspend fun updateMealPlan(plan: MealPlanEntity)
 
-    // Desativa todos os planos do pet de uma vez — usado no fluxo de exclusão
-    @Query("UPDATE meal_plans SET isActive = 0 WHERE petId = :petId")
-    suspend fun deactivateAllMealPlans(petId: Long)
+    // Desativa todos os planos do perfil de uma vez — usado no fluxo de exclusão
+    @Query("UPDATE meal_plans SET isActive = 0 WHERE profileId = :profileId")
+    suspend fun deactivateAllMealPlans(profileId: Long)
 
     // Desativa um plano específico — usado ao editar um dos planos ativos
     @Query("UPDATE meal_plans SET isActive = 0 WHERE id = :planId")
@@ -65,8 +65,8 @@ interface FeedingDao {
     // ─── Refeições ──────────────────────────────────────────────────
 
     // Versão suspend (não-Flow) — usada em operações de escrita como setMealPlan
-    @Query("SELECT * FROM meal_plans WHERE petId = :petId AND isActive = 1 LIMIT 1")
-    suspend fun getActiveMealPlanOnce(petId: Long): MealPlanEntity?
+    @Query("SELECT * FROM meal_plans WHERE profileId = :profileId AND isActive = 1 LIMIT 1")
+    suspend fun getActiveMealPlanOnce(profileId: Long): MealPlanEntity?
 
     // Busca uma refeição pelo ID, mas só se o plano dela ainda estiver ativo.
     // Retorna null se o plano foi substituído — evita reagendar refeições de planos antigos.
@@ -90,15 +90,15 @@ interface FeedingDao {
     @Query("UPDATE meal_logs SET mealId = :newMealId WHERE mealId = :oldMealId")
     suspend fun reassignMealLogs(oldMealId: Long, newMealId: Long)
 
-    // Busca todas as refeições de todos os planos do pet — usado no relatório para
+    // Busca todas as refeições de todos os planos do perfil — usado no relatório para
     // resolver mealId de logs que pertencem a planos anteriores (já desativados)
     @Query("""
         SELECT meals.* FROM meals
         INNER JOIN meal_plans ON meals.mealPlanId = meal_plans.id
-        WHERE meal_plans.petId = :petId
+        WHERE meal_plans.profileId = :profileId
         ORDER BY meals.timeOfDay ASC
     """)
-    fun getAllMealsForPet(petId: Long): Flow<List<MealEntity>>
+    fun getAllMealsForProfile(profileId: Long): Flow<List<MealEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMeal(meal: MealEntity): Long
@@ -106,7 +106,7 @@ interface FeedingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMeals(meals: List<MealEntity>)
 
-    // Remove todas as refeições de um plano — usado quando o tutor reconfigura o horário
+    // Remove todas as refeições de um plano — usado quando o usuário reconfigura o horário
     @Query("DELETE FROM meals WHERE mealPlanId = :planId")
     suspend fun deleteMealsForPlan(planId: Long)
 
@@ -121,17 +121,17 @@ interface FeedingDao {
     @Query("SELECT * FROM meal_logs WHERE mealId = :mealId AND date = :date LIMIT 1")
     suspend fun getLogForMealOnDateOnce(mealId: Long, date: Long): MealLogEntity?
 
-    // Busca todos os logs de um pet em um período — para o relatório
+    // Busca todos os logs de um perfil em um período — para o relatório
     @Query("""
         SELECT ml.* FROM meal_logs ml
         INNER JOIN meals m ON ml.mealId = m.id
         INNER JOIN meal_plans mp ON m.mealPlanId = mp.id
-        WHERE mp.petId = :petId
+        WHERE mp.profileId = :profileId
         AND ml.date BETWEEN :startDate AND :endDate
         ORDER BY ml.date ASC
     """)
-    fun getLogsForPetInPeriod(
-        petId: Long,
+    fun getLogsForProfileInPeriod(
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<MealLogEntity>>
@@ -147,9 +147,9 @@ interface FeedingDao {
 
     // ─── Refeições esporádicas ──────────────────────────────────────
 
-    // Busca os registros extras do pet em um dia específico
-    @Query("SELECT * FROM sporadic_meal_logs WHERE petId = :petId AND registeredAt BETWEEN :dayStart AND :dayEnd ORDER BY registeredAt ASC")
-    fun getSporadicLogsForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<List<SporadicMealLogEntity>>
+    // Busca os registros extras do perfil em um dia específico
+    @Query("SELECT * FROM sporadic_meal_logs WHERE profileId = :profileId AND registeredAt BETWEEN :dayStart AND :dayEnd ORDER BY registeredAt ASC")
+    fun getSporadicLogsForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<List<SporadicMealLogEntity>>
 
     // Insere um registro de refeição esporádica
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -162,7 +162,7 @@ interface FeedingDao {
     @Query("DELETE FROM sporadic_meal_logs WHERE id = :id")
     suspend fun deleteSporadicLog(id: Long)
 
-    // Busca todos os registros esporádicos do pet em um período — para o relatório
-    @Query("SELECT * FROM sporadic_meal_logs WHERE petId = :petId AND registeredAt BETWEEN :start AND :end ORDER BY registeredAt ASC")
-    suspend fun getSporadicLogsForPeriodOnce(petId: Long, start: Long, end: Long): List<SporadicMealLogEntity>
+    // Busca todos os registros esporádicos do perfil em um período — para o relatório
+    @Query("SELECT * FROM sporadic_meal_logs WHERE profileId = :profileId AND registeredAt BETWEEN :start AND :end ORDER BY registeredAt ASC")
+    suspend fun getSporadicLogsForPeriodOnce(profileId: Long, start: Long, end: Long): List<SporadicMealLogEntity>
 }

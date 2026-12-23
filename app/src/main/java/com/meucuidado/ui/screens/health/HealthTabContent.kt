@@ -58,7 +58,7 @@ private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguage
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HealthTabContent(
-    petId: Long,
+    profileId: Long,
     onNewEntry: () -> Unit,
     onEditEntry: (Long) -> Unit,
     onWeightHistory: () -> Unit,
@@ -67,7 +67,7 @@ fun HealthTabContent(
     modifier: Modifier = Modifier,
     viewModel: HealthViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.loadHealthData(petId) }
+    LaunchedEffect(profileId) { viewModel.loadHealthData(profileId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     if (state.isLoading) {

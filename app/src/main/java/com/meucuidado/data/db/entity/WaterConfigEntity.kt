@@ -5,34 +5,34 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Configuração de hidratação do pet
+// Configuração de hidratação do perfil
 // Define a meta diária de água e a frequência dos lembretes
-// Cada pet tem uma configuração ativa
+// Cada perfil tem uma configuração ativa
 @Entity(
     tableName = "water_configs",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
 data class WaterConfigEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
     // Meta diária de água em mililitros
-    // Calculada pelo app (40-60ml/kg) mas pode ser sobrescrita pelo tutor
+    // Calculada pelo app (40-60ml/kg) mas pode ser sobrescrita pelo usuário
     // conforme orientação do veterinário
     val dailyTargetMl: Double,
 
-    // A cada quantas horas o app lembra o tutor de oferecer água
+    // A cada quantas horas o app lembra o usuário de oferecer água
     // Ex: 3 = lembrete a cada 3 horas
     val reminderIntervalHours: Int = 3,
 

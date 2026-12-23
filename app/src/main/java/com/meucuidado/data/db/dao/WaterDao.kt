@@ -14,9 +14,9 @@ interface WaterDao {
 
     // ─── Configuração de hidratação ─────────────────────────────────
 
-    // Busca a configuração de água do pet
-    @Query("SELECT * FROM water_configs WHERE petId = :petId LIMIT 1")
-    fun getWaterConfig(petId: Long): Flow<WaterConfigEntity?>
+    // Busca a configuração de água do perfil
+    @Query("SELECT * FROM water_configs WHERE profileId = :profileId LIMIT 1")
+    fun getWaterConfig(profileId: Long): Flow<WaterConfigEntity?>
 
     @Query("SELECT * FROM water_configs")
     suspend fun getAllConfigsForBackup(): List<WaterConfigEntity>
@@ -30,40 +30,40 @@ interface WaterDao {
     @Update
     suspend fun updateWaterConfig(config: WaterConfigEntity)
 
-    @Query("DELETE FROM water_configs WHERE petId = :petId")
-    suspend fun deleteWaterConfig(petId: Long)
+    @Query("DELETE FROM water_configs WHERE profileId = :profileId")
+    suspend fun deleteWaterConfig(profileId: Long)
 
     // ─── Registros de ingestão ──────────────────────────────────────
 
-    // Busca todos os registros de água de um pet em um dia específico
+    // Busca todos os registros de água de um perfil em um dia específico
     // :dayStart e :dayEnd são os timestamps de meia-noite e 23:59:59 do dia
     // Soma desses registros = total bebido no dia
     @Query("""
         SELECT * FROM water_logs
-        WHERE petId = :petId
+        WHERE profileId = :profileId
         AND registeredAt BETWEEN :dayStart AND :dayEnd
         ORDER BY registeredAt ASC
     """)
-    fun getLogsForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<List<WaterLogEntity>>
+    fun getLogsForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<List<WaterLogEntity>>
 
     // Total de água em ml bebida em um dia — direto do banco, sem precisar somar no código
     // SUM() é uma função SQL que soma todos os valores de uma coluna
     // COALESCE transforma null em 0.0 caso não haja registros no dia
     @Query("""
         SELECT COALESCE(SUM(amountMl), 0.0) FROM water_logs
-        WHERE petId = :petId
+        WHERE profileId = :profileId
         AND registeredAt BETWEEN :dayStart AND :dayEnd
     """)
-    fun getTotalForDay(petId: Long, dayStart: Long, dayEnd: Long): Flow<Double>
+    fun getTotalForDay(profileId: Long, dayStart: Long, dayEnd: Long): Flow<Double>
 
     // Busca registros de um período para o relatório
     @Query("""
         SELECT * FROM water_logs
-        WHERE petId = :petId
+        WHERE profileId = :profileId
         AND registeredAt BETWEEN :startDate AND :endDate
         ORDER BY registeredAt ASC
     """)
-    fun getLogsForPeriod(petId: Long, startDate: Long, endDate: Long): Flow<List<WaterLogEntity>>
+    fun getLogsForPeriod(profileId: Long, startDate: Long, endDate: Long): Flow<List<WaterLogEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLog(log: WaterLogEntity): Long
@@ -71,12 +71,12 @@ interface WaterDao {
     @Update
     suspend fun updateLog(log: WaterLogEntity)
 
-    // Remove um registro específico — caso o tutor tenha digitado errado
+    // Remove um registro específico — caso o usuário tenha digitado errado
     @Query("DELETE FROM water_logs WHERE id = :logId")
     suspend fun deleteLog(logId: Long)
 
     // Verifica se há algum registro de água desde :since — usado pelo Worker para
-    // não disparar o lembrete se o tutor já ofereceu água no intervalo atual
-    @Query("SELECT COUNT(*) > 0 FROM water_logs WHERE petId = :petId AND registeredAt >= :since")
-    suspend fun hasLogSince(petId: Long, since: Long): Boolean
+    // não disparar o lembrete se o usuário já ofereceu água no intervalo atual
+    @Query("SELECT COUNT(*) > 0 FROM water_logs WHERE profileId = :profileId AND registeredAt >= :since")
+    suspend fun hasLogSince(profileId: Long, since: Long): Boolean
 }

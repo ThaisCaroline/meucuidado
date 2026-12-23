@@ -71,8 +71,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meucuidado.R
-import com.meucuidado.data.db.entity.PetDocumentEntity
-import com.meucuidado.domain.PetDocumentRules
+import com.meucuidado.data.db.entity.ProfileDocumentEntity
+import com.meucuidado.domain.ProfileDocumentRules
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -82,7 +82,7 @@ import java.util.Locale
 // Rascunho do formulário: novo documento (uri preenchida) ou edição (existing preenchido)
 private data class DocumentDraft(
     val uri: Uri?,
-    val existing: PetDocumentEntity?,
+    val existing: ProfileDocumentEntity?,
     val title: String,
     // Início do dia local
     val date: Long
@@ -90,17 +90,17 @@ private data class DocumentDraft(
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun PetDocumentsScreen(
-    petId: Long,
+fun ProfileDocumentsScreen(
+    profileId: Long,
     onNavigateBack: () -> Unit,
-    viewModel: PetDocumentsViewModel = hiltViewModel()
+    viewModel: ProfileDocumentsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(petId) { viewModel.setPetId(petId) }
+    LaunchedEffect(profileId) { viewModel.setProfileId(profileId) }
 
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -110,8 +110,8 @@ fun PetDocumentsScreen(
     }
 
     var draft by remember { mutableStateOf<DocumentDraft?>(null) }
-    var deleteTarget by remember { mutableStateOf<PetDocumentEntity?>(null) }
-    var copyTarget by remember { mutableStateOf<PetDocumentEntity?>(null) }
+    var deleteTarget by remember { mutableStateOf<ProfileDocumentEntity?>(null) }
+    var copyTarget by remember { mutableStateOf<ProfileDocumentEntity?>(null) }
     var fromPickerOpen by remember { mutableStateOf(false) }
     var toPickerOpen by remember { mutableStateOf(false) }
 
@@ -123,7 +123,7 @@ fun PetDocumentsScreen(
                     uri = uri,
                     existing = null,
                     title = viewModel.suggestTitle(uri),
-                    date = PetDocumentRules.localStartOfDay(System.currentTimeMillis())
+                    date = ProfileDocumentRules.localStartOfDay(System.currentTimeMillis())
                 )
             }
         }
@@ -361,7 +361,7 @@ fun PetDocumentsScreen(
 
 @Composable
 private fun DocumentCard(
-    document: PetDocumentEntity,
+    document: ProfileDocumentEntity,
     fileMissing: Boolean,
     dateText: String,
     onOpen: () -> Unit,
@@ -394,7 +394,7 @@ private fun DocumentCard(
                     )
                     Text(
                         text = stringResource(R.string.docs_date_label, dateText) +
-                            " · " + PetDocumentRules.formatMegabytes(document.fileSizeBytes),
+                            " · " + ProfileDocumentRules.formatMegabytes(document.fileSizeBytes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -495,13 +495,13 @@ private fun DocumentDatePickerDialog(
     onDismiss: () -> Unit
 ) {
     val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialLocalDate?.let { PetDocumentRules.localStartOfDayToUtcMillis(it) }
+        initialSelectedDateMillis = initialLocalDate?.let { ProfileDocumentRules.localStartOfDayToUtcMillis(it) }
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
-                pickerState.selectedDateMillis?.let { onPicked(PetDocumentRules.utcMillisToLocalStartOfDay(it)) }
+                pickerState.selectedDateMillis?.let { onPicked(ProfileDocumentRules.utcMillisToLocalStartOfDay(it)) }
                 onDismiss()
             }) { Text(stringResource(R.string.action_ok)) }
         },
@@ -516,8 +516,8 @@ private fun DocumentDatePickerDialog(
 // Abre o PDF no leitor do aparelho. Se não houver app, avisa.
 private fun openPdf(
     context: android.content.Context,
-    viewModel: PetDocumentsViewModel,
-    document: PetDocumentEntity,
+    viewModel: ProfileDocumentsViewModel,
+    document: ProfileDocumentEntity,
     onNoViewer: () -> Unit
 ) {
     val intent = Intent(Intent.ACTION_VIEW)
@@ -533,8 +533,8 @@ private fun openPdf(
 // Envia o PDF para outro app (WhatsApp, e-mail, Drive...)
 private fun sharePdf(
     context: android.content.Context,
-    viewModel: PetDocumentsViewModel,
-    document: PetDocumentEntity
+    viewModel: ProfileDocumentsViewModel,
+    document: ProfileDocumentEntity
 ) {
     val send = Intent(Intent.ACTION_SEND)
         .setType("application/pdf")
@@ -544,5 +544,5 @@ private fun sharePdf(
 }
 
 // Nome sugerido ao salvar a cópia: título sem caracteres proibidos em nomes de arquivo
-private fun suggestedFileName(document: PetDocumentEntity): String =
+private fun suggestedFileName(document: ProfileDocumentEntity): String =
     document.title.replace(Regex("[\\\\/:*?\"<>|]"), "_") + ".pdf"

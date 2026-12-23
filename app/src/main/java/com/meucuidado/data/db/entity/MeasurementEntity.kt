@@ -14,20 +14,20 @@ import androidx.room.PrimaryKey
     tableName = "measurements",
     foreignKeys = [
         ForeignKey(
-            entity = PetEntity::class,
+            entity = ProfileEntity::class,
             parentColumns = ["id"],
-            childColumns = ["petId"],
+            childColumns = ["profileId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("petId", "type", "measuredAt")]
+    indices = [Index("profileId", "type", "measuredAt")]
 )
 data class MeasurementEntity(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    val petId: Long,
+    val profileId: Long,
 
     // GLUCOSE, PRESSURE ou HEART_RATE (ver domain/MeasurementTypes.kt)
     val type: String,

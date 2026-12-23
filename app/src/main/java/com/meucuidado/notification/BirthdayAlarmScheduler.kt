@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.meucuidado.data.db.entity.PetEntity
+import com.meucuidado.data.db.entity.ProfileEntity
 import java.util.Calendar
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,18 +16,18 @@ class BirthdayAlarmScheduler @Inject constructor(
 ) {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
-    fun scheduleBirthday(pet: PetEntity) {
+    fun scheduleBirthday(profile: ProfileEntity) {
         val am = alarmManager ?: return
-        val birthDate = pet.birthDate ?: return
+        val birthDate = profile.birthDate ?: return
         val triggerTime = nextBirthdayMillis(birthDate)
 
         val intent = Intent(context, BirthdayAlarmReceiver::class.java).apply {
-            putExtra(BirthdayAlarmReceiver.EXTRA_PET_ID, pet.id)
-            putExtra(BirthdayAlarmReceiver.EXTRA_PET_NAME, pet.name)
+            putExtra(BirthdayAlarmReceiver.EXTRA_PROFILE_ID, profile.id)
+            putExtra(BirthdayAlarmReceiver.EXTRA_PROFILE_NAME, profile.name)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + pet.id.toInt(),
+            NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + profile.id.toInt(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -51,11 +51,11 @@ class BirthdayAlarmScheduler @Inject constructor(
         }
     }
 
-    fun cancelBirthday(petId: Long) {
+    fun cancelBirthday(profileId: Long) {
         val intent = Intent(context, BirthdayAlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + petId.toInt(),
+            NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + profileId.toInt(),
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         ) ?: return

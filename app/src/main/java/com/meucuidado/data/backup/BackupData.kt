@@ -17,7 +17,7 @@ import com.meucuidado.data.db.entity.WeightRecordEntity
 data class BackupData(
     val version: Int = 1,
     val exportedAt: Long = 0L,
-    val pets: List<PetBackup> = emptyList(),
+    val profiles: List<ProfileBackup> = emptyList(),
     val medications: List<MedicationEntity> = emptyList(),
     val medicationLogs: List<MedicationLogEntity> = emptyList(),
     val mealPlans: List<MealPlanEntity> = emptyList(),
@@ -30,24 +30,24 @@ data class BackupData(
     val weightRecords: List<WeightRecordEntity> = emptyList(),
     val healthPhotos: List<HealthPhotoBackup> = emptyList(),
     val vaccines: List<VaccineEntity> = emptyList(),
-    val petDocuments: List<PetDocumentBackup> = emptyList(),
+    val profileDocuments: List<ProfileDocumentBackup> = emptyList(),
     // default vazio: backups antigos (sem medições) continuam restaurando
     val measurements: List<MeasurementEntity> = emptyList(),
     val measurementReminders: List<MeasurementReminderEntity> = emptyList()
 )
 
-// Versão de PetDocumentEntity para backup: filePath é substituído por fileName (nome do PDF dentro de documents/ no ZIP)
-data class PetDocumentBackup(
+// Versão de ProfileDocumentEntity para backup: filePath é substituído por fileName (nome do PDF dentro de documents/ no ZIP)
+data class ProfileDocumentBackup(
     val id: Long,
-    val petId: Long,
+    val profileId: Long,
     val title: String,
     val documentDate: Long,
     val fileName: String,
     val createdAt: Long
 )
 
-// Versão de PetEntity para backup: photoPath é substituído por photoFile (nome do arquivo no ZIP)
-data class PetBackup(
+// Versão de ProfileEntity para backup: photoPath é substituído por photoFile (nome do arquivo no ZIP)
+data class ProfileBackup(
     val id: Long,
     val name: String,
     val species: String,
@@ -66,7 +66,7 @@ data class PetBackup(
 // Versão de HealthPhotoEntity para backup: filePath é substituído por imageFile (nome no ZIP)
 data class HealthPhotoBackup(
     val id: Long,
-    val petId: Long,
+    val profileId: Long,
     val entryDate: Long,
     val imageFile: String,
     val caption: String

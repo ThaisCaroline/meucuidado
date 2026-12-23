@@ -79,11 +79,11 @@ private val shortDateFormat = SimpleDateFormat("dd/MM",     Locale.forLanguageTa
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeightHistoryScreen(
-    petId: Long,
+    profileId: Long,
     onNavigateBack: () -> Unit,
     viewModel: WeightHistoryViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    LaunchedEffect(profileId) { viewModel.load(profileId) }
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
@@ -201,7 +201,7 @@ fun WeightHistoryScreen(
     if (showAddDialog) {
         AddWeightDialog(
             onConfirm = { kg, notes ->
-                viewModel.addWeight(petId, kg, notes)
+                viewModel.addWeight(profileId, kg, notes)
                 showAddDialog = false
             },
             onDismiss = { showAddDialog = false }

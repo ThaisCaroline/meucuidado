@@ -61,7 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.meucuidado.domain.PetFilter
+import com.meucuidado.domain.ProfileFilter
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,66 +85,66 @@ import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import java.util.concurrent.TimeUnit
-import com.meucuidado.data.db.entity.PetEntity
-import com.meucuidado.ui.components.PetAvatar
+import com.meucuidado.data.db.entity.ProfileEntity
+import com.meucuidado.ui.components.ProfileAvatar
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
 import com.meucuidado.ui.utils.isTablet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onAddPetClick: () -> Unit,
-    onPetClick: (Long) -> Unit,
+    onAddProfileClick: () -> Unit,
+    onProfileClick: (Long) -> Unit,
     onPrivacyPolicy: () -> Unit = {},
     onSettings: () -> Unit = {},
     onOpenPaywall: () -> Unit = {},
     onPartnersClick: () -> Unit = {}
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
-    val pets by viewModel.pets.collectAsStateWithLifecycle()
-    val birthdayPets by viewModel.birthdayPets.collectAsStateWithLifecycle()
-    // Filtra pets cujo banner já foi mostrado hoje (persiste entre aberturas do app)
-    // remember(birthdayPets) garante que o filtro só recalcula quando o banco muda,
+    val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+    val birthdayProfiles by viewModel.birthdayProfiles.collectAsStateWithLifecycle()
+    // Filtra perfis cujo banner já foi mostrado hoje (persiste entre aberturas do app)
+    // remember(birthdayProfiles) garante que o filtro só recalcula quando o banco muda,
     // não quando SharedPreferences é escrito — evita o banner sumir antes de aparecer
-    val visibleBirthdayPets = remember(birthdayPets) {
-        birthdayPets.filter { !viewModel.wasBirthdayBannerShownToday(it.id) }
+    val visibleBirthdayProfiles = remember(birthdayProfiles) {
+        birthdayProfiles.filter { !viewModel.wasBirthdayBannerShownToday(it.id) }
     }
     var dismissedBirthdays by remember { mutableStateOf(emptySet<Long>()) }
-    var pendingDelete by remember { mutableStateOf<PetEntity?>(null) }
+    var pendingDelete by remember { mutableStateOf<ProfileEntity?>(null) }
 
     // Busca por nome ou raça e filtro por espécie. rememberSaveable mantém o filtro ao girar a tela.
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedSpecies by viewModel.selectedSpecies.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val speciesOptions = remember(pets) {
-        val counts = pets.groupingBy { PetFilter.speciesKey(it) }.eachCount()
-        pets.distinctBy { PetFilter.speciesKey(it) }
-            .map { pet ->
-                val key = PetFilter.speciesKey(pet)
-                SpeciesOption(key, petSpeciesLabel(context, pet.species, pet.customSpecies), counts[key] ?: 0)
+    val speciesOptions = remember(profiles) {
+        val counts = profiles.groupingBy { ProfileFilter.speciesKey(it) }.eachCount()
+        profiles.distinctBy { ProfileFilter.speciesKey(it) }
+            .map { profile ->
+                val key = ProfileFilter.speciesKey(profile)
+                SpeciesOption(key, profileSpeciesLabel(context, profile.species, profile.customSpecies), counts[key] ?: 0)
             }
     }
-    // Se a última espécie selecionada deixar de existir (pet excluído), volta para "Todos"
+    // Se a última espécie selecionada deixar de existir (perfil excluído), volta para "Todos"
     LaunchedEffect(speciesOptions) {
         if (selectedSpecies != null && speciesOptions.none { it.key == selectedSpecies }) {
             viewModel.setSelectedSpecies(null)
         }
     }
-    val filteredPets = remember(pets, searchQuery, selectedSpecies) {
-        pets.filter {
-            PetFilter.matches(it, searchQuery, selectedSpecies, petSpeciesLabel(context, it.species, it.customSpecies))
+    val filteredProfiles = remember(profiles, searchQuery, selectedSpecies) {
+        profiles.filter {
+            ProfileFilter.matches(it, searchQuery, selectedSpecies, profileSpeciesLabel(context, it.species, it.customSpecies))
         }
     }
 
     // Marca banner como visto hoje na primeira vez que aparece
-    LaunchedEffect(visibleBirthdayPets) {
-        visibleBirthdayPets.forEach { viewModel.markBirthdayBannerShown(it.id) }
+    LaunchedEffect(visibleBirthdayProfiles) {
+        visibleBirthdayProfiles.forEach { viewModel.markBirthdayBannerShown(it.id) }
     }
 
     var showConfetti by remember { mutableStateOf(false) }
     var confettiShown by remember { mutableStateOf(false) }
-    LaunchedEffect(visibleBirthdayPets.isNotEmpty()) {
-        if (visibleBirthdayPets.isNotEmpty() && !confettiShown) {
+    LaunchedEffect(visibleBirthdayProfiles.isNotEmpty()) {
+        if (visibleBirthdayProfiles.isNotEmpty() && !confettiShown) {
             showConfetti = true
             confettiShown = true
             delay(3500)
@@ -174,13 +174,13 @@ fun HomeScreen(
     if (pendingDelete != null) {
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title   = { Text(stringResource(R.string.dialog_delete_pet_title)) },
+            title   = { Text(stringResource(R.string.dialog_delete_profile_title)) },
             text    = {
-                Text(stringResource(R.string.dialog_delete_pet_msg, pendingDelete!!.name))
+                Text(stringResource(R.string.dialog_delete_profile_msg, pendingDelete!!.name))
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.deletePet(pendingDelete!!)
+                    viewModel.deleteProfile(pendingDelete!!)
                     pendingDelete = null
                 }) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
             },
@@ -261,46 +261,46 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddPetClick,
+                onClick = onAddProfileClick,
                 containerColor = MaterialTheme.colorScheme.secondary
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.home_add_pet_cd),
+                    contentDescription = stringResource(R.string.home_add_profile_cd),
                     tint = MaterialTheme.colorScheme.onSecondary
                 )
             }
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            visibleBirthdayPets.forEach { pet ->
+            visibleBirthdayProfiles.forEach { profile ->
                 AnimatedVisibility(
-                    visible = !dismissedBirthdays.contains(pet.id),
+                    visible = !dismissedBirthdays.contains(profile.id),
                     enter = slideInVertically() + fadeIn(),
                     exit  = slideOutVertically() + fadeOut()
                 ) {
                     BirthdayBanner(
-                        petName   = pet.name,
-                        onDismiss = { dismissedBirthdays = dismissedBirthdays + pet.id }
+                        profileName   = profile.name,
+                        onDismiss = { dismissedBirthdays = dismissedBirthdays + profile.id }
                     )
                 }
             }
-            if (pets.isEmpty()) {
-                EmptyPetsContent(modifier = Modifier.weight(1f))
+            if (profiles.isEmpty()) {
+                EmptyProfilesContent(modifier = Modifier.weight(1f))
             } else {
-                // Busca só faz sentido com mais de um pet
-                if (pets.size > 1) {
-                    PetSearchBar(
+                // Busca só faz sentido com mais de um perfil
+                if (profiles.size > 1) {
+                    ProfileSearchBar(
                         query = searchQuery,
                         onQueryChange = { viewModel.setSearchQuery(it) },
                         speciesOptions = speciesOptions,
                         selectedSpecies = selectedSpecies,
                         onSpeciesSelected = { viewModel.setSelectedSpecies(it) },
-                        shownCount = filteredPets.size,
-                        totalCount = pets.size
+                        shownCount = filteredProfiles.size,
+                        totalCount = profiles.size
                     )
                 }
-                if (filteredPets.isEmpty()) {
+                if (filteredProfiles.isEmpty()) {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -312,10 +312,10 @@ fun HomeScreen(
                         }) { Text(stringResource(R.string.home_clear_filters)) }
                     }
                 } else {
-                    PetList(
-                        pets       = filteredPets,
-                        onPetClick = onPetClick,
-                        onDeletePet = { pendingDelete = it },
+                    ProfileList(
+                        profiles       = filteredProfiles,
+                        onProfileClick = onProfileClick,
+                        onDeleteProfile = { pendingDelete = it },
                         modifier   = Modifier.weight(1f)
                     )
                 }
@@ -333,7 +333,7 @@ fun HomeScreen(
 
 @Composable
 private fun BirthdayBanner(
-    petName: String,
+    profileName: String,
     onDismiss: () -> Unit
 ) {
     val gradientColors = listOf(
@@ -356,7 +356,7 @@ private fun BirthdayBanner(
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text       = stringResource(R.string.birthday_banner_title, petName),
+                text       = stringResource(R.string.birthday_banner_title, profileName),
                 style      = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color      = MaterialTheme.colorScheme.onPrimaryContainer
@@ -379,7 +379,7 @@ private fun BirthdayBanner(
 }
 
 @Composable
-private fun EmptyPetsContent(modifier: Modifier = Modifier) {
+private fun EmptyProfilesContent(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -393,13 +393,13 @@ private fun EmptyPetsContent(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.home_no_pets_title),
+                text = stringResource(R.string.home_no_profiles_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.home_no_pets_hint),
+                text = stringResource(R.string.home_no_profiles_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -411,7 +411,7 @@ private fun EmptyPetsContent(modifier: Modifier = Modifier) {
 // Campo de busca e chips de espécie. Os chips só aparecem quando há mais de uma espécie.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PetSearchBar(
+private fun ProfileSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     speciesOptions: List<SpeciesOption>,
@@ -465,7 +465,7 @@ private fun PetSearchBar(
     }
 }
 
-// Um item da lista de espécies: chave para o filtro, nome exibido e quantos pets tem
+// Um item da lista de espécies: chave para o filtro, nome exibido e quantos perfis tem
 private data class SpeciesOption(val key: String, val label: String, val count: Int)
 
 // Menu de espécies: mostra a espécie escolhida (ou todas) e abre a lista completa com a contagem de cada uma
@@ -514,10 +514,10 @@ private fun SpeciesDropdown(
 }
 
 @Composable
-private fun PetList(
-    pets: List<PetEntity>,
-    onPetClick: (Long) -> Unit,
-    onDeletePet: (PetEntity) -> Unit,
+private fun ProfileList(
+    profiles: List<ProfileEntity>,
+    onProfileClick: (Long) -> Unit,
+    onDeleteProfile: (ProfileEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tablet = isTablet()
@@ -529,8 +529,8 @@ private fun PetList(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(items = pets, key = { it.id }) { pet ->
-                PetCard(pet = pet, onClick = { onPetClick(pet.id) }, onDelete = { onDeletePet(pet) })
+            items(items = profiles, key = { it.id }) { profile ->
+                ProfileCard(profile = profile, onClick = { onProfileClick(profile.id) }, onDelete = { onDeleteProfile(profile) })
             }
         }
     } else {
@@ -539,8 +539,8 @@ private fun PetList(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(items = pets, key = { it.id }) { pet ->
-                PetCard(pet = pet, onClick = { onPetClick(pet.id) }, onDelete = { onDeletePet(pet) })
+            items(items = profiles, key = { it.id }) { profile ->
+                ProfileCard(profile = profile, onClick = { onProfileClick(profile.id) }, onDelete = { onDeleteProfile(profile) })
             }
         }
     }
@@ -548,8 +548,8 @@ private fun PetList(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PetCard(
-    pet: PetEntity,
+private fun ProfileCard(
+    profile: ProfileEntity,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -566,17 +566,17 @@ private fun PetCard(
             verticalAlignment    = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            PetAvatar(photoPath = pet.photoPath, petName = pet.name, size = 56.dp)
+            ProfileAvatar(photoPath = profile.photoPath, profileName = profile.name, size = 56.dp)
 
             val context = LocalContext.current
             Column(modifier = Modifier.weight(1f)) {
-                val displayName = if (pet.isSelf) "${pet.name} ${stringResource(R.string.profile_self_suffix)}" else pet.name
+                val displayName = if (profile.isSelf) "${profile.name} ${stringResource(R.string.profile_self_suffix)}" else profile.name
                 Text(displayName, style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(2.dp))
-                Text("${com.meucuidado.ui.utils.formatKg(pet.weightKg)} kg", style = MaterialTheme.typography.bodySmall,
+                Text("${com.meucuidado.ui.utils.formatKg(profile.weightKg)} kg", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (pet.photoPath == null || pet.birthDate == null) {
+                if (profile.photoPath == null || profile.birthDate == null) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text  = stringResource(R.string.home_profile_incomplete),
@@ -588,7 +588,7 @@ private fun PetCard(
 
             Box {
                 IconButton(onClick = { menuExpanded = true }) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.home_pet_options_cd),
+                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.home_profile_options_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 DropdownMenu(
@@ -605,7 +605,7 @@ private fun PetCard(
     }
 }
 
-private fun petSpeciesLabel(context: Context, species: String, customSpecies: String?): String = when (species) {
+private fun profileSpeciesLabel(context: Context, species: String, customSpecies: String?): String = when (species) {
     "DOG"     -> context.getString(com.meucuidado.R.string.species_dog)
     "CAT"     -> context.getString(com.meucuidado.R.string.species_cat)
     "RABBIT"  -> context.getString(com.meucuidado.R.string.species_rabbit)

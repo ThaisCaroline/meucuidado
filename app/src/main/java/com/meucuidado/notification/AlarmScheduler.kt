@@ -31,7 +31,7 @@ class AlarmScheduler @Inject constructor(
     // refreshWidget = false quando o chamador já vai atualizar o widget (ex.: inserção em lote)
     fun scheduleMedication(
         medication: MedicationEntity,
-        petName: String,
+        profileName: String,
         refreshWidget: Boolean = true
     ) {
         if (refreshWidget) {
@@ -47,7 +47,7 @@ class AlarmScheduler @Inject constructor(
         triggerTimes.forEachIndexed { index, triggerTime ->
             scheduleAlarm(
                 medication = medication,
-                petName = petName,
+                profileName = profileName,
                 triggerAtMillis = triggerTime,
                 alarmIndex = index
             )
@@ -55,7 +55,7 @@ class AlarmScheduler @Inject constructor(
     }
 
     // Cancela todos os alarmes de um medicamento
-    // Chamado quando: medicamento é desativado, tratamento encerrado, ou pet deletado
+    // Chamado quando: medicamento é desativado, tratamento encerrado, ou perfil deletado
     fun cancelMedication(medicationId: Long) {
         val intent = Intent(context, MedicationAlarmReceiver::class.java)
         // Cancela requestCode antigo (instalações anteriores à correção do índice)
@@ -112,7 +112,7 @@ class AlarmScheduler @Inject constructor(
     // Agenda um único alarme
     private fun scheduleAlarm(
         medication: MedicationEntity,
-        petName: String,
+        profileName: String,
         triggerAtMillis: Long,
         alarmIndex: Int = 0
     ) {
@@ -121,10 +121,10 @@ class AlarmScheduler @Inject constructor(
         val intent = Intent(context, MedicationAlarmReceiver::class.java).apply {
             putExtra(MedicationAlarmReceiver.EXTRA_MEDICATION_ID,    medication.id)
             putExtra(MedicationAlarmReceiver.EXTRA_MEDICATION_NAME,  medication.name)
-            putExtra(MedicationAlarmReceiver.EXTRA_PET_NAME,         petName)
+            putExtra(MedicationAlarmReceiver.EXTRA_PROFILE_NAME,         profileName)
             putExtra(MedicationAlarmReceiver.EXTRA_DOSE,             medication.dose)
             putExtra(MedicationAlarmReceiver.EXTRA_DOSE_UNIT,        medication.doseUnit)
-            putExtra(MedicationAlarmReceiver.EXTRA_PET_ID,           medication.petId)
+            putExtra(MedicationAlarmReceiver.EXTRA_PROFILE_ID,           medication.profileId)
             putExtra(MedicationAlarmReceiver.EXTRA_FORM,             medication.form)
             putExtra(MedicationAlarmReceiver.EXTRA_FREQUENCY_TYPE,   medication.frequencyType)
             putExtra(MedicationAlarmReceiver.EXTRA_FREQUENCY_HOURS,  medication.frequencyHours ?: -1)

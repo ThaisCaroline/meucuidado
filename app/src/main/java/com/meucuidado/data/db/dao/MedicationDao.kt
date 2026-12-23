@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MedicationDao {
 
-    // Busca todos os medicamentos ativos de um pet, ordenados por nome
-    @Query("SELECT * FROM medications WHERE petId = :petId AND isActive = 1 ORDER BY name ASC")
-    fun getActiveMedications(petId: Long): Flow<List<MedicationEntity>>
+    // Busca todos os medicamentos ativos de um perfil, ordenados por nome
+    @Query("SELECT * FROM medications WHERE profileId = :profileId AND isActive = 1 ORDER BY name ASC")
+    fun getActiveMedications(profileId: Long): Flow<List<MedicationEntity>>
 
     // Busca todos os medicamentos (ativos e encerrados) — para histórico
-    @Query("SELECT * FROM medications WHERE petId = :petId ORDER BY isActive DESC, name ASC")
-    fun getAllMedications(petId: Long): Flow<List<MedicationEntity>>
+    @Query("SELECT * FROM medications WHERE profileId = :profileId ORDER BY isActive DESC, name ASC")
+    fun getAllMedications(profileId: Long): Flow<List<MedicationEntity>>
 
     // Busca um medicamento específico pelo id
     @Query("SELECT * FROM medications WHERE id = :medicationId")
@@ -55,12 +55,12 @@ interface MedicationDao {
     @Query("""
         SELECT ml.* FROM medication_logs ml
         INNER JOIN medications m ON ml.medicationId = m.id
-        WHERE m.petId = :petId
+        WHERE m.profileId = :profileId
         AND ml.scheduledAt BETWEEN :startDate AND :endDate
         ORDER BY ml.scheduledAt ASC
     """)
-    fun getLogsForPetInPeriod(
-        petId: Long,
+    fun getLogsForProfileInPeriod(
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<MedicationLogEntity>>

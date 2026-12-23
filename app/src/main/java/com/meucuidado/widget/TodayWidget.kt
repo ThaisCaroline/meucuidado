@@ -49,10 +49,10 @@ import kotlin.random.Random
 private data class NextDose(
     val timeMs: Long,
     val medName: String,
-    val petName: String,
+    val profileName: String,
     val dose: String,
     val doseUnit: String,
-    val petPhotoPath: String? = null
+    val profilePhotoPath: String? = null
 )
 
 class TodayWidget : GlanceAppWidget() {
@@ -69,13 +69,13 @@ class TodayWidget : GlanceAppWidget() {
         }.timeInMillis
         val todayEnd = todayStart + 24 * 60 * 60 * 1000L
 
-        val pets = entryPoint.petRepository().getAllPets().first()
+        val profiles = entryPoint.profileRepository().getAllProfiles().first()
         var nextDose: NextDose? = null
 
-        for (pet in pets) {
-            val meds = entryPoint.medicationRepository().getActiveMedications(pet.id).first()
+        for (profile in profiles) {
+            val meds = entryPoint.medicationRepository().getActiveMedications(profile.id).first()
             val takenLogs = entryPoint.medicationRepository()
-                .getLogsForPetInPeriod(pet.id, todayStart, todayEnd)
+                .getLogsForProfileInPeriod(profile.id, todayStart, todayEnd)
                 .first()
                 .filter { it.status == "TAKEN" }
 
@@ -87,12 +87,12 @@ class TodayWidget : GlanceAppWidget() {
                 // Dose calculada para depois do fim do tratamento não existe
                 if (med.endDate != null && t > med.endDate) continue
                 if (nextDose == null || t < nextDose.timeMs) {
-                    nextDose = NextDose(t, med.name, pet.name, med.dose, med.doseUnit, pet.photoPath)
+                    nextDose = NextDose(t, med.name, profile.name, med.dose, med.doseUnit, profile.photoPath)
                 }
             }
         }
 
-        val petBitmap: Bitmap? = nextDose?.petPhotoPath?.let { path ->
+        val profileBitmap: Bitmap? = nextDose?.profilePhotoPath?.let { path ->
             try {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(path, bounds)
@@ -104,7 +104,7 @@ class TodayWidget : GlanceAppWidget() {
 
         provideContent {
             GlanceTheme {
-                WidgetContent(nextDose, petBitmap)
+                WidgetContent(nextDose, profileBitmap)
             }
         }
     }
@@ -199,7 +199,7 @@ private fun pickBackgroundRes(): Int {
 }
 
 @Composable
-private fun WidgetContent(nextDose: NextDose?, petBitmap: Bitmap?) {
+private fun WidgetContent(nextDose: NextDose?, profileBitmap: Bitmap?) {
     val context = LocalContext.current
 
     Row(
@@ -212,7 +212,7 @@ private fun WidgetContent(nextDose: NextDose?, petBitmap: Bitmap?) {
         verticalAlignment = Alignment.Vertical.Top
     ) {
             Image(
-                provider = if (petBitmap != null) ImageProvider(petBitmap)
+                provider = if (profileBitmap != null) ImageProvider(profileBitmap)
                            else ImageProvider(R.mipmap.ic_launcher_round),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -262,7 +262,7 @@ private fun WidgetContent(nextDose: NextDose?, petBitmap: Bitmap?) {
                         maxLines = 1
                     )
                     Text(
-                        text     = "${nextDose.petName} · ${nextDose.dose} ${nextDose.doseUnit}",
+                        text     = "${nextDose.profileName} · ${nextDose.dose} ${nextDose.doseUnit}",
                         style    = TextStyle(
                             color    = ColorProvider(Color.White),
                             fontSize = 11.sp

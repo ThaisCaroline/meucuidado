@@ -5,22 +5,22 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Exame ou documento em PDF do pet.
-// O arquivo é copiado para o armazenamento interno do app (filesDir/documents/pet_<id>/),
+// Exame ou documento em PDF do perfil.
+// O arquivo é copiado para o armazenamento interno do app (filesDir/documents/profile_<id>/),
 // então continua disponível mesmo que o arquivo original seja apagado da galeria ou dos downloads.
 @Entity(
-    tableName = "pet_documents",
+    tableName = "profile_documents",
     foreignKeys = [ForeignKey(
-        entity = PetEntity::class,
+        entity = ProfileEntity::class,
         parentColumns = ["id"],
-        childColumns = ["petId"],
+        childColumns = ["profileId"],
         onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index("petId")]
+    indices = [Index("profileId")]
 )
-data class PetDocumentEntity(
+data class ProfileDocumentEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val petId: Long,
+    val profileId: Long,
     val title: String,
     // Data do exame: início do dia no horário local
     val documentDate: Long,

@@ -5,16 +5,16 @@ import androidx.room.PrimaryKey
 
 // @Entity diz ao Room que esta classe representa uma tabela no banco de dados.
 // O parâmetro tableName define o nome da tabela no SQLite.
-@Entity(tableName = "pets")
-data class PetEntity(
+@Entity(tableName = "profiles")
+data class ProfileEntity(
 
     // @PrimaryKey marca o campo como chave primária da tabela (identificador único).
     // autoGenerate = true faz o banco gerar um número único automaticamente
-    // para cada pet cadastrado (1, 2, 3...). Você nunca precisa definir o id manualmente.
+    // para cada perfil cadastrado (1, 2, 3...). Você nunca precisa definir o id manualmente.
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
-    // Nome do pet — ex: "Rex", "Luna"
+    // Nome do perfil — ex: "Rex", "Luna"
     val name: String,
 
     // Espécie — "DOG", "CAT", "RABBIT", "BIRD", "HAMSTER", "TURTLE", "FISH" ou "OTHER"
@@ -37,7 +37,7 @@ data class PetEntity(
     // Sexo — "MALE" ou "FEMALE"
     val sex: String,
 
-    // Se o pet é castrado — Boolean = true ou false
+    // Se o perfil é castrado — Boolean = true ou false
     val isNeutered: Boolean = false,
 
     // Estados clínicos ativos salvos como JSON em texto
@@ -47,7 +47,7 @@ data class PetEntity(
     val clinicalStates: String = "[]",
 
     // Caminho da foto no armazenamento interno do celular — opcional
-    // Ex: "/data/user/0/com.meucuidado/files/pet_1.jpg"
+    // Ex: "/data/user/0/com.meucuidado/files/profile_1.jpg"
     val photoPath: String? = null,
 
     // true quando este perfil é a própria pessoa que usa o app (aparece como "(Você)" e sempre primeiro na lista)

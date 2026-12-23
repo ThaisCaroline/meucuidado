@@ -6,7 +6,7 @@ import android.content.Intent
 import com.meucuidado.data.repository.FeedingRepository
 import com.meucuidado.data.repository.MeasurementRepository
 import com.meucuidado.data.repository.MedicationRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +27,7 @@ class BootReceiver : BroadcastReceiver() {
 
     // Hilt injeta os repositórios automaticamente graças ao @AndroidEntryPoint acima.
     // Em BroadcastReceiver, a injeção usa lateinit var (não construtor).
-    @Inject lateinit var petRepository: PetRepository
+    @Inject lateinit var profileRepository: ProfileRepository
     @Inject lateinit var medicationRepository: MedicationRepository
     @Inject lateinit var feedingRepository: FeedingRepository
     @Inject lateinit var measurementRepository: MeasurementRepository
@@ -61,35 +61,35 @@ class BootReceiver : BroadcastReceiver() {
         }
     }
 
-    // Percorre todos os pets e reagenda medicamentos, refeições e aniversários de cada um.
+    // Percorre todos os perfis e reagenda medicamentos, refeições e aniversários de cada um.
     private suspend fun reagendarTodosOsAlarmes() {
         measurementRepository.getEnabledReminders().forEach { measurementReminderScheduler.schedule(it) }
 
-        val pets = petRepository.getAllPets().first()
+        val profiles = profileRepository.getAllProfiles().first()
 
-        pets.forEach { pet ->
-            reagendarMedicamentos(pet.id, pet.name)
-            reagendarRefeicoes(pet.id, pet.name)
-            if (pet.birthDate != null) birthdayAlarmScheduler.scheduleBirthday(pet)
+        profiles.forEach { profile ->
+            reagendarMedicamentos(profile.id, profile.name)
+            reagendarRefeicoes(profile.id, profile.name)
+            if (profile.birthDate != null) birthdayAlarmScheduler.scheduleBirthday(profile)
         }
     }
 
-    private suspend fun reagendarMedicamentos(petId: Long, petName: String) {
-        val medications = medicationRepository.getActiveMedications(petId).first()
+    private suspend fun reagendarMedicamentos(profileId: Long, profileName: String) {
+        val medications = medicationRepository.getActiveMedications(profileId).first()
         val now = System.currentTimeMillis()
 
         medications.forEach { med ->
             // Não reagenda tratamentos já encerrados pela data de fim
             if (med.endDate != null && med.endDate < now) return@forEach
-            alarmScheduler.scheduleMedication(med, petName)
+            alarmScheduler.scheduleMedication(med, profileName)
         }
     }
 
-    private suspend fun reagendarRefeicoes(petId: Long, petName: String) {
-        val plans = feedingRepository.getActiveMealPlans(petId).first()
+    private suspend fun reagendarRefeicoes(profileId: Long, profileName: String) {
+        val plans = feedingRepository.getActiveMealPlans(profileId).first()
         plans.forEach { plan ->
             val meals = feedingRepository.getMealsForPlan(plan.id).first()
-            meals.forEach { meal -> mealAlarmScheduler.scheduleMeal(meal, petName) }
+            meals.forEach { meal -> mealAlarmScheduler.scheduleMeal(meal, profileName) }
         }
     }
 }

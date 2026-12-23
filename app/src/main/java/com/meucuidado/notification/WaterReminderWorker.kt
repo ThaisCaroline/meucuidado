@@ -25,16 +25,16 @@ class WaterReminderWorker(
 
     companion object {
         // Chaves para os dados de entrada passados ao agendar o worker
-        const val KEY_PET_NAME        = "pet_name"
-        const val KEY_PET_ID          = "pet_id"
+        const val KEY_PROFILE_NAME        = "profile_name"
+        const val KEY_PROFILE_ID          = "profile_id"
         const val KEY_TARGET_ML       = "target_ml"
         const val KEY_START_TIME      = "start_time"
         const val KEY_END_TIME        = "end_time"
         const val KEY_IS_SUPER_REMINDER = "is_super_reminder"
         const val KEY_INTERVAL_HOURS    = "interval_hours"
 
-        // Tag única por pet — usada para cancelar os lembretes quando necessário
-        fun workTag(petId: Long) = "water_reminder_$petId"
+        // Tag única por perfil — usada para cancelar os lembretes quando necessário
+        fun workTag(profileId: Long) = "water_reminder_$profileId"
 
         private fun parseMinutes(time: String): Int {
             val parts = time.split(":")
@@ -44,14 +44,14 @@ class WaterReminderWorker(
     }
 
     override suspend fun doWork(): Result {
-        val petName         = inputData.getString(KEY_PET_NAME)  ?: "seu pet"
-        val petId           = inputData.getLong(KEY_PET_ID, -1L)
+        val profileName         = inputData.getString(KEY_PROFILE_NAME)  ?: "seu perfil"
+        val profileId           = inputData.getLong(KEY_PROFILE_ID, -1L)
         val targetMl        = inputData.getDouble(KEY_TARGET_ML, 0.0)
         val startTime       = inputData.getString(KEY_START_TIME) ?: "08:00"
         val endTime         = inputData.getString(KEY_END_TIME)   ?: "23:55"
         val isSuperReminder = inputData.getBoolean(KEY_IS_SUPER_REMINDER, false)
 
-        if (petId == -1L) return Result.failure()
+        if (profileId == -1L) return Result.failure()
 
         val now = Calendar.getInstance()
         val currentMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
@@ -65,30 +65,30 @@ class WaterReminderWorker(
             WaterReminderEntryPoint::class.java
         ).waterDao()
         val since = System.currentTimeMillis() - intervalHours * 3_600_000L
-        if (waterDao.hasLogSince(petId, since)) return Result.success()
+        if (waterDao.hasLogSince(profileId, since)) return Result.success()
 
         if (isSuperReminder) {
-            val notifId = NotificationChannels.NOTIFICATION_BASE_SUPER + petId.toInt() + 20000
+            val notifId = NotificationChannels.NOTIFICATION_BASE_SUPER + profileId.toInt() + 20000
             showSuperReminderNotification(
                 context     = context,
                 type        = SuperReminderActivity.TYPE_WATER,
-                id          = petId,
+                id          = profileId,
                 notifId     = notifId,
-                petName     = petName,
-                label       = context.getString(R.string.notif_water_title, petName),
+                profileName     = profileName,
+                label       = context.getString(R.string.notif_water_title, profileName),
                 dose        = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else "",
                 scheduledAt = System.currentTimeMillis(),
                 amount      = targetMl
             )
         } else {
-            showWaterReminder(petName, petId, targetMl)
+            showWaterReminder(profileName, profileId, targetMl)
         }
 
         return Result.success()
     }
 
-    private fun showWaterReminder(petName: String, petId: Long, targetMl: Double) {
-        val notifId = NotificationChannels.NOTIFICATION_BASE_WATER + petId.toInt()
+    private fun showWaterReminder(profileName: String, profileId: Long, targetMl: Double) {
+        val notifId = NotificationChannels.NOTIFICATION_BASE_WATER + profileId.toInt()
 
         val openAppIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val contentPending = PendingIntent.getActivity(
@@ -98,8 +98,8 @@ class WaterReminderWorker(
 
         val snoozeData = Intent().apply {
             putExtra(PushSnoozeReceiver.EXTRA_TYPE, PushSnoozeReceiver.TYPE_WATER)
-            putExtra(PushSnoozeReceiver.EXTRA_PET_NAME, petName)
-            putExtra(PushSnoozeReceiver.EXTRA_PET_ID, petId)
+            putExtra(PushSnoozeReceiver.EXTRA_PROFILE_NAME, profileName)
+            putExtra(PushSnoozeReceiver.EXTRA_PROFILE_ID, profileId)
             putExtra(PushSnoozeReceiver.EXTRA_TARGET_ML, targetMl)
         }
         val snoozePending = PushSnoozeReceiver.snoozePendingIntent(context, notifId, snoozeData)
@@ -107,7 +107,7 @@ class WaterReminderWorker(
         val targetText = if (targetMl > 0) context.getString(R.string.notif_water_target, com.meucuidado.ui.utils.WaterUnits.formatLiters(targetMl)) else ""
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_WATER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notif_water_title, petName))
+            .setContentTitle(context.getString(R.string.notif_water_title, profileName))
             .setContentText(context.getString(R.string.notif_water_body, targetText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)

@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
 
         ReEngagementReceiver.schedule(this)
 
-        // Care reminder às 19h — dispara se o tutor não registrou cuidados no dia
+        // Care reminder às 19h — dispara se o usuário não registrou cuidados no dia
         val now = Calendar.getInstance()
         val target = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 19)

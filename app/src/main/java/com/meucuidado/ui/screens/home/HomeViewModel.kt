@@ -3,8 +3,8 @@ package com.meucuidado.ui.screens.home
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.meucuidado.data.db.entity.PetEntity
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.db.entity.ProfileEntity
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val petRepository: PetRepository,
+    private val profileRepository: ProfileRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -37,16 +37,16 @@ class HomeViewModel @Inject constructor(
     //   - started: SharingStarted.WhileSubscribed(5000) = mantém o Flow ativo
     //     por 5 segundos após a tela sair (evita recarregar dados ao girar a tela)
     //   - initialValue: emptyList() = enquanto o banco não responde, a lista está vazia
-    val pets: StateFlow<List<PetEntity>> = petRepository
-        .getAllPets()
+    val profiles: StateFlow<List<ProfileEntity>> = profileRepository
+        .getAllProfiles()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 
-    val birthdayPets: StateFlow<List<PetEntity>> = petRepository
-        .getAllPets()
+    val birthdayProfiles: StateFlow<List<ProfileEntity>> = profileRepository
+        .getAllProfiles()
         .map { list -> list.filter { isBirthdayToday(it) } }
         .stateIn(
             scope = viewModelScope,
@@ -73,9 +73,9 @@ class HomeViewModel @Inject constructor(
         }.apply()
     }
 
-    fun deletePet(pet: PetEntity) {
+    fun deleteProfile(profile: ProfileEntity) {
         viewModelScope.launch {
-            petRepository.deletePet(pet)
+            profileRepository.deleteProfile(profile)
         }
     }
 
@@ -84,14 +84,14 @@ class HomeViewModel @Inject constructor(
         const val KEY_SPECIES = "home_selected_species"
     }
 
-    fun wasBirthdayBannerShownToday(petId: Long): Boolean =
-        prefs.getString("birthday_banner_$petId", null) == todayKey
+    fun wasBirthdayBannerShownToday(profileId: Long): Boolean =
+        prefs.getString("birthday_banner_$profileId", null) == todayKey
 
-    fun markBirthdayBannerShown(petId: Long) =
-        prefs.edit().putString("birthday_banner_$petId", todayKey).apply()
+    fun markBirthdayBannerShown(profileId: Long) =
+        prefs.edit().putString("birthday_banner_$profileId", todayKey).apply()
 
-    private fun isBirthdayToday(pet: PetEntity): Boolean {
-        val birthDate = pet.birthDate ?: return false
+    private fun isBirthdayToday(profile: ProfileEntity): Boolean {
+        val birthDate = profile.birthDate ?: return false
         val today = Calendar.getInstance()
         val birth = Calendar.getInstance().apply { timeInMillis = birthDate }
         return today.get(Calendar.MONTH) == birth.get(Calendar.MONTH) &&

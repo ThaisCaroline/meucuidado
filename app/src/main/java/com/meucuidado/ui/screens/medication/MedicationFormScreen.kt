@@ -85,7 +85,7 @@ private val DOSE_UNIT_OPTIONS = listOf(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MedicationFormScreen(
-    petId: Long,
+    profileId: Long,
     medicationId: Long?,
     onNavigateBack: () -> Unit,
     viewModel: MedicationFormViewModel = hiltViewModel()
@@ -113,17 +113,17 @@ fun MedicationFormScreen(
 
     val notifPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { viewModel.saveMedication(petId, medicationId) }
+    ) { viewModel.saveMedication(profileId, medicationId) }
 
     fun doSave() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
-            if (granted) viewModel.saveMedication(petId, medicationId)
+            if (granted) viewModel.saveMedication(profileId, medicationId)
             else notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            viewModel.saveMedication(petId, medicationId)
+            viewModel.saveMedication(profileId, medicationId)
         }
     }
 
@@ -229,7 +229,7 @@ fun MedicationFormScreen(
                     showNotifDialog = false
                     viewModel.onReminderEnabledChange(false)
                     viewModel.onSuperReminderChange(false)
-                    viewModel.saveMedication(petId, medicationId)
+                    viewModel.saveMedication(profileId, medicationId)
                 }) { Text(stringResource(R.string.med_form_notif_skip)) }
             }
         )

@@ -61,11 +61,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.meucuidado.R
 import com.meucuidado.domain.PrescriptionParser
 
-// Lê uma foto de receita e cria os medicamentos depois que o tutor confere
+// Lê uma foto de receita e cria os medicamentos depois que o usuário confere
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrescriptionScanScreen(
-    petId: Long,
+    profileId: Long,
     onNavigateBack: () -> Unit,
     viewModel: PrescriptionScanViewModel = hiltViewModel()
 ) {
@@ -114,8 +114,8 @@ fun PrescriptionScanScreen(
         if (state.isSaved) onNavigateBack()
     }
 
-    LaunchedEffect(petId) {
-        viewModel.loadActiveNames(petId)
+    LaunchedEffect(profileId) {
+        viewModel.loadActiveNames(profileId)
     }
 
     val selectedCount = state.items.count { it.selected }
@@ -147,7 +147,7 @@ fun PrescriptionScanScreen(
         bottomBar = {
             if (state.items.isNotEmpty()) {
                 Button(
-                    onClick = { viewModel.saveSelected(petId) },
+                    onClick = { viewModel.saveSelected(profileId) },
                     enabled = selectedCount > 0 && !state.isSaving,
                     modifier = Modifier
                         .fillMaxWidth()

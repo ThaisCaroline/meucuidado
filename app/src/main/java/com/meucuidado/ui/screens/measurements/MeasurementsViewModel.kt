@@ -35,13 +35,13 @@ class MeasurementsViewModel @Inject constructor(
     private val repository: MeasurementRepository
 ) : ViewModel() {
 
-    private val petId = MutableStateFlow(-1L)
+    private val profileId = MutableStateFlow(-1L)
     private val type = MutableStateFlow(MeasurementType.GLUCOSE)
 
-    fun load(id: Long) { petId.value = id }
+    fun load(id: Long) { profileId.value = id }
     fun selectType(t: MeasurementType) { type.value = t }
 
-    val state: StateFlow<MeasurementsUiState> = combine(petId, type) { p, t -> p to t }
+    val state: StateFlow<MeasurementsUiState> = combine(profileId, type) { p, t -> p to t }
         .flatMapLatest { (p, t) ->
             // Janela de 12 meses (lista, gráfico e médias do app); o que é mais antigo fica no banco e nos relatórios
             val cutoff = HistoryWindow.cutoff()
@@ -66,7 +66,7 @@ class MeasurementsViewModel @Inject constructor(
         measuredAt: Long,
         existing: MeasurementEntity? = null
     ): Boolean {
-        val pid = petId.value
+        val pid = profileId.value
         if (pid <= 0 || value == null) return false
         if (!MeasurementRules.isValid(t, value, value2, pulse)) return false
         if (measuredAt > System.currentTimeMillis() + 60_000L) return false
@@ -76,7 +76,7 @@ class MeasurementsViewModel @Inject constructor(
                 MeasurementEntity(
                     id = existing?.id ?: 0,
                     reminderId = existing?.reminderId,
-                    petId = pid,
+                    profileId = pid,
                     type = t.code,
                     measuredAt = measuredAt,
                     value = value,
@@ -107,7 +107,7 @@ class MeasurementsViewModel @Inject constructor(
 
     fun addReminder(rawTime: String): Boolean {
         val time = normalizeTime(rawTime) ?: return false
-        val pid = petId.value
+        val pid = profileId.value
         if (pid <= 0) return false
         // Não duplica o mesmo horário para o mesmo tipo
         if (state.value.reminders.any { it.timeOfDay == time }) return true

@@ -15,26 +15,26 @@ interface MeasurementDao {
     // ─── Medições ───────────────────────────────────────────────────
 
     // Ordem cronológica (mais antiga primeiro): é a que o gráfico precisa
-    @Query("SELECT * FROM measurements WHERE petId = :petId AND type = :type ORDER BY measuredAt ASC, id ASC")
-    fun getByType(petId: Long, type: String): Flow<List<MeasurementEntity>>
+    @Query("SELECT * FROM measurements WHERE profileId = :profileId AND type = :type ORDER BY measuredAt ASC, id ASC")
+    fun getByType(profileId: Long, type: String): Flow<List<MeasurementEntity>>
 
     @Query("""
         SELECT * FROM measurements
-        WHERE petId = :petId AND measuredAt BETWEEN :startDate AND :endDate
+        WHERE profileId = :profileId AND measuredAt BETWEEN :startDate AND :endDate
         ORDER BY measuredAt ASC, id ASC
     """)
-    suspend fun getForPeriod(petId: Long, startDate: Long, endDate: Long): List<MeasurementEntity>
+    suspend fun getForPeriod(profileId: Long, startDate: Long, endDate: Long): List<MeasurementEntity>
 
     // Medições de um intervalo (ex.: hoje), de todos os tipos
-    @Query("SELECT * FROM measurements WHERE petId = :petId AND measuredAt BETWEEN :start AND :end ORDER BY measuredAt ASC, id ASC")
-    fun getForDayFlow(petId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>>
+    @Query("SELECT * FROM measurements WHERE profileId = :profileId AND measuredAt BETWEEN :start AND :end ORDER BY measuredAt ASC, id ASC")
+    fun getForDayFlow(profileId: Long, start: Long, end: Long): Flow<List<MeasurementEntity>>
 
     // Só a janela recente (lista e gráfico do app) + quantos existem antes dela
-    @Query("SELECT * FROM measurements WHERE petId = :petId AND type = :type AND measuredAt >= :since ORDER BY measuredAt ASC, id ASC")
-    fun getByTypeSince(petId: Long, type: String, since: Long): Flow<List<MeasurementEntity>>
+    @Query("SELECT * FROM measurements WHERE profileId = :profileId AND type = :type AND measuredAt >= :since ORDER BY measuredAt ASC, id ASC")
+    fun getByTypeSince(profileId: Long, type: String, since: Long): Flow<List<MeasurementEntity>>
 
-    @Query("SELECT COUNT(*) FROM measurements WHERE petId = :petId AND type = :type AND measuredAt < :before")
-    fun countBefore(petId: Long, type: String, before: Long): Flow<Int>
+    @Query("SELECT COUNT(*) FROM measurements WHERE profileId = :profileId AND type = :type AND measuredAt < :before")
+    fun countBefore(profileId: Long, type: String, before: Long): Flow<Int>
 
     @Query("SELECT * FROM measurements")
     suspend fun getAllForBackup(): List<MeasurementEntity>
@@ -47,11 +47,11 @@ interface MeasurementDao {
 
     // ─── Lembretes ──────────────────────────────────────────────────
 
-    @Query("SELECT * FROM measurement_reminders WHERE petId = :petId AND type = :type ORDER BY timeOfDay ASC")
-    fun getReminders(petId: Long, type: String): Flow<List<MeasurementReminderEntity>>
+    @Query("SELECT * FROM measurement_reminders WHERE profileId = :profileId AND type = :type ORDER BY timeOfDay ASC")
+    fun getReminders(profileId: Long, type: String): Flow<List<MeasurementReminderEntity>>
 
-    @Query("SELECT * FROM measurement_reminders WHERE petId = :petId AND enabled = 1 ORDER BY timeOfDay ASC")
-    fun getEnabledRemindersFor(petId: Long): Flow<List<MeasurementReminderEntity>>
+    @Query("SELECT * FROM measurement_reminders WHERE profileId = :profileId AND enabled = 1 ORDER BY timeOfDay ASC")
+    fun getEnabledRemindersFor(profileId: Long): Flow<List<MeasurementReminderEntity>>
 
     @Query("SELECT * FROM measurement_reminders WHERE id = :id")
     suspend fun getReminderById(id: Long): MeasurementReminderEntity?

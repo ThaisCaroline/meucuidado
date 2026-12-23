@@ -3,7 +3,7 @@ package com.meucuidado.domain
 import java.util.Locale
 
 // Um medicamento encontrado no texto da receita, ainda não salvo.
-// O tutor sempre confere esses dados antes de salvar.
+// O usuário sempre confere esses dados antes de salvar.
 data class ParsedMedication(
     val name: String,
     val dose: String,
@@ -16,20 +16,20 @@ data class ParsedMedication(
     val fixedTimes: List<String> = emptyList(),
     // Primeira dose, quando a receita informa um horário (formato HH:mm)
     val startTime: String? = null,
-    // null quando a receita não informa a duração (ou o tratamento é contínuo): o tutor precisa preencher
+    // null quando a receita não informa a duração (ou o tratamento é contínuo): o usuário precisa preencher
     val durationDays: Int?,
     // true quando algum dado não foi encontrado, foi preenchido por padrão, ou o tratamento é contínuo
     val needsReview: Boolean,
     // false quando o nome não parece de medicamento (ex.: palavra de cabeçalho). Não sugerido para salvar.
     val nameRecognized: Boolean = true,
-    // false quando a receita não traz frequência (ex.: "1 comprimido"). A frequência padrão é só um ponto de partida: o tutor precisa confirmar.
+    // false quando a receita não traz frequência (ex.: "1 comprimido"). A frequência padrão é só um ponto de partida: o usuário precisa confirmar.
     val hasFrequency: Boolean = true,
-    // Linha original da receita, para o tutor conferir
+    // Linha original da receita, para o usuário conferir
     val sourceLine: String
 )
 
 // Interpreta o texto cru do OCR e tenta achar nome, dose, frequência, horário e duração.
-// É heurística: o resultado sempre passa pela conferência do tutor.
+// É heurística: o resultado sempre passa pela conferência do usuário.
 object PrescriptionParser {
 
     private const val DEFAULT_INTERVAL_HOURS = 24
@@ -132,7 +132,7 @@ object PrescriptionParser {
 
             val parsed = ParsedMedication(
                 name = name,
-                // Vazio quando a receita não traz a quantidade: o tutor precisa preencher, nada é assumido
+                // Vazio quando a receita não traz a quantidade: o usuário precisa preencher, nada é assumido
                 dose = dose?.first ?: "",
                 doseUnit = dose?.second ?: "comprimido",
                 frequencyType = frequency.type,
@@ -162,7 +162,7 @@ object PrescriptionParser {
         val stop = nameStopWords.find(beforeDigit)?.range?.first
         val raw = if (stop != null) beforeDigit.substring(0, stop) else beforeDigit
         val name = raw.trim(' ', '-', ':', ',', '.', '*')
-        // Cabeçalho (tutor, CRMV, clínica, endereço) e frases longas não são nome de medicamento
+        // Cabeçalho (usuário, CRMV, clínica, endereço) e frases longas não são nome de medicamento
         if (headerRegex.containsMatchIn(name) || name.split(" ").size > 4) return null
         return name.takeIf { n -> n.count { it.isLetter() } >= 3 && n.length <= 60 }
     }

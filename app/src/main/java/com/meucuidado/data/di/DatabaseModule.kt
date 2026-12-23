@@ -12,8 +12,8 @@ import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.dao.BackupRestoreDao
-import com.meucuidado.data.db.dao.PetDao
-import com.meucuidado.data.db.dao.PetDocumentDao
+import com.meucuidado.data.db.dao.ProfileDao
+import com.meucuidado.data.db.dao.ProfileDocumentDao
 import com.meucuidado.data.db.dao.VaccineDao
 import com.meucuidado.data.db.dao.WaterDao
 import com.meucuidado.data.repository.FeedingRepository
@@ -67,7 +67,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun providePetDao(database: AppDatabase): PetDao = database.petDao()
+    fun provideProfileDao(database: AppDatabase): ProfileDao = database.profileDao()
 
     @Provides
     @Singleton
@@ -103,7 +103,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun providePetDocumentDao(database: AppDatabase): PetDocumentDao = database.petDocumentDao()
+    fun provideProfileDocumentDao(database: AppDatabase): ProfileDocumentDao = database.profileDocumentDao()
 
     @Provides
     @Singleton

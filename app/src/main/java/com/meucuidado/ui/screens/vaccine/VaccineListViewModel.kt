@@ -19,15 +19,15 @@ class VaccineListViewModel @Inject constructor(
     private val vaccineRepository: VaccineRepository
 ) : ViewModel() {
 
-    private val _petId = MutableStateFlow(0L)
+    private val _profileId = MutableStateFlow(0L)
 
-    val vaccines: StateFlow<List<VaccineEntity>> = _petId
+    val vaccines: StateFlow<List<VaccineEntity>> = _profileId
         .filter { it != 0L }
-        .flatMapLatest { vaccineRepository.getVaccinesForPet(it) }
+        .flatMapLatest { vaccineRepository.getVaccinesForProfile(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun setPetId(petId: Long) {
-        _petId.value = petId
+    fun setProfileId(profileId: Long) {
+        _profileId.value = profileId
     }
 
     fun delete(vaccine: VaccineEntity) {

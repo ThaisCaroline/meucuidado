@@ -31,10 +31,10 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_MEDICATION_ID    = "medication_id"
         const val EXTRA_MEDICATION_NAME  = "medication_name"
-        const val EXTRA_PET_NAME         = "pet_name"
+        const val EXTRA_PROFILE_NAME         = "profile_name"
         const val EXTRA_DOSE             = "dose"
         const val EXTRA_DOSE_UNIT        = "dose_unit"
-        const val EXTRA_PET_ID           = "pet_id"
+        const val EXTRA_PROFILE_ID           = "profile_id"
         const val EXTRA_FORM             = "form"
         const val EXTRA_FREQUENCY_TYPE   = "frequency_type"
         const val EXTRA_FREQUENCY_HOURS  = "frequency_hours"
@@ -50,7 +50,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val medicationId    = intent.getLongExtra(EXTRA_MEDICATION_ID, -1L)
         val medicationName  = intent.getStringExtra(EXTRA_MEDICATION_NAME) ?: "Medicamento"
-        val petName         = intent.getStringExtra(EXTRA_PET_NAME) ?: "seu pet"
+        val profileName         = intent.getStringExtra(EXTRA_PROFILE_NAME) ?: "seu perfil"
         val dose            = intent.getStringExtra(EXTRA_DOSE) ?: ""
         val doseUnit        = intent.getStringExtra(EXTRA_DOSE_UNIT) ?: ""
         val isSuperReminder = intent.getBooleanExtra(EXTRA_IS_SUPER_REMINDER, false)
@@ -72,7 +72,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                 type     = SuperReminderActivity.TYPE_MEDICATION,
                 id       = medicationId,
                 notifId  = NotificationChannels.NOTIFICATION_BASE_SUPER + medicationId.toInt(),
-                petName  = petName,
+                profileName  = profileName,
                 label    = medicationName,
                 dose     = if (dose.isNotBlank()) "$dose $doseUnit" else "",
                 scheduledAt = scheduledAt
@@ -97,7 +97,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             )
             val snoozeData = Intent().apply {
                 putExtra(PushSnoozeReceiver.EXTRA_TYPE, PushSnoozeReceiver.TYPE_MEDICATION)
-                putExtra(PushSnoozeReceiver.EXTRA_PET_NAME, petName)
+                putExtra(PushSnoozeReceiver.EXTRA_PROFILE_NAME, profileName)
                 putExtra(PushSnoozeReceiver.EXTRA_MEDICATION_ID, medicationId)
                 putExtra(PushSnoozeReceiver.EXTRA_MEDICATION_NAME, medicationName)
                 putExtra(PushSnoozeReceiver.EXTRA_DOSE, dose)
@@ -108,7 +108,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
             val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_MEDICATIONS)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notif_medication_title))
-                .setContentText("$petName — $medicationName$doseText")
+                .setContentText("$profileName — $medicationName$doseText")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setContentIntent(pendingIntent)
@@ -130,7 +130,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                     val ended = !medication.isContinuous
                             && medication.endDate != null
                             && medication.endDate < System.currentTimeMillis()
-                    if (!ended) alarmScheduler.scheduleMedication(medication, petName)
+                    if (!ended) alarmScheduler.scheduleMedication(medication, profileName)
                 }
             } finally {
                 pendingResult.finish()

@@ -39,22 +39,22 @@ class CareReminderWorker(
         }.timeInMillis
         val midnightTomorrow = midnightToday + 24 * 60 * 60 * 1000L
 
-        val pets = entryPoint.petRepository().getAllPets().first()
+        val profiles = entryPoint.profileRepository().getAllProfiles().first()
 
-        pets.forEach { pet ->
+        profiles.forEach { profile ->
             val activeMeds = entryPoint.medicationRepository()
-                .getActiveMedications(pet.id).first()
+                .getActiveMedications(profile.id).first()
             if (activeMeds.isEmpty()) return@forEach
 
             val logsToday = entryPoint.medicationRepository()
-                .getLogsForPetInPeriod(pet.id, midnightToday, midnightTomorrow)
+                .getLogsForProfileInPeriod(profile.id, midnightToday, midnightTomorrow)
                 .first()
 
             if (logsToday.isEmpty()) {
-                val hasWater  = entryPoint.waterDao().hasLogSince(pet.id, midnightToday)
-                val hasHealth = entryPoint.healthDao().hasEntrySince(pet.id, midnightToday)
+                val hasWater  = entryPoint.waterDao().hasLogSince(profile.id, midnightToday)
+                val hasHealth = entryPoint.healthDao().hasEntrySince(profile.id, midnightToday)
                 if (!hasWater && !hasHealth) {
-                    showCareReminder(pet.name, pet.id, pet.sex, pet.isSelf)
+                    showCareReminder(profile.name, profile.id, profile.sex, profile.isSelf)
                 }
             }
         }
@@ -62,7 +62,7 @@ class CareReminderWorker(
         return Result.success()
     }
 
-    private fun showCareReminder(petName: String, petId: Long, sex: String, isSelf: Boolean) {
+    private fun showCareReminder(profileName: String, profileId: Long, sex: String, isSelf: Boolean) {
         // Perfil "Você": texto próprio, sem "dele/dela" nem o nome na frase
         val variant = if (isSelf) 0 else (1..4).random()
 
@@ -90,15 +90,15 @@ class CareReminderWorker(
         val openIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val pendingIntent = PendingIntent.getActivity(
             context,
-            NotificationChannels.NOTIFICATION_BASE_CARE + petId.toInt(),
+            NotificationChannels.NOTIFICATION_BASE_CARE + profileId.toInt(),
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_DAILY)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(titleRes, petName))
-            .setContentText(context.getString(bodyRes, petName))
+            .setContentTitle(context.getString(titleRes, profileName))
+            .setContentText(context.getString(bodyRes, profileName))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -106,7 +106,7 @@ class CareReminderWorker(
 
         try {
             NotificationManagerCompat.from(context).notify(
-                NotificationChannels.NOTIFICATION_BASE_CARE + petId.toInt(),
+                NotificationChannels.NOTIFICATION_BASE_CARE + profileId.toInt(),
                 notification
             )
         } catch (_: SecurityException) { }

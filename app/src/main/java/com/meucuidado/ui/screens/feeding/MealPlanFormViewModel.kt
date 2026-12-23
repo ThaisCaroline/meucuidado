@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.MealEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.repository.FeedingRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +20,7 @@ import javax.inject.Inject
 // Estado do formulário do plano de refeições: um plano tem um nome/orientação opcional, restrições
 // e uma lista de refeições (horário + o que comer). Sem gramas e sem meta calórica.
 data class MealPlanFormState(
-    val petName: String = "",
+    val profileName: String = "",
     val editingPlanId: Long? = null,           // null = criando novo plano; != null = editando existente
     val foodDetails: String = "",              // nome ou orientação do plano (ex.: "dieta da nutricionista")
     val restrictions: String = "",
@@ -48,16 +48,16 @@ private const val DESCRIPTION_MAX = 80
 class MealPlanFormViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val feedingRepository: FeedingRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MealPlanFormState())
     val state: StateFlow<MealPlanFormState> = _state.asStateFlow()
 
-    fun loadPlan(petId: Long, planId: Long?) {
+    fun loadPlan(profileId: Long, planId: Long?) {
         viewModelScope.launch {
-            val pet = petRepository.getPetById(petId).first()
-            _state.update { it.copy(petName = pet?.name ?: "", editingPlanId = planId) }
+            val profile = profileRepository.getProfileById(profileId).first()
+            _state.update { it.copy(profileName = profile?.name ?: "", editingPlanId = planId) }
 
             if (planId != null) {
                 val plan = feedingRepository.getMealPlanById(planId) ?: return@launch
@@ -125,7 +125,7 @@ class MealPlanFormViewModel @Inject constructor(
         return if (parts.size == 2) "${parts[0].padStart(2, '0')}:${parts[1]}" else expanded
     }
 
-    fun savePlan(petId: Long, petName: String) {
+    fun savePlan(profileId: Long, profileName: String) {
         _state.update { s -> s.copy(meals = s.meals.map { it.copy(time = normalizeTime(it.time)) }) }
         val s = _state.value
 
@@ -148,7 +148,7 @@ class MealPlanFormViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val plan = MealPlanEntity(
-                    petId           = petId,
+                    profileId           = profileId,
                     foodType        = "OTHER",   // não existe mais "tipo de alimento"; mantido só por compatibilidade do banco
                     foodDetails     = s.foodDetails.trim().ifBlank { null },
                     restrictions    = s.restrictions.trim().ifBlank { null },
@@ -165,7 +165,7 @@ class MealPlanFormViewModel @Inject constructor(
                         description   = entry.description.trim().ifBlank { null }
                     )
                 }
-                feedingRepository.setMealPlan(plan, meals, petName, planIdToReplace = s.editingPlanId)
+                feedingRepository.setMealPlan(plan, meals, profileName, planIdToReplace = s.editingPlanId)
                 _state.update { it.copy(isSaving = false, isSaved = true) }
             } catch (e: Exception) {
                 _state.update { it.copy(isSaving = false, error = context.getString(com.meucuidado.R.string.error_save_detail, e.message ?: "")) }

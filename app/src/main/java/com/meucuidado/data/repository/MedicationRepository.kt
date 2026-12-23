@@ -22,35 +22,35 @@ class MedicationRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
 
-    // Busca medicamentos ativos de um pet
-    fun getActiveMedications(petId: Long): Flow<List<MedicationEntity>> =
-        medicationDao.getActiveMedications(petId)
+    // Busca medicamentos ativos de um perfil
+    fun getActiveMedications(profileId: Long): Flow<List<MedicationEntity>> =
+        medicationDao.getActiveMedications(profileId)
 
     // Busca todos (ativos + encerrados) — para histórico
-    fun getAllMedications(petId: Long): Flow<List<MedicationEntity>> =
-        medicationDao.getAllMedications(petId)
+    fun getAllMedications(profileId: Long): Flow<List<MedicationEntity>> =
+        medicationDao.getAllMedications(profileId)
 
     fun getMedicationById(id: Long): Flow<MedicationEntity?> =
         medicationDao.getMedicationById(id)
 
     // Insere medicamento E agenda o alarme
-    // petName é necessário para personalizar o texto da notificação
-    suspend fun insertMedication(medication: MedicationEntity, petName: String): Long {
+    // profileName é necessário para personalizar o texto da notificação
+    suspend fun insertMedication(medication: MedicationEntity, profileName: String): Long {
         val id = medicationDao.insertMedication(medication)
         // Agenda com o id real gerado pelo banco
-        alarmScheduler.scheduleMedication(medication.copy(id = id), petName)
+        alarmScheduler.scheduleMedication(medication.copy(id = id), profileName)
         return id
     }
 
     // Insere vários medicamentos de uma vez (ex.: leitura de receita).
     // Grava tudo numa transação e só agenda os alarmes depois que todas as linhas estiverem salvas.
-    suspend fun insertMedications(medications: List<MedicationEntity>, petName: String): List<Long> {
+    suspend fun insertMedications(medications: List<MedicationEntity>, profileName: String): List<Long> {
         val ids = medicationDao.insertMedications(medications)
         // Os registros já estão salvos. Se um alarme falhar, não tratamos como erro de salvamento:
-        // o tutor tentaria de novo e duplicaria os medicamentos.
+        // o usuário tentaria de novo e duplicaria os medicamentos.
         medications.zip(ids).forEach { (medication, id) ->
             try {
-                alarmScheduler.scheduleMedication(medication.copy(id = id), petName, refreshWidget = false)
+                alarmScheduler.scheduleMedication(medication.copy(id = id), profileName, refreshWidget = false)
             } catch (e: Exception) {
                 Log.w(TAG, "Falha ao agendar alarme do medicamento $id", e)
             }
@@ -61,11 +61,11 @@ class MedicationRepository @Inject constructor(
     }
 
     // Atualiza medicamento E reagenda o alarme
-    suspend fun updateMedication(medication: MedicationEntity, petName: String) {
+    suspend fun updateMedication(medication: MedicationEntity, profileName: String) {
         medicationDao.updateMedication(medication)
         // Cancela o alarme antigo e agenda o novo com os horários atualizados
         alarmScheduler.cancelMedication(medication.id)
-        alarmScheduler.scheduleMedication(medication, petName)
+        alarmScheduler.scheduleMedication(medication, profileName)
     }
 
     // Desativa medicamento E cancela o alarme
@@ -81,12 +81,12 @@ class MedicationRepository @Inject constructor(
     fun getLogsForMedication(medicationId: Long): Flow<List<MedicationLogEntity>> =
         medicationDao.getLogsForMedication(medicationId)
 
-    fun getLogsForPetInPeriod(
-        petId: Long,
+    fun getLogsForProfileInPeriod(
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<MedicationLogEntity>> =
-        medicationDao.getLogsForPetInPeriod(petId, startDate, endDate)
+        medicationDao.getLogsForProfileInPeriod(profileId, startDate, endDate)
 
     suspend fun saveLog(log: MedicationLogEntity): Long =
         medicationDao.insertLog(log)

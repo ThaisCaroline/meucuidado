@@ -50,7 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.meucuidado.ui.components.PetAvatar
+import com.meucuidado.ui.components.ProfileAvatar
 import com.meucuidado.ui.screens.feeding.FeedingTabContent
 import com.meucuidado.ui.screens.health.HealthTabContent
 import com.meucuidado.ui.screens.medication.MedicationListScreen
@@ -90,10 +90,10 @@ private val dashboardTabs = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PetDashboardScreen(
-    petId: Long,
+fun ProfileDashboardScreen(
+    profileId: Long,
     onNavigateBack: () -> Unit,
-    onEditPet: (Long) -> Unit,
+    onEditProfile: (Long) -> Unit,
     onAddMedication: () -> Unit = {},
     onScanPrescription: () -> Unit = {},
     onEditMedication: (Long) -> Unit = {},
@@ -105,11 +105,11 @@ fun PetDashboardScreen(
     onOpenReportArea: (ReportArea) -> Unit = {},
     onOpenMeasurementChart: (String) -> Unit = {},
     onOpenPaywall: () -> Unit = {},
-    viewModel: PetDashboardViewModel = hiltViewModel()
+    viewModel: ProfileDashboardViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(petId) { viewModel.loadPet(petId) }
+    LaunchedEffect(profileId) { viewModel.loadProfile(profileId) }
 
-    val pet by viewModel.pet.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val tablet = isTablet()
@@ -119,16 +119,16 @@ fun PetDashboardScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PetAvatar(photoPath = pet?.photoPath, petName = pet?.name ?: "", size = 32.dp)
+                        ProfileAvatar(photoPath = profile?.photoPath, profileName = profile?.name ?: "", size = 32.dp)
                         Column {
                             Text(
-                                text  = "  ${pet?.name ?: stringResource(R.string.loading)}",
+                                text  = "  ${profile?.name ?: stringResource(R.string.loading)}",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
-                            pet?.birthDate?.let { birthDateMs ->
+                            profile?.birthDate?.let { birthDateMs ->
                                 Text(
-                                    text  = "  ${petAgeLabel(context, birthDateMs)}",
+                                    text  = "  ${profileAgeLabel(context, birthDateMs)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
                                 )
@@ -148,8 +148,8 @@ fun PetDashboardScreen(
                         Icon(Icons.Default.Favorite, contentDescription = stringResource(R.string.tab_health),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
-                    IconButton(onClick = { onEditPet(petId) }) {
-                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.dashboard_edit_pet_cd),
+                    IconButton(onClick = { onEditProfile(profileId) }) {
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.dashboard_edit_profile_cd),
                             tint = MaterialTheme.colorScheme.onPrimary)
                     }
                 },
@@ -208,7 +208,7 @@ fun PetDashboardScreen(
                 }
                 Box(Modifier.weight(1f)) {
                     DashboardTabContent(
-                        selectedTab = selectedTab, petId = petId, modifier = Modifier.fillMaxSize(),
+                        selectedTab = selectedTab, profileId = profileId, modifier = Modifier.fillMaxSize(),
                         onSelectTab = { selectedTab = it },
                         onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
                         onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
@@ -219,7 +219,7 @@ fun PetDashboardScreen(
             }
         } else {
             DashboardTabContent(
-                selectedTab = selectedTab, petId = petId, modifier = Modifier.padding(innerPadding),
+                selectedTab = selectedTab, profileId = profileId, modifier = Modifier.padding(innerPadding),
                 onSelectTab = { selectedTab = it },
                 onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
                 onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
@@ -233,7 +233,7 @@ fun PetDashboardScreen(
 @Composable
 private fun DashboardTabContent(
     selectedTab: Int,
-    petId: Long,
+    profileId: Long,
     modifier: Modifier = Modifier,
     onSelectTab: (Int) -> Unit,
     onAddMedication: () -> Unit,
@@ -250,13 +250,13 @@ private fun DashboardTabContent(
 ) {
     when (selectedTab) {
         0 -> TodayTabContent(
-            petId                 = petId,
+            profileId                 = profileId,
             modifier              = modifier,
             onOpenMeals           = onOpenMeals,
             onOpenWater           = onOpenWater
         )
         1 -> MedicationListScreen(
-            petId         = petId,
+            profileId         = profileId,
             modifier      = modifier,
             onAddClick    = onAddMedication,
             onScanClick   = onScanPrescription,
@@ -265,7 +265,7 @@ private fun DashboardTabContent(
         )
         2 -> Box(modifier) {
             MeasurementsScreen(
-                petId          = petId,
+                profileId          = profileId,
                 embedded       = true,
                 onOpenHealth   = onOpenHealth,
                 onOpenChart    = { onOpenMeasurementChart(it.code) }
@@ -273,7 +273,7 @@ private fun DashboardTabContent(
         }
         3 -> Box(modifier) {
             VaccineListScreen(
-                petId         = petId,
+                profileId         = profileId,
                 embedded      = true,
                 onAddVaccine  = onAddVaccine,
                 onEditVaccine = onEditVaccine
@@ -285,7 +285,7 @@ private fun DashboardTabContent(
     }
 }
 
-private fun petAgeLabel(context: Context, birthDateMs: Long): String {
+private fun profileAgeLabel(context: Context, birthDateMs: Long): String {
     val birth = Calendar.getInstance().also { it.timeInMillis = birthDateMs }
     val today = Calendar.getInstance()
     var years  = today.get(Calendar.YEAR)  - birth.get(Calendar.YEAR)

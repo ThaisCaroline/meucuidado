@@ -17,20 +17,20 @@ class HealthRepository @Inject constructor(
     // ─── Diário de saúde ─────────────────────────────────────────────────────
 
     // Lista todas as entradas do diário, da mais recente para a mais antiga
-    fun getAllEntries(petId: Long): Flow<List<HealthEntryEntity>> =
-        healthDao.getAllEntries(petId)
+    fun getAllEntries(profileId: Long): Flow<List<HealthEntryEntity>> =
+        healthDao.getAllEntries(profileId)
 
     // Entradas de um período específico — usado no relatório
     fun getEntriesForPeriod(
-        petId: Long,
+        profileId: Long,
         startDate: Long,
         endDate: Long
     ): Flow<List<HealthEntryEntity>> =
-        healthDao.getEntriesForPeriod(petId, startDate, endDate)
+        healthDao.getEntriesForPeriod(profileId, startDate, endDate)
 
-    fun getEntriesSince(petId: Long, since: Long): Flow<List<HealthEntryEntity>> = healthDao.getEntriesSince(petId, since)
+    fun getEntriesSince(profileId: Long, since: Long): Flow<List<HealthEntryEntity>> = healthDao.getEntriesSince(profileId, since)
 
-    fun countEntriesBefore(petId: Long, before: Long): Flow<Int> = healthDao.countEntriesBefore(petId, before)
+    fun countEntriesBefore(profileId: Long, before: Long): Flow<Int> = healthDao.countEntriesBefore(profileId, before)
 
     suspend fun saveEntry(entry: HealthEntryEntity): Long =
         healthDao.insertEntry(entry)
@@ -44,18 +44,18 @@ class HealthRepository @Inject constructor(
     // ─── Histórico de peso ───────────────────────────────────────────────────
 
     // Todos os registros de peso em ordem cronológica — necessário para o gráfico
-    fun getAllWeightRecords(petId: Long): Flow<List<WeightRecordEntity>> =
-        healthDao.getAllWeightRecords(petId)
+    fun getAllWeightRecords(profileId: Long): Flow<List<WeightRecordEntity>> =
+        healthDao.getAllWeightRecords(profileId)
 
-    fun getWeightRecordsSince(petId: Long, since: Long): Flow<List<WeightRecordEntity>> = healthDao.getWeightRecordsSince(petId, since)
+    fun getWeightRecordsSince(profileId: Long, since: Long): Flow<List<WeightRecordEntity>> = healthDao.getWeightRecordsSince(profileId, since)
 
-    fun countWeightsBefore(petId: Long, before: Long): Flow<Int> = healthDao.countWeightsBefore(petId, before)
+    fun countWeightsBefore(profileId: Long, before: Long): Flow<Int> = healthDao.countWeightsBefore(profileId, before)
 
-    fun getLatestWeight(petId: Long): Flow<WeightRecordEntity?> =
-        healthDao.getLatestWeight(petId)
+    fun getLatestWeight(profileId: Long): Flow<WeightRecordEntity?> =
+        healthDao.getLatestWeight(profileId)
 
-    suspend fun getWeightRecordForDate(petId: Long, date: Long): WeightRecordEntity? =
-        healthDao.getWeightRecordForDate(petId, date)
+    suspend fun getWeightRecordForDate(profileId: Long, date: Long): WeightRecordEntity? =
+        healthDao.getWeightRecordForDate(profileId, date)
 
     suspend fun saveWeightRecord(record: WeightRecordEntity): Long =
         healthDao.insertWeightRecord(record)

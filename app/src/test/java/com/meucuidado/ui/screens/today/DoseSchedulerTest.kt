@@ -20,7 +20,7 @@ class DoseSchedulerTest {
         fixedTimes: String?    = null,
         startDate: Long        = 0L
     ) = MedicationEntity(
-        petId         = 1L,
+        profileId         = 1L,
         name          = "Teste",
         form          = "TABLET",
         dose          = "1",

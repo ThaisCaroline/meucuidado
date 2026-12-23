@@ -69,14 +69,14 @@ private enum class ChartPeriod(val days: Int?, val labelRes: Int) {
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MeasurementChartScreen(
-    petId: Long,
+    profileId: Long,
     typeCode: String,
     onNavigateBack: () -> Unit,
     viewModel: MeasurementsViewModel = hiltViewModel()
 ) {
     val type = MeasurementType.fromCode(typeCode)
-    LaunchedEffect(petId, typeCode) {
-        viewModel.load(petId)
+    LaunchedEffect(profileId, typeCode) {
+        viewModel.load(profileId)
         viewModel.selectType(type)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

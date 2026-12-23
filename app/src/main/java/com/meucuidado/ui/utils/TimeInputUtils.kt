@@ -1,6 +1,6 @@
 package com.meucuidado.ui.utils
 
-// Formata automaticamente uma string enquanto o tutor digita um horário HH:mm.
+// Formata automaticamente uma string enquanto o usuário digita um horário HH:mm.
 // Exemplos: "1" → "1", "13" → "13:", "130" → "13:0", "1300" → "13:00"
 // Trata horas impossíveis: "250" → "2:50" (25h não existe)
 fun autoFormatTime(raw: String): String {

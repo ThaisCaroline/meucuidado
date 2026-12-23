@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.WaterConfigEntity
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import com.meucuidado.data.repository.WaterRepository
 import com.meucuidado.ui.utils.WaterUnits
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class WaterConfigFormState(
-    val petName: String = "",
+    val profileName: String = "",
     val dailyTargetMl: String = "",
     val reminderIntervalHours: String = "3",
     val reminderStartTime: String = "08:00",
@@ -35,18 +35,18 @@ data class WaterConfigFormState(
 class WaterConfigFormViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val waterRepository: WaterRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WaterConfigFormState())
     val state: StateFlow<WaterConfigFormState> = _state.asStateFlow()
 
-    fun load(petId: Long) {
+    fun load(profileId: Long) {
         viewModelScope.launch {
-            val pet = petRepository.getPetById(petId).first()
-            _state.update { it.copy(petName = pet?.name ?: "") }
+            val profile = profileRepository.getProfileById(profileId).first()
+            _state.update { it.copy(profileName = profile?.name ?: "") }
 
-            val config = waterRepository.getWaterConfig(petId).first()
+            val config = waterRepository.getWaterConfig(profileId).first()
             if (config != null) {
                 _state.update {
                     it.copy(
@@ -69,7 +69,7 @@ class WaterConfigFormViewModel @Inject constructor(
     fun updateRemindersEnabled(value: Boolean)     = _state.update { it.copy(remindersEnabled = value, isSuperReminder = if (!value) false else it.isSuperReminder) }
     fun updateSuperReminder(value: Boolean)        = _state.update { it.copy(isSuperReminder = value) }
 
-    fun save(petId: Long) {
+    fun save(profileId: Long) {
         val s = _state.value
 
         val targetMl = WaterUnits.parseLitersToMl(s.dailyTargetMl)  // digitado em litros
@@ -105,7 +105,7 @@ class WaterConfigFormViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val config = WaterConfigEntity(
-                    petId                 = petId,
+                    profileId                 = profileId,
                     dailyTargetMl         = targetMl,
                     reminderIntervalHours = interval,
                     reminderStartTime     = startTime,
@@ -113,7 +113,7 @@ class WaterConfigFormViewModel @Inject constructor(
                     remindersEnabled      = s.remindersEnabled,
                     isSuperReminder       = s.isSuperReminder
                 )
-                waterRepository.saveWaterConfig(config, s.petName)
+                waterRepository.saveWaterConfig(config, s.profileName)
                 _state.update { it.copy(isSaving = false, isSaved = true) }
             } catch (e: Exception) {
                 _state.update { it.copy(isSaving = false, error = context.getString(com.meucuidado.R.string.error_save_detail, e.message)) }
@@ -121,9 +121,9 @@ class WaterConfigFormViewModel @Inject constructor(
         }
     }
 
-    fun delete(petId: Long) {
+    fun delete(profileId: Long) {
         viewModelScope.launch {
-            waterRepository.deleteWaterConfig(petId)
+            waterRepository.deleteWaterConfig(profileId)
             _state.update { it.copy(isDeleted = true) }
         }
     }

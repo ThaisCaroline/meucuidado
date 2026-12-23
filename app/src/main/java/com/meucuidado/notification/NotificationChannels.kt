@@ -8,7 +8,7 @@ import android.media.RingtoneManager
 
 // IDs dos canais de notificação — cada tipo de alerta tem seu próprio canal.
 // No Android 8+, o usuário pode silenciar canais individualmente nas configurações.
-// Por isso separamos: o tutor pode desligar lembretes de água sem desligar os de remédio.
+// Por isso separamos: o usuário pode desligar lembretes de água sem desligar os de remédio.
 object NotificationChannels {
 
     // IDs com sufixo _v2 — força recriação dos canais com as configurações corretas.
@@ -29,9 +29,9 @@ object NotificationChannels {
     const val NOTIFICATION_BASE_WATER      = 3000
     const val NOTIFICATION_DAILY_SUMMARY   = 4000
     const val NOTIFICATION_BASE_VACCINE    = 5000  // + vaccineId para ser único
-    const val NOTIFICATION_BASE_BIRTHDAY   = 6000  // + petId para ser único
+    const val NOTIFICATION_BASE_BIRTHDAY   = 6000  // + profileId para ser único
     const val NOTIFICATION_REENGAGEMENT   = 7000
-    const val NOTIFICATION_BASE_CARE      = 8000  // + petId para ser único
+    const val NOTIFICATION_BASE_CARE      = 8000  // + profileId para ser único
     const val NOTIFICATION_BASE_SUPER     = 90000 // + id para ser único
     const val NOTIFICATION_BASE_MEASURE   = 200000 // + id do lembrete de medição
 

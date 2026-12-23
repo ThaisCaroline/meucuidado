@@ -4,8 +4,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 // Reconhece se um nome extraído da receita parece ser de medicamento.
-// Usa uma lista de princípios ativos comuns (humanos e pets) e sufixos típicos de classes farmacológicas (convenção INN).
-// Não é lista oficial: o que não for reconhecido continua aparecendo, mas desmarcado, para o tutor confirmar.
+// Usa uma lista de princípios ativos comuns (humanos e perfis) e sufixos típicos de classes farmacológicas (convenção INN).
+// Não é lista oficial: o que não for reconhecido continua aparecendo, mas desmarcado, para o usuário confirmar.
 object MedicationNames {
 
     // Sufixos de classes farmacológicas (sem acento, minúsculas)

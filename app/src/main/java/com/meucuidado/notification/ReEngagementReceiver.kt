@@ -9,7 +9,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.meucuidado.R
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ReEngagementReceiver : BroadcastReceiver() {
 
-    @Inject lateinit var petRepository: PetRepository
+    @Inject lateinit var profileRepository: ProfileRepository
 
     companion object {
         private const val REQUEST_CODE = 9001
@@ -94,8 +94,8 @@ class ReEngagementReceiver : BroadcastReceiver() {
             else -> return
         }
 
-        val pets = petRepository.getAllPets().first()
-        val petsName = buildPetsName(context, pets.map { it.name })
+        val profiles = profileRepository.getAllProfiles().first()
+        val profilesName = buildProfilesName(context, profiles.map { it.name })
 
         val (titleRes, bodyRes) = when (nextStage) {
             1 -> R.string.notif_reengagement_d7_title to listOf(
@@ -115,15 +115,15 @@ class ReEngagementReceiver : BroadcastReceiver() {
             ).random()
         }
 
-        showNotification(context, context.getString(titleRes), context.getString(bodyRes, petsName))
+        showNotification(context, context.getString(titleRes), context.getString(bodyRes, profilesName))
         prefs.edit().putInt("reengagement_stage", nextStage).apply()
     }
 
-    private fun buildPetsName(context: Context, names: List<String>): String = when (names.size) {
-        0    -> context.getString(R.string.reengagement_pets_fallback)
+    private fun buildProfilesName(context: Context, names: List<String>): String = when (names.size) {
+        0    -> context.getString(R.string.reengagement_profiles_fallback)
         1    -> names[0]
-        2    -> context.getString(R.string.reengagement_pets_two, names[0], names[1])
-        else -> context.getString(R.string.reengagement_pets_multiple, names[0])
+        2    -> context.getString(R.string.reengagement_profiles_two, names[0], names[1])
+        else -> context.getString(R.string.reengagement_profiles_multiple, names[0])
     }
 
     private fun showNotification(context: Context, title: String, body: String) {

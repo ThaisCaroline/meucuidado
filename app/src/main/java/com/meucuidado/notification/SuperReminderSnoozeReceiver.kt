@@ -31,7 +31,7 @@ class SuperReminderSnoozeReceiver : BroadcastReceiver() {
 
         val type        = intent.getStringExtra(SuperReminderActivity.EXTRA_TYPE) ?: return
         val id          = intent.getLongExtra(SuperReminderActivity.EXTRA_ID, -1L)
-        val petName     = intent.getStringExtra(SuperReminderActivity.EXTRA_PET_NAME) ?: "seu pet"
+        val profileName     = intent.getStringExtra(SuperReminderActivity.EXTRA_PROFILE_NAME) ?: "seu perfil"
         val label       = intent.getStringExtra(SuperReminderActivity.EXTRA_LABEL) ?: ""
         val dose        = intent.getStringExtra(SuperReminderActivity.EXTRA_DOSE) ?: ""
         val scheduledAt = intent.getLongExtra(SuperReminderActivity.EXTRA_SCHEDULED_AT, System.currentTimeMillis())
@@ -41,21 +41,21 @@ class SuperReminderSnoozeReceiver : BroadcastReceiver() {
             if (notifId != -1) {
                 try { NotificationManagerCompat.from(context).cancel(notifId) } catch (_: Exception) {}
             }
-            scheduleShowAlarm(context, type, id, notifId, petName, label, dose, scheduledAt, amount)
+            scheduleShowAlarm(context, type, id, notifId, profileName, label, dose, scheduledAt, amount)
         } else {
-            showSuperReminderNotification(context, type, id, notifId, petName, label, dose, scheduledAt, amount)
+            showSuperReminderNotification(context, type, id, notifId, profileName, label, dose, scheduledAt, amount)
         }
     }
 
     private fun scheduleShowAlarm(
         context: Context, type: String, id: Long, notifId: Int,
-        petName: String, label: String, dose: String, scheduledAt: Long, amount: Double
+        profileName: String, label: String, dose: String, scheduledAt: Long, amount: Double
     ) {
         val showIntent = Intent(context, SuperReminderSnoozeReceiver::class.java).apply {
             putExtra(SuperReminderActivity.EXTRA_TYPE, type)
             putExtra(SuperReminderActivity.EXTRA_ID, id)
             putExtra(SuperReminderActivity.EXTRA_NOTIFICATION_ID, notifId)
-            putExtra(SuperReminderActivity.EXTRA_PET_NAME, petName)
+            putExtra(SuperReminderActivity.EXTRA_PROFILE_NAME, profileName)
             putExtra(SuperReminderActivity.EXTRA_LABEL, label)
             putExtra(SuperReminderActivity.EXTRA_DOSE, dose)
             putExtra(SuperReminderActivity.EXTRA_SCHEDULED_AT, scheduledAt)
@@ -90,7 +90,7 @@ fun showSuperReminderNotification(
     type: String,
     id: Long,
     notifId: Int,
-    petName: String,
+    profileName: String,
     label: String,
     dose: String,
     scheduledAt: Long,
@@ -101,7 +101,7 @@ fun showSuperReminderNotification(
         putExtra(SuperReminderActivity.EXTRA_TYPE, type)
         putExtra(SuperReminderActivity.EXTRA_ID, id)
         putExtra(SuperReminderActivity.EXTRA_NOTIFICATION_ID, notifId)
-        putExtra(SuperReminderActivity.EXTRA_PET_NAME, petName)
+        putExtra(SuperReminderActivity.EXTRA_PROFILE_NAME, profileName)
         putExtra(SuperReminderActivity.EXTRA_LABEL, label)
         putExtra(SuperReminderActivity.EXTRA_DOSE, dose)
         putExtra(SuperReminderActivity.EXTRA_SCHEDULED_AT, scheduledAt)
@@ -116,7 +116,7 @@ fun showSuperReminderNotification(
 
     val builder = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_SUPER)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(context.getString(R.string.super_reminder_notif_title, petName))
+        .setContentTitle(context.getString(R.string.super_reminder_notif_title, profileName))
         .setContentText(if (dose.isNotBlank()) "$label • $dose" else label)
         .setPriority(NotificationCompat.PRIORITY_MAX)
         .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -133,7 +133,7 @@ fun showSuperReminderNotification(
     val donePending = if (type == SuperReminderActivity.TYPE_WATER) {
         val waterIntent = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            putExtra("open_today_pet_id", id)
+            putExtra("open_today_profile_id", id)
             putExtra("cancel_notif_id", notifId)
         }
         PendingIntent.getActivity(
@@ -164,7 +164,7 @@ fun showSuperReminderNotification(
         putExtra(SuperReminderActivity.EXTRA_TYPE, type)
         putExtra(SuperReminderActivity.EXTRA_ID, id)
         putExtra(SuperReminderActivity.EXTRA_NOTIFICATION_ID, notifId)
-        putExtra(SuperReminderActivity.EXTRA_PET_NAME, petName)
+        putExtra(SuperReminderActivity.EXTRA_PROFILE_NAME, profileName)
         putExtra(SuperReminderActivity.EXTRA_LABEL, label)
         putExtra(SuperReminderActivity.EXTRA_DOSE, dose)
         putExtra(SuperReminderActivity.EXTRA_SCHEDULED_AT, scheduledAt)

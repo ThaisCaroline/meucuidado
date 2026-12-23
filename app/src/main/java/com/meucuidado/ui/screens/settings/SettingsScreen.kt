@@ -60,7 +60,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.meucuidado.R
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import com.meucuidado.domain.PetDocumentRules
+import com.meucuidado.domain.ProfileDocumentRules
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +84,7 @@ fun SettingsScreen(
         else -> stringResource(R.string.language_system)
     }
 
-    // Restaurar apaga os dados atuais: o tutor confirma o arquivo escolhido antes
+    // Restaurar apaga os dados atuais: o usuário confirma o arquivo escolhido antes
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -254,13 +254,13 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(
                                 R.string.settings_backup_size,
-                                PetDocumentRules.formatMegabytes(size),
-                                PetDocumentRules.formatMegabytes(PetDocumentRules.BACKUP_LIMIT_BYTES)
+                                ProfileDocumentRules.formatMegabytes(size),
+                                ProfileDocumentRules.formatMegabytes(ProfileDocumentRules.BACKUP_LIMIT_BYTES)
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold
                         )
-                        if (size >= PetDocumentRules.BACKUP_WARNING_BYTES) {
+                        if (size >= ProfileDocumentRules.BACKUP_WARNING_BYTES) {
                             Text(
                                 text = stringResource(R.string.settings_backup_size_warning),
                                 style = MaterialTheme.typography.bodySmall,

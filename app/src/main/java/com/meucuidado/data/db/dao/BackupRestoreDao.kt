@@ -14,8 +14,8 @@ interface BackupRestoreDao {
     @Query("DELETE FROM measurements")
     suspend fun deleteMeasurements()
 
-    @Query("DELETE FROM pet_documents")
-    suspend fun deletePetDocuments()
+    @Query("DELETE FROM profile_documents")
+    suspend fun deleteProfileDocuments()
 
     @Query("DELETE FROM vaccines")
     suspend fun deleteVaccines()
@@ -53,6 +53,6 @@ interface BackupRestoreDao {
     @Query("DELETE FROM water_configs")
     suspend fun deleteWaterConfigs()
 
-    @Query("DELETE FROM pets")
-    suspend fun deletePets()
+    @Query("DELETE FROM profiles")
+    suspend fun deleteProfiles()
 }

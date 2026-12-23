@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 // Representa uma refeição individual dentro do plano alimentar
-// Ex: se o pet come 3x por dia, haverá 3 registros de MealEntity
+// Ex: se o perfil come 3x por dia, haverá 3 registros de MealEntity
 // ligados ao mesmo MealPlanEntity
 @Entity(
     tableName = "meals",

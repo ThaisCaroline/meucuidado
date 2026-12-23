@@ -15,7 +15,7 @@ import com.meucuidado.data.repository.PurchaseRepository
 import com.meucuidado.data.repository.ReportRepository
 import com.meucuidado.data.repository.WaterRepository
 import com.meucuidado.R
-import com.meucuidado.domain.PetReport
+import com.meucuidado.domain.ProfileReport
 import com.meucuidado.domain.ReportPeriod
 import com.meucuidado.domain.ReportArea
 import com.meucuidado.domain.MeasurementType
@@ -34,7 +34,7 @@ import javax.inject.Inject
 
 data class ReportUiState(
     val isLoading: Boolean       = true,
-    val report: PetReport?       = null,
+    val report: ProfileReport?       = null,
     val pdfFile: File?           = null,
     val isPdfGenerating: Boolean = false,
     val period: ReportPeriod     = ReportPeriod.Days(7),
@@ -70,22 +70,22 @@ class ReportViewModel @Inject constructor(
             if (next.isEmpty()) s else s.copy(measurementTypes = next)
         }
     }
-    private var currentPetId: Long = 0
+    private var currentProfileId: Long = 0
 
     // Troca o período e recarrega o relatório
     fun changePeriod(period: ReportPeriod) {
         selectedPeriod = period
-        load(currentPetId)
+        load(currentProfileId)
     }
 
-    fun load(petId: Long) {
-        currentPetId = petId
+    fun load(profileId: Long) {
+        currentProfileId = profileId
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null, pdfFile = null) }
             try {
-                val report = reportRepository.buildReport(petId, selectedPeriod)
+                val report = reportRepository.buildReport(profileId, selectedPeriod)
                 if (report == null) {
-                    _state.update { it.copy(isLoading = false, error = context.getString(R.string.report_error_pet_not_found)) }
+                    _state.update { it.copy(isLoading = false, error = context.getString(R.string.report_error_profile_not_found)) }
                 } else {
                     _state.update { it.copy(isLoading = false, report = report, period = selectedPeriod) }
                 }
@@ -98,56 +98,56 @@ class ReportViewModel @Inject constructor(
     fun updateMedicationLog(log: MedicationLogEntity) {
         viewModelScope.launch {
             medicationRepository.updateLog(log)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun updateMealLog(log: MealLogEntity) {
         viewModelScope.launch {
             feedingRepository.updateMealLog(log)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun updateWaterLog(log: WaterLogEntity) {
         viewModelScope.launch {
             waterRepository.updateWaterLog(log)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun updateWeightRecord(record: WeightRecordEntity) {
         viewModelScope.launch {
             healthRepository.updateWeightRecord(record)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun deleteMedicationLog(logId: Long) {
         viewModelScope.launch {
             medicationRepository.deleteLog(logId)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun deleteMealLog(logId: Long) {
         viewModelScope.launch {
             feedingRepository.deleteMealLog(logId)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun deleteWaterLog(logId: Long) {
         viewModelScope.launch {
             waterRepository.deleteWaterLog(logId)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
     fun deleteWeightRecord(recordId: Long) {
         viewModelScope.launch {
             healthRepository.deleteWeightRecord(recordId)
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 
@@ -161,7 +161,7 @@ class ReportViewModel @Inject constructor(
         }
         viewModelScope.launch {
             waterRepository.updateWaterLog(lastLog.copy(amountMl = newAmount))
-            load(currentPetId)
+            load(currentProfileId)
         }
     }
 

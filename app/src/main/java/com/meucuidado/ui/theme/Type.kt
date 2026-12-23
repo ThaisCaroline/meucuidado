@@ -36,7 +36,7 @@ private val AppFontFamily = FontFamily.Default
 // ─────────────────────────────────────────────
 val Typography = Typography(
 
-    // Título grande — nome do pet no topo da tela, por exemplo
+    // Título grande — nome do perfil no topo da tela, por exemplo
     titleLarge = TextStyle(
         fontFamily = AppFontFamily,
         fontWeight = FontWeight.Bold,

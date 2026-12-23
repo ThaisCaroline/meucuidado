@@ -28,14 +28,14 @@
     <string name="form_med_max_fixed_times">Maximum of 10 fixed times per medication</string>
     <string name="form_med_duration_min">Minimum duration: 1 day</string>
     <string name="form_med_duration_max">Maximum duration: 3,650 days (10 years)</string>
-    <string name="form_med_default_pet_name">the person</string>
+    <string name="form_med_default_profile_name">the person</string>
 
-    <!-- Pet -->
-    <string name="form_pet_name_required">The person\'s name is required</string>
-    <string name="form_pet_breed_too_long">The notes field must be at most 100 characters</string>
-    <string name="form_pet_weight_invalid">Enter a valid weight (minimum 0.1 kg)</string>
-    <string name="form_pet_weight_max">Maximum allowed weight: 200 kg</string>
-    <string name="form_pet_clinical_state_required">Select at least one clinical condition</string>
+    <!-- Profile -->
+    <string name="form_profile_name_required">The person\'s name is required</string>
+    <string name="form_profile_breed_too_long">The notes field must be at most 100 characters</string>
+    <string name="form_profile_weight_invalid">Enter a valid weight (minimum 0.1 kg)</string>
+    <string name="form_profile_weight_max">Maximum allowed weight: 200 kg</string>
+    <string name="form_profile_clinical_state_required">Select at least one clinical condition</string>
 
     <!-- Vaccine / dewormer -->
     <string name="form_vaccine_name_required">Enter the event name.</string>

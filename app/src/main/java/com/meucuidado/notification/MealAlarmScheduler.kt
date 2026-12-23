@@ -23,13 +23,13 @@ class MealAlarmScheduler @Inject constructor(
 
     // Agenda o próximo disparo de uma refeição.
     // O receiver reagenda para o dia seguinte cada vez que o alarme dispara.
-    fun scheduleMeal(meal: MealEntity, petName: String, isSuperReminder: Boolean = false) {
+    fun scheduleMeal(meal: MealEntity, profileName: String, isSuperReminder: Boolean = false) {
         val triggerTime = nextOccurrenceOf(meal.timeOfDay)
         if (triggerTime <= 0L) return  // horário inválido — descarta
 
         val intent = Intent(context, MealAlarmReceiver::class.java).apply {
             putExtra(MealAlarmReceiver.EXTRA_MEAL_ID,          meal.id)
-            putExtra(MealAlarmReceiver.EXTRA_PET_NAME,         petName)
+            putExtra(MealAlarmReceiver.EXTRA_PROFILE_NAME,         profileName)
             putExtra(MealAlarmReceiver.EXTRA_TIME,             meal.timeOfDay)
             putExtra(MealAlarmReceiver.EXTRA_QUANTITY,         meal.quantityGrams)
             putExtra(MealAlarmReceiver.EXTRA_DESCRIPTION,      meal.description.orEmpty())
@@ -70,7 +70,7 @@ class MealAlarmScheduler @Inject constructor(
     }
 
     // Cancela o alarme de uma refeição específica.
-    // Chamado quando o plano alimentar é alterado ou o pet é deletado.
+    // Chamado quando o plano alimentar é alterado ou o perfil é deletado.
     fun cancelMeal(mealId: Long) {
         val intent = Intent(context, MealAlarmReceiver::class.java)
         val requestCode = (10000 + mealId).toInt()
@@ -83,11 +83,11 @@ class MealAlarmScheduler @Inject constructor(
         pendingIntent?.let { alarmManager.cancel(it) }
     }
 
-    // Cancela todos os alarmes de um pet — usado quando o plano é substituído.
-    // Como não temos o ID das refeições antigas aqui, cancelamos por petId (futuro: persistir IDs).
+    // Cancela todos os alarmes de um perfil — usado quando o plano é substituído.
+    // Como não temos o ID das refeições antigas aqui, cancelamos por profileId (futuro: persistir IDs).
     // Por ora, o setMealPlan no repositório chama scheduleMeal nas novas refeições,
     // sobrescrevendo os PendingIntents pelo FLAG_UPDATE_CURRENT.
-    fun cancelAllForPet(petId: Long) {
+    fun cancelAllForProfile(profileId: Long) {
         // Estratégia simplificada: não temos os IDs das refeições antigas sem consultar o banco.
         // O FLAG_UPDATE_CURRENT no scheduleMeal() já atualiza os alarmes existentes.
         // Um cancelamento completo será implementado quando adicionarmos o BootReceiver (Sprint 8).

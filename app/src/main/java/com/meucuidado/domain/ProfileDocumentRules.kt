@@ -4,9 +4,9 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
-// Regras dos documentos em PDF do pet: limites, validação, busca e datas.
+// Regras dos documentos em PDF do perfil: limites, validação, busca e datas.
 // Ficam fora da tela para poderem ser testadas sem Android.
-object PetDocumentRules {
+object ProfileDocumentRules {
 
     // Tamanho máximo de um PDF
     const val MAX_DOCUMENT_BYTES = 20L * 1024 * 1024
@@ -26,7 +26,7 @@ object PetDocumentRules {
             head.copyOfRange(0, PDF_SIGNATURE.size).contentEquals(PDF_SIGNATURE)
 
     // Texto para busca: sem acento, sem maiúsculas e com espaços simples
-    fun normalizeForSearch(text: String): String = PetFilter.normalize(text)
+    fun normalizeForSearch(text: String): String = ProfileFilter.normalize(text)
 
     // Mesmo documento = mesmo título (sem acento e sem maiúsculas) e mesmo tamanho em bytes
     fun isSameDocument(titleA: String, sizeA: Long, titleB: String, sizeB: Long): Boolean =

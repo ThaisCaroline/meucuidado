@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meucuidado.data.db.entity.WeightRecordEntity
 import com.meucuidado.data.repository.HealthRepository
-import com.meucuidado.data.repository.PetRepository
+import com.meucuidado.data.repository.ProfileRepository
 import com.meucuidado.domain.HistoryWindow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -26,48 +26,48 @@ data class WeightHistoryUiState(
 @HiltViewModel
 class WeightHistoryViewModel @Inject constructor(
     private val healthRepository: HealthRepository,
-    private val petRepository: PetRepository
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WeightHistoryUiState())
     val state: StateFlow<WeightHistoryUiState> = _state.asStateFlow()
 
     // Carrega todos os registros de peso em ordem cronológica (ASC no DAO)
-    fun load(petId: Long) {
+    fun load(profileId: Long) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             val cutoff = HistoryWindow.cutoff()
             combine(
-                healthRepository.getWeightRecordsSince(petId, cutoff),
-                healthRepository.countWeightsBefore(petId, cutoff)
+                healthRepository.getWeightRecordsSince(profileId, cutoff),
+                healthRepository.countWeightsBefore(profileId, cutoff)
             ) { records, older -> records to (older > 0) }.collect { (records, hasOlder) ->
                 _state.update { it.copy(records = records, hasOlder = hasOlder, isLoading = false) }
             }
         }
     }
 
-    fun addWeight(petId: Long, weightKg: Double, notes: String) {
+    fun addWeight(profileId: Long, weightKg: Double, notes: String) {
         viewModelScope.launch {
             healthRepository.saveWeightRecord(
-                WeightRecordEntity(petId = petId, date = startOfDay(), weightKg = weightKg, notes = notes.ifBlank { null })
+                WeightRecordEntity(profileId = profileId, date = startOfDay(), weightKg = weightKg, notes = notes.ifBlank { null })
             )
-            // Atualiza o peso atual do pet para manter sincronizado com o cadastro
-            petRepository.getPetById(petId).first()?.let { pet ->
-                petRepository.updatePet(pet.copy(weightKg = weightKg))
+            // Atualiza o peso atual do perfil para manter sincronizado com o cadastro
+            profileRepository.getProfileById(profileId).first()?.let { profile ->
+                profileRepository.updateProfile(profile.copy(weightKg = weightKg))
             }
         }
     }
 
     fun deleteRecord(recordId: Long) {
         viewModelScope.launch {
-            val petId = _state.value.records.firstOrNull { it.id == recordId }?.petId
+            val profileId = _state.value.records.firstOrNull { it.id == recordId }?.profileId
             val remaining = _state.value.records.filter { it.id != recordId }
             healthRepository.deleteWeightRecord(recordId)
             // Mantém o peso atual do perfil igual ao último registro que sobrou (antes ficava preso no valor apagado)
             val latest = remaining.maxWithOrNull(compareBy({ it.date }, { it.id }))
-            if (petId != null && latest != null) {
-                petRepository.getPetById(petId).first()?.let { pet ->
-                    petRepository.updatePet(pet.copy(weightKg = latest.weightKg))
+            if (profileId != null && latest != null) {
+                profileRepository.getProfileById(profileId).first()?.let { profile ->
+                    profileRepository.updateProfile(profile.copy(weightKg = latest.weightKg))
                 }
             }
         }
