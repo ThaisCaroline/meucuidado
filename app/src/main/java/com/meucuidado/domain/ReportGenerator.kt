@@ -136,7 +136,7 @@ object ReportGenerator {
         SimpleDateFormat(if (b == Bucket.MONTH) "MM/yy" else "dd/MM", Locale.forLanguageTag("pt-BR")).format(Date(key))
 
     // ── Período mostrado: o dos dados da área (ou o pedido, se não houver dados) ──
-    private fun periodLabel(context: Context, report: ProfileReport, area: ReportArea): String {
+    fun periodLabel(context: Context, report: ProfileReport, area: ReportArea): String {
         val ts = when (area) {
             ReportArea.MEDICATION   -> report.medicationLogs.map { it.scheduledAt }
             ReportArea.MEALS        -> report.mealLogs.map { it.date } + report.sporadicLogs.map { it.registeredAt }

@@ -351,11 +351,9 @@ private fun ReportContent(
             }
         }
 
-        val (actualStart, actualEnd) = remember(report) { actualDataDateRange(report) }
-        val periodLabel = if (dateFmt.format(Date(actualStart)) == dateFmt.format(Date(actualEnd)))
-            dateFmt.format(Date(actualStart))
-        else
-            stringResource(R.string.reportscreen_date_range, dateFmt.format(Date(actualStart)), dateFmt.format(Date(actualEnd)))
+        // Mesma regra do PDF: só as datas dos dados da área aberta
+        val labelContext = androidx.compose.ui.platform.LocalContext.current
+        val periodLabel = remember(report, area) { ReportGenerator.periodLabel(labelContext, report, area) }
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -757,20 +755,6 @@ private fun ReportContent(
 
         Spacer(Modifier.height(16.dp))
     }
-}
-
-private fun actualDataDateRange(report: ProfileReport): Pair<Long, Long> {
-    val timestamps = buildList {
-        report.mealLogs.forEach      { add(it.date) }
-        report.sporadicLogs.forEach  { add(it.registeredAt) }
-        report.waterLogs.forEach     { add(it.registeredAt) }
-        report.healthEntries.forEach { add(it.registeredAt) }
-        report.weightRecords.forEach { add(it.date) }
-        report.measurements.forEach  { add(it.measuredAt) }
-    }
-    val now = System.currentTimeMillis()
-    return if (timestamps.isEmpty()) now to now
-    else timestamps.min() to timestamps.max()
 }
 
 @Composable
