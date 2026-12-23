@@ -132,8 +132,15 @@ fun MeasurementChartScreen(
             val shownPoint = selected?.let { shown.getOrNull(it) } ?: shown.lastOrNull()
             Text(
                 shownPoint?.let {
-                    "${dateTimeFmt.format(Date(it.measuredAt))} · ${MeasurementFormat.valueText(context, it)} · " +
-                        context.getString(MeasurementFormat.statusOf(it).labelRes)
+                    val average = MeasurementAverages.labelRes(step)
+                    if (average == null) {
+                        "${dateTimeFmt.format(Date(it.measuredAt))} · ${MeasurementFormat.valueText(context, it)} · " +
+                            context.getString(MeasurementFormat.statusOf(it).labelRes)
+                    } else {
+                        // Média não recebe faixa: mistura momentos diferentes
+                        "${context.getString(average)} · ${dateFmt.format(Date(it.measuredAt))} · " +
+                            MeasurementFormat.valueText(context, it)
+                    }
                 } ?: stringResource(R.string.measure_chart_no_data),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary
