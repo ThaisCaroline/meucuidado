@@ -4,8 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.meucuidado.data.db.AppDatabase
 import com.meucuidado.data.security.DatabaseKeyManager
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SupportFactory
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.HealthDao
 import com.meucuidado.data.db.dao.HealthPhotoDao
@@ -49,9 +48,10 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         keyManager: DatabaseKeyManager
     ): AppDatabase {
-        val passphrase = SQLiteDatabase.
-        getBytes(keyManager.getOrCreateKey())
-        val factory    = SupportFactory(passphrase)
+        // A biblioteca nativa precisa ser carregada antes de abrir o banco
+        System.loadLibrary("sqlcipher")
+        val passphrase = String(keyManager.getOrCreateKey()).toByteArray(Charsets.UTF_8)
+        val factory    = SupportOpenHelperFactory(passphrase)
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,

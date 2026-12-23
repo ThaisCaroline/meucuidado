@@ -43,9 +43,8 @@
 -dontwarn androidx.compose.**
 
 # ── SQLCipher ─────────────────────────────────────────────────────────────────
--keep class net.sqlcipher.** { *; }
--keep class net.sqlcipher.database.** { *; }
--dontwarn net.sqlcipher.**
+-keep class net.zetetic.** { *; }
+-dontwarn net.zetetic.**
 
 # ── Security Crypto ───────────────────────────────────────────────────────────
 -keep class androidx.security.crypto.** { *; }

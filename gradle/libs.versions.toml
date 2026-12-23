@@ -18,7 +18,7 @@ workManager = "2.9.1"
 vico = "1.15.0"
 coil = "2.6.0"
 splashscreen = "1.0.1"
-sqlcipher = "4.5.4"
+sqlcipher = "4.13.0"
 securityCrypto = "1.1.0-alpha06"
 sqliteKtx = "2.4.0"
 gson = "2.10.1"
@@ -65,7 +65,7 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 # SplashScreen — API de splash screen do Jetpack (compat até API 23)
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 # SQLCipher — criptografia AES-256 para o banco Room
-sqlcipher = { group = "net.zetetic", name = "android-database-sqlcipher", version.ref = "sqlcipher" }
+sqlcipher = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
 sqlite-ktx = { group = "androidx.sqlite", name = "sqlite-ktx", version.ref = "sqliteKtx" }
 # Security Crypto — EncryptedSharedPreferences respaldado pelo Android Keystore
 security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
