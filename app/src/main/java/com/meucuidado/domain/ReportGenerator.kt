@@ -270,6 +270,7 @@ object ReportGenerator {
                 }
             }
         }
+        mealGlucoseBlocks(context, report, out)
         // Extras: o que a pessoa comeu fora do plano (as 30 mais recentes)
         if (report.sporadicLogs.isNotEmpty()) {
             out += Block.Sub(context.getString(R.string.report_extras))
@@ -280,6 +281,28 @@ object ReportGenerator {
                 )
             }
         }
+    }
+
+    // Glicemia medida antes/depois de cada refeição registrada
+    private fun mealGlucoseBlocks(context: Context, report: PetReport, out: MutableList<Block>) {
+        val rows = MealGlucose.rows(report.meals, report.mealLogs, report.measurements)
+        if (rows.isEmpty()) return
+        out += Block.Sub(context.getString(R.string.report_meal_glucose))
+        out += Block.Table(
+            listOf(
+                context.getString(R.string.report_col_date), context.getString(R.string.report_col_meal),
+                context.getString(R.string.report_col_before), context.getString(R.string.report_col_after)
+            ),
+            rows.map { r ->
+                listOf(
+                    dayKey(r.mealAt),
+                    r.meal.timeOfDay + (r.meal.description?.takeIf { it.isNotBlank() }?.let { " " } ?: ""),
+                    r.before?.let { MeasurementFormat.valueText(context, it) } ?: "—",
+                    r.after?.let { MeasurementFormat.valueText(context, it) } ?: "—"
+                )
+            },
+            listOf(1.1f, 1.8f, 1f, 1f)
+        )
     }
 
     // ── Água ────────────────────────────────────────────────────────────────────

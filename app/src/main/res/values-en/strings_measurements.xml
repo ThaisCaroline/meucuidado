@@ -113,4 +113,11 @@
     <string name="measure_error_future">The time cannot be in the future</string>
     <string name="measure_edit_title">Edit: %1$s</string>
     <string name="measure_edit_cd">Edit measurement</string>
+    <string name="today_meal_measure_glucose">Measure glucose</string>
+    <string name="report_meal_glucose">Glucose around meals</string>
+    <string name="report_col_meal">Meal</string>
+    <string name="report_col_before">Before</string>
+    <string name="report_col_after">After</string>
+    <string name="report_meal_glucose_line">%1$s %2$s · before: %3$s · after: %4$s</string>
+    <string name="report_col_date">Date</string>
 </resources>

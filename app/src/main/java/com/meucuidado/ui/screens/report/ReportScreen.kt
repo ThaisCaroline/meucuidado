@@ -502,6 +502,21 @@ private fun ReportContent(
                 }
             }
 
+            val glucoseRows = com.meucuidado.domain.MealGlucose.rows(report.meals, report.mealLogs, report.measurements)
+            if (glucoseRows.isNotEmpty()) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                SummaryCard(title = stringResource(R.string.report_meal_glucose)) {
+                    glucoseRows.takeLast(30).forEach { r ->
+                        val before = r.before?.let { com.meucuidado.domain.MeasurementFormat.valueText(ctx, it) } ?: "—"
+                        val after = r.after?.let { com.meucuidado.domain.MeasurementFormat.valueText(ctx, it) } ?: "—"
+                        Text(
+                            stringResource(R.string.report_meal_glucose_line, dateFmt.format(Date(r.mealAt)), r.meal.timeOfDay, before, after),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+
             // Período: resumo + (até 14 dias) uma linha por dia + extras
             SummaryCard(title = stringResource(R.string.report_section_feeding_period)) {
                 if (report.mealLogs.isEmpty() && report.sporadicLogs.isEmpty()) {

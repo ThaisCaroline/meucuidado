@@ -63,6 +63,9 @@ import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.domain.GlucoseContext
+import com.meucuidado.domain.MeasurementType
+import com.meucuidado.ui.screens.measurements.AddMeasurementDialog
 import com.meucuidado.ui.utils.WaterUnits
 import com.meucuidado.ui.components.AdBanner
 import com.meucuidado.ui.utils.adaptiveHorizontalPadding
@@ -124,6 +127,22 @@ fun TodayTabContent(
         // ── Medições de hoje (horários de "Lembretes para medir") ───────────────
         TodayMeasurementsSection(petId = petId)
 
+        val measuresViewModel: TodayMeasurementsViewModel = hiltViewModel()
+        var measuringMealGlucose by remember { mutableStateOf(false) }
+
+        if (measuringMealGlucose) {
+            AddMeasurementDialog(
+                type = MeasurementType.GLUCOSE,
+                initialContext = GlucoseContext.AFTER_MEAL,
+                onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
+                    if (measuresViewModel.save(petId, MeasurementType.GLUCOSE, value, value2, pulse, ctx, notes, measuredAt)) {
+                        measuringMealGlucose = false
+                    }
+                },
+                onDismiss = { measuringMealGlucose = false }
+            )
+        }
+
         // ── Refeições do dia ──────────────────────────────────────────────────
         SectionHeader(stringResource(R.string.today_meals_section))
 
@@ -133,7 +152,8 @@ fun TodayTabContent(
             state.meals.forEach { item ->
                 MealCard(
                     item   = item,
-                    onMark = { pct, status -> viewModel.markMeal(item.meal, pct, status) }
+                    onMark = { pct, status -> viewModel.markMeal(item.meal, pct, status) },
+                    onMeasure = { measuringMealGlucose = true }
                 )
             }
         }
@@ -380,7 +400,8 @@ private fun DoseCard(
 @Composable
 private fun MealCard(
     item:   TodayMealItem,
-    onMark: (Int, String) -> Unit
+    onMark: (Int, String) -> Unit,
+    onMeasure: () -> Unit
 ) {
     val isLogged   = item.log != null
     val percentage = item.log?.eatenPercentage
@@ -398,6 +419,7 @@ private fun MealCard(
         colors   = CardDefaults.cardColors(containerColor = containerColor),
         onClick  = { showDialog = true }
     ) {
+        Column {
         Row(
             modifier              = Modifier.padding(12.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -445,6 +467,13 @@ private fun MealCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        // Depois de comer: atalho para anotar a glicemia já marcada como "Depois de comer"
+        if ((percentage ?: 0) > 0) {
+            TextButton(onClick = onMeasure, modifier = Modifier.padding(start = 4.dp)) {
+                Text(stringResource(R.string.today_meal_measure_glucose))
+            }
+        }
         }
     }
 
