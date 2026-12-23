@@ -752,4 +752,7 @@
     <string name="settings_backup_never">You have not made a backup yet.</string>
     <string name="settings_backup_last">Last backup: %1$s</string>
     <string name="settings_backup_overdue">Make a backup so you do not lose your records. Once a month is a good habit.</string>
+    <string name="super_reminder_water_ok">OK, I will log it</string>
+    <string name="partners_title">Partners</string>
+    <string name="partners_empty">Our partners will show up here soon!</string>
 </resources>

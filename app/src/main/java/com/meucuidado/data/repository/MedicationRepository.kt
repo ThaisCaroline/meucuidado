@@ -94,9 +94,11 @@ class MedicationRepository @Inject constructor(
     suspend fun saveLog(log: MedicationLogEntity): Long {
         if (medicationDao.getMedicationById(log.medicationId).first() == null) return 0L
         val existing = medicationDao.getLogForScheduledDose(log.medicationId, log.scheduledAt)
-            ?: return medicationDao.insertLog(log)
-        medicationDao.updateLog(log.copy(id = existing.id))
-        return existing.id
+        val id = if (existing == null) medicationDao.insertLog(log)
+                 else existing.id.also { medicationDao.updateLog(log.copy(id = it)) }
+        // O widget mostra a próxima dose: atualiza depois de qualquer marcação
+        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        return id
     }
 
     suspend fun isDoseRegistered(medicationId: Long, scheduledAt: Long): Boolean =

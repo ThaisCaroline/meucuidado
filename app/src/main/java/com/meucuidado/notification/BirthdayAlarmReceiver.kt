@@ -53,10 +53,13 @@ class BirthdayAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
-        NotificationManagerCompat.from(context).notify(
-            NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + profileId.toInt(),
-            notification
-        )
+        // Sem permissão de notificação não há o que mostrar, mas o próximo ano ainda é agendado
+        try {
+            NotificationManagerCompat.from(context).notify(
+                NotificationChannels.NOTIFICATION_BASE_BIRTHDAY + profileId.toInt(),
+                notification
+            )
+        } catch (_: SecurityException) {}
 
         // Reagenda para o próximo ano
         val pendingResult = goAsync()

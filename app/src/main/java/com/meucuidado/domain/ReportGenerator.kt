@@ -197,7 +197,7 @@ object ReportGenerator {
         report.activeMedications.forEach { med ->
             out += Block.Sub("• " + context.getString(R.string.report_medication_line_pdf, med.name, med.dose, med.doseUnit))
             val freq = if (med.frequencyType == "INTERVAL")
-                context.getString(R.string.report_every_hours, med.frequencyHours)
+                context.getString(R.string.report_every_hours, med.frequencyHours.toString())
             else context.getString(R.string.report_schedule_times, med.fixedTimes?.cleanJson() ?: "")
             val periodText = if (med.isContinuous)
                 context.getString(R.string.report_since, dateFmt.format(Date(med.startDate)))
@@ -424,7 +424,7 @@ object ReportGenerator {
 
     // ── Diário de saúde ─────────────────────────────────────────────────────────
     private fun diaryBlocks(context: Context, report: ProfileReport, out: MutableList<Block>) {
-        out += Block.Heading(context.getString(R.string.report_section_health, report.healthEntries.size))
+        out += Block.Heading(context.getString(R.string.report_section_health))
         if (report.healthEntries.isEmpty()) {
             out += Block.Line(context.getString(R.string.report_no_health))
         } else {
