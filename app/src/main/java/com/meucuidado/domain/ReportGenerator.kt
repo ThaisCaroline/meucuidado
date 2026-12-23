@@ -358,7 +358,7 @@ object ReportGenerator {
             }
             out += Block.Chart(
                 context.getString(type.labelRes) + " (" + MeasurementFormat.unit(context, type) + ")" +
-                    (MeasurementAverages.labelRes(step)?.let { " Â· " + context.getString(it) } ?: ""),
+                    (MeasurementAverages.labelRes(step)?.let { " · " + context.getString(it) } ?: ""),
                 LineChartSpec(
                     series = series,
                     colors = listOf(PURPLE, GREEN),
