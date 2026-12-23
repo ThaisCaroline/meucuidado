@@ -45,6 +45,7 @@ import com.meucuidado.domain.MeasurementLimits
 import com.meucuidado.domain.MeasurementRules
 import com.meucuidado.domain.MeasurementType
 import com.meucuidado.ui.screens.measurements.AddMeasurementDialog
+import com.meucuidado.ui.screens.measurements.utcDayOf
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -113,12 +114,14 @@ class TodayMeasurementsViewModel @Inject constructor(
         }
     }
 
-    fun save(petId: Long, type: MeasurementType, value: Int?, value2: Int?, pulse: Int?, ctx: GlucoseContext, notes: String, reminderId: Long? = null): Boolean {
+    fun save(petId: Long, type: MeasurementType, value: Int?, value2: Int?, pulse: Int?, ctx: GlucoseContext, notes: String, measuredAt: Long, reminderId: Long? = null): Boolean {
         if (!MeasurementRules.isValid(type, value, value2, pulse)) return false
+        if (measuredAt > System.currentTimeMillis() + 60_000L) return false
+        val isToday = utcDayOf(measuredAt) == utcDayOf(System.currentTimeMillis())
         viewModelScope.launch {
             repository.save(
                 MeasurementEntity(
-                    petId = petId, type = type.code, measuredAt = System.currentTimeMillis(), reminderId = reminderId,
+                    petId = petId, type = type.code, measuredAt = measuredAt, reminderId = reminderId.takeIf { isToday },
                     value = value!!,
                     value2 = if (type == MeasurementType.PRESSURE) value2 else null,
                     pulse = if (type == MeasurementType.PRESSURE) pulse else null,
@@ -243,8 +246,8 @@ fun TodayMeasurementsSection(petId: Long, viewModel: TodayMeasurementsViewModel 
     dialogType?.let { type ->
         AddMeasurementDialog(
             type = type,
-            onConfirm = { value, value2, pulse, ctx, notes ->
-                if (viewModel.save(petId, type, value, value2, pulse, ctx, notes, dialogReminderId)) dialogType = null
+            onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
+                if (viewModel.save(petId, type, value, value2, pulse, ctx, notes, measuredAt, dialogReminderId)) dialogType = null
             },
             onDismiss = { dialogType = null }
         )

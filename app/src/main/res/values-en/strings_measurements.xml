@@ -108,4 +108,9 @@
     <string name="health_mood_prefix">How they felt: %1$s</string>
     <string name="health_symptoms_prefix">Symptoms: %1$s</string>
     <string name="health_sleep_prefix">Sleep: %1$s h</string>
+    <string name="measure_field_date">Date: %1$s</string>
+    <string name="measure_field_time">Time</string>
+    <string name="measure_error_future">The time cannot be in the future</string>
+    <string name="measure_edit_title">Edit: %1$s</string>
+    <string name="measure_edit_cd">Edit measurement</string>
 </resources>

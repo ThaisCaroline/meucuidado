@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
@@ -108,6 +109,7 @@ fun MeasurementsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showAddDialog by remember { mutableStateOf(false) }
     var showReminderDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<MeasurementEntity?>(null) }
 
     Scaffold(
         contentWindowInsets = if (embedded) androidx.compose.foundation.layout.WindowInsets(0) else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
@@ -317,7 +319,8 @@ fun MeasurementsScreen(
                 RecordsSection(
                     type = state.type,
                     records = state.records,
-                    onDelete = { viewModel.deleteMeasurement(it) }
+                    onDelete = { viewModel.deleteMeasurement(it) },
+                    onEdit = { editing = it }
                 )
             }
 
@@ -338,11 +341,25 @@ fun MeasurementsScreen(
     if (showAddDialog) {
         AddMeasurementDialog(
             type = state.type,
-            onConfirm = { value, value2, pulse, ctx, notes ->
-                val saved = viewModel.addMeasurement(state.type, value, value2, pulse, ctx, notes)
+            onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
+                val saved = viewModel.saveMeasurement(state.type, value, value2, pulse, ctx, notes, measuredAt)
                 if (saved) showAddDialog = false
             },
             onDismiss = { showAddDialog = false }
+        )
+    }
+
+    editing?.let { record ->
+        AddMeasurementDialog(
+            type = MeasurementType.fromCode(record.type),
+            initial = record,
+            onConfirm = { value, value2, pulse, ctx, notes, measuredAt ->
+                val saved = viewModel.saveMeasurement(
+                    MeasurementType.fromCode(record.type), value, value2, pulse, ctx, notes, measuredAt, record
+                )
+                if (saved) editing = null
+            },
+            onDismiss = { editing = null }
         )
     }
 
@@ -529,7 +546,7 @@ private fun MeasurementChart(type: MeasurementType, records: List<MeasurementEnt
 // ── Linha de registro ─────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun MeasurementRow(record: MeasurementEntity, onDelete: () -> Unit) {
+private fun MeasurementRow(record: MeasurementEntity, onDelete: () -> Unit, onEdit: () -> Unit) {
     val status = statusOf(record)
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -563,6 +580,13 @@ private fun MeasurementRow(record: MeasurementEntity, onDelete: () -> Unit) {
                     )
                 }
             }
+            IconButton(onClick = onEdit) {
+                Icon(
+                    Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.measure_edit_cd),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Default.Delete,
@@ -584,15 +608,27 @@ private fun digitsOnly(raw: String): String =
 @Composable
 internal fun AddMeasurementDialog(
     type: MeasurementType,
-    onConfirm: (Int?, Int?, Int?, GlucoseContext, String) -> Unit,
-    onDismiss: () -> Unit
+    onConfirm: (Int?, Int?, Int?, GlucoseContext, String, Long) -> Unit,
+    onDismiss: () -> Unit,
+    initial: MeasurementEntity? = null,
+    initialContext: GlucoseContext = GlucoseContext.FASTING
 ) {
-    var value by remember { mutableStateOf("") }
-    var value2 by remember { mutableStateOf("") }
-    var pulse by remember { mutableStateOf("") }
-    var ctx by remember { mutableStateOf(GlucoseContext.FASTING) }
-    var notes by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf(initial?.value?.toString() ?: "") }
+    var value2 by remember { mutableStateOf(initial?.value2?.toString() ?: "") }
+    var pulse by remember { mutableStateOf(initial?.pulse?.toString() ?: "") }
+    var ctx by remember { mutableStateOf(initial?.context?.let { GlucoseContext.fromCode(it) } ?: initialContext) }
+    var notes by remember { mutableStateOf(initial?.notes ?: "") }
     var submitted by remember { mutableStateOf(false) }
+    val startAt = remember { initial?.measuredAt ?: System.currentTimeMillis() }
+    var day by remember { mutableStateOf(utcDayOf(startAt)) }
+    var time by remember { mutableStateOf(timeOf(startAt)) }
+    val picked = combineDayAndTime(day, time)
+    val timeError = when {
+        !submitted -> null
+        picked == null -> stringResource(R.string.measure_reminder_time_error)
+        picked > System.currentTimeMillis() + 60_000L -> stringResource(R.string.measure_error_future)
+        else -> null
+    }
 
     val (min1, max1) = when (type) {
         MeasurementType.GLUCOSE    -> MeasurementLimits.GLUCOSE_MIN to MeasurementLimits.GLUCOSE_MAX
@@ -621,7 +657,10 @@ internal fun AddMeasurementDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.measure_dialog_title, stringResource(type.labelRes))) },
+        title = {
+            val titleRes = if (initial == null) R.string.measure_dialog_title else R.string.measure_edit_title
+            Text(stringResource(titleRes, stringResource(type.labelRes)))
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -692,6 +731,12 @@ internal fun AddMeasurementDialog(
                     }
                 }
 
+                MeasurementWhenField(
+                    utcDay = day, onDayChange = { day = it },
+                    time = time, onTimeChange = { time = it },
+                    error = timeError
+                )
+
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it.take(MeasurementLimits.NOTES_MAX) },
@@ -710,7 +755,9 @@ internal fun AddMeasurementDialog(
                         (v2 == null || v2 !in MeasurementLimits.DIASTOLIC_MIN..MeasurementLimits.DIASTOLIC_MAX ||
                             v2 >= v1 ||
                             (pulse.isNotEmpty() && (vp == null || vp !in MeasurementLimits.HEART_MIN..MeasurementLimits.HEART_MAX))))
-                if (!invalid) onConfirm(v1, v2, vp, ctx, notes)
+                if (!invalid && picked != null && picked <= System.currentTimeMillis() + 60_000L) {
+                    onConfirm(v1, v2, vp, ctx, notes, picked)
+                }
             }) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
@@ -762,7 +809,8 @@ private const val RECENT_DAYS = 3
 private fun RecordsSection(
     type: MeasurementType,
     records: List<MeasurementEntity>,   // cronológico (mais antiga primeiro)
-    onDelete: (Long) -> Unit
+    onDelete: (Long) -> Unit,
+    onEdit: (MeasurementEntity) -> Unit
 ) {
     val cutoff = remember(records) {
         java.util.Calendar.getInstance().apply {
@@ -794,7 +842,7 @@ private fun RecordsSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-    recent.forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }) }
+    recent.forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }, onEdit = { onEdit(record) }) }
 
     olderByMonth.forEach { (monthKey, list) ->
         val id = "${type.code}:$monthKey"
@@ -819,6 +867,6 @@ private fun RecordsSection(
                 )
             }
         }
-        if (open) list.asReversed().forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }) }
+        if (open) list.asReversed().forEach { record -> MeasurementRow(record = record, onDelete = { onDelete(record.id) }, onEdit = { onEdit(record) }) }
     }
 }

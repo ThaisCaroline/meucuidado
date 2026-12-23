@@ -56,24 +56,29 @@ class MeasurementsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MeasurementsUiState())
 
     // Validação no servidor da regra (a tela já filtra a digitação, mas não é a única barreira)
-    fun addMeasurement(
+    fun saveMeasurement(
         t: MeasurementType,
         value: Int?,
         value2: Int?,
         pulse: Int?,
         glucoseContext: GlucoseContext,
-        notes: String
+        notes: String,
+        measuredAt: Long,
+        existing: MeasurementEntity? = null
     ): Boolean {
         val pid = petId.value
         if (pid <= 0 || value == null) return false
         if (!MeasurementRules.isValid(t, value, value2, pulse)) return false
+        if (measuredAt > System.currentTimeMillis() + 60_000L) return false
 
         viewModelScope.launch {
             repository.save(
                 MeasurementEntity(
+                    id = existing?.id ?: 0,
+                    reminderId = existing?.reminderId,
                     petId = pid,
                     type = t.code,
-                    measuredAt = System.currentTimeMillis(),
+                    measuredAt = measuredAt,
                     value = value,
                     value2 = if (t == MeasurementType.PRESSURE) value2 else null,
                     pulse = if (t == MeasurementType.PRESSURE) pulse else null,
