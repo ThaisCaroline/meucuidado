@@ -753,4 +753,7 @@
     <string name="error_delete_photo_detail">Erro ao excluir foto: %1$s</string>
     <string name="paywall_no_purchase_found">Nenhuma compra encontrada.</string>
     <string name="home_species_all">Todos os parentescos (%1$d)</string>
+    <string name="settings_backup_never">Você ainda não fez backup.</string>
+    <string name="settings_backup_last">Último backup: %1$s</string>
+    <string name="settings_backup_overdue">Faça um backup para não perder seus registros. O ideal é um por mês.</string>
 </resources>

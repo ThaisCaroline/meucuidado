@@ -748,4 +748,7 @@
     <string name="error_delete_photo_detail">Couldn\'t delete photo: %1$s</string>
     <string name="paywall_no_purchase_found">No purchase found.</string>
     <string name="home_species_all">All relationships (%1$d)</string>
+    <string name="settings_backup_never">You have not made a backup yet.</string>
+    <string name="settings_backup_last">Last backup: %1$s</string>
+    <string name="settings_backup_overdue">Make a backup so you do not lose your records. Once a month is a good habit.</string>
 </resources>

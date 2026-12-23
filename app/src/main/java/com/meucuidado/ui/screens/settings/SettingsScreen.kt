@@ -268,6 +268,7 @@ fun SettingsScreen(
                             )
                         }
                     }
+                    LastBackupNotice(viewModel.lastBackupAt)
                     Spacer(Modifier.height(16.dp))
 
                     if (uiState.isLoading) {
@@ -360,5 +361,28 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+// Aviso de backup: só aqui nas Configurações (sem notificação). Fica em destaque se passar de 30 dias.
+@Composable
+private fun LastBackupNotice(lastBackupAt: Long?) {
+    val overdue = lastBackupAt == null || System.currentTimeMillis() - lastBackupAt > 30L * 24 * 60 * 60 * 1000
+    val date = lastBackupAt?.let {
+        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(it))
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = if (date == null) stringResource(R.string.settings_backup_never)
+        else stringResource(R.string.settings_backup_last, date),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+    if (overdue) {
+        Text(
+            text = stringResource(R.string.settings_backup_overdue),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
     }
 }

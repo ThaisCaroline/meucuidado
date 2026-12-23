@@ -40,6 +40,12 @@ class SettingsViewModel @Inject constructor(
     var backupSizeBytes by mutableStateOf<Long?>(null)
         private set
 
+    private val backupPrefs = context.getSharedPreferences("meucuidado_backup", Context.MODE_PRIVATE)
+
+    // Data do último backup gerado neste aparelho (null = nunca)
+    var lastBackupAt by mutableStateOf(backupPrefs.getLong("last_backup_at", 0L).takeIf { it > 0 })
+        private set
+
     init {
         refreshBackupSize()
     }
@@ -59,6 +65,9 @@ class SettingsViewModel @Inject constructor(
             uiState = uiState.copy(isLoading = true, message = null)
             try {
                 val file = backupManager.exportBackup()
+                val now = System.currentTimeMillis()
+                backupPrefs.edit().putLong("last_backup_at", now).apply()
+                lastBackupAt = now
                 uiState = uiState.copy(isLoading = false, fileToShare = file)
             } catch (e: Exception) {
                 uiState = uiState.copy(isLoading = false, message = backupErrorMessage(e))
