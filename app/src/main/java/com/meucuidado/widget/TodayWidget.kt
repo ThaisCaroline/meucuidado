@@ -37,78 +37,99 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import com.meucuidado.domain.hasEnded
-import com.meucuidado.domain.isWithinTreatment
+import com.meucuidado.domain.WidgetDoses
+import com.meucuidado.security.AppLock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.glance.action.actionParametersOf
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.currentState
 import com.meucuidado.MainActivity
 import com.meucuidado.R
 import com.meucuidado.data.db.entity.MedicationEntity
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.first
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-private data class NextDose(
-    val timeMs: Long,
-    val medName: String,
-    val profileName: String,
-    val dose: String,
-    val doseUnit: String,
-    val profilePhotoPath: String? = null
+private const val SOON_MS = WidgetDoses.SOON_MS
+
+private data class WidgetData(
+    val doses: WidgetDoses,
+    val profileName: String,     // de quem é a dose em destaque
+    val photo: Bitmap?,
+    val locked: Boolean,
+    // Faz parte dos dados de propósito: sem isso, uma releitura com as mesmas doses não redesenha
+    // a tela e "Tomar 20:00" nunca vira "Atrasado"
+    val now: Long
 )
 
 class TodayWidget : GlanceAppWidget() {
 
+    companion object {
+        private val TICK = longPreferencesKey("tick")
+
+        // updateAll sozinho não relê o banco enquanto o widget está vivo: muda o estado para forçar
+        suspend fun refresh(context: Context) {
+            try {
+                GlanceAppWidgetManager(context).getGlanceIds(TodayWidget::class.java).forEach { id ->
+                    updateAppWidgetState(context, id) { it[TICK] = System.currentTimeMillis() }
+                    TodayWidget().update(context, id)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val initial = load(context)
+        provideContent {
+            val tick = currentState(TICK) ?: 0L
+            val data by produceState(initial, tick) { value = load(context) }
+            GlanceTheme {
+                WidgetContent(data)
+            }
+        }
+    }
+
+    private suspend fun load(context: Context): WidgetData {
         val entryPoint = EntryPointAccessors.fromApplication(
             context.applicationContext,
             TodayWidgetEntryPoint::class.java
         )
         val now = System.currentTimeMillis()
-        val todayStart = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-        val todayEnd = todayStart + 24 * 60 * 60 * 1000L
-
         val profiles = entryPoint.profileRepository().getAllProfiles().first()
-        var nextDose: NextDose? = null
-
-        for (profile in profiles) {
-            val meds = entryPoint.medicationRepository().getActiveMedications(profile.id).first()
-            val takenLogs = entryPoint.medicationRepository()
-                .getLogsForProfileInPeriod(profile.id, todayStart, todayEnd)
+        val medications = mutableListOf<MedicationEntity>()
+        val registered = mutableSetOf<Pair<Long, Long>>()
+        profiles.forEach { profile ->
+            medications += entryPoint.medicationRepository().getActiveMedications(profile.id).first()
+            entryPoint.medicationRepository()
+                .getLogsForProfileInPeriod(profile.id, now - WidgetDoses.DUE_WINDOW_MS, Long.MAX_VALUE)
                 .first()
-                .filter { it.status == "TAKEN" }
-
-            for (med in meds) {
-                // Tratamento já encerrado por data não deve aparecer, mesmo com isActive = 1
-                if (med.hasEnded(now)) continue
-                val medTaken = takenLogs.filter { it.medicationId == med.id }.map { it.scheduledAt }.toSet()
-                val t = computeNextDoseTime(med, now, medTaken) ?: continue
-                // Dose calculada para depois do fim do tratamento não existe
-                if (!med.isWithinTreatment(t)) continue
-                if (nextDose == null || t < nextDose.timeMs) {
-                    nextDose = NextDose(t, med.name, profile.name, med.dose, med.doseUnit, profile.photoPath)
-                }
-            }
+                .forEach { registered += it.medicationId to it.scheduledAt }
         }
+        val doses = WidgetDoses.compute(medications, registered, now)
+        // +1s para já ter passado do instante quando redesenhar
+        WidgetClock.scheduleAt(context, doses.nextChange(now) + 1_000L)
+        val shown = doses.due.firstOrNull() ?: doses.next
+        val profile = profiles.find { it.id == shown?.med?.profileId }
+        val locked = AppLock.isEnabled(context)
+        return WidgetData(doses, profile?.name.orEmpty(), if (locked) null else loadPhoto(profile?.photoPath), locked, now)
+    }
 
-        val profileBitmap: Bitmap? = nextDose?.profilePhotoPath?.let { path ->
-            try {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(path, bounds)
-                val sampleSize = (bounds.outWidth / 144).coerceAtLeast(1)
-                val raw = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
-                raw?.let { centerCropSquare(it) }
-            } catch (_: Exception) { null }
-        }
-
-        provideContent {
-            GlanceTheme {
-                WidgetContent(nextDose, profileBitmap)
-            }
-        }
+    private fun loadPhoto(path: String?): Bitmap? = path?.let {
+        try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(it, bounds)
+            val sampleSize = (bounds.outWidth / 144).coerceAtLeast(1)
+            val raw = BitmapFactory.decodeFile(it, BitmapFactory.Options().apply { inSampleSize = sampleSize })
+            raw?.let { bitmap -> centerCropSquare(bitmap) }
+        } catch (_: Exception) { null }
     }
 }
 
@@ -119,66 +140,17 @@ private fun centerCropSquare(src: Bitmap): Bitmap {
     return Bitmap.createBitmap(src, x, y, side, side)
 }
 
-private fun computeNextDoseTime(
-    med: MedicationEntity,
-    now: Long,
-    takenScheduledTimes: Set<Long> = emptySet()
-): Long? {
-    // Retorna true se o horário candidato já foi administrado hoje (tolerância de 1h)
-    fun isAlreadyTaken(candidateMs: Long): Boolean =
-        takenScheduledTimes.any { kotlin.math.abs(it - candidateMs) < 3_600_000L }
-
-    return when (med.frequencyType) {
-        "INTERVAL" -> {
-            val hours = med.frequencyHours ?: return null
-            val ms = hours * 3_600_000L
-            if (now < med.startDate) return med.startDate
-            val elapsed = now - med.startDate
-            var candidate = med.startDate + ((elapsed / ms) + 1) * ms
-            // Avança se o próximo horário já foi administrado
-            if (isAlreadyTaken(candidate)) candidate += ms
-            candidate
-        }
-        "FIXED_TIMES" -> {
-            val json = med.fixedTimes ?: return null
-            try {
-                json.trim().removeSurrounding("[", "]")
-                    .split(",")
-                    .mapNotNull { token ->
-                        val t = token.trim().removeSurrounding("\"")
-                        val parts = t.split(":")
-                        if (parts.size < 2) return@mapNotNull null
-                        val h = parts[0].toIntOrNull() ?: return@mapNotNull null
-                        val m = parts[1].toIntOrNull() ?: return@mapNotNull null
-                        val cal = Calendar.getInstance().apply {
-                            set(Calendar.HOUR_OF_DAY, h)
-                            set(Calendar.MINUTE, m)
-                            set(Calendar.SECOND, 0)
-                            set(Calendar.MILLISECOND, 0)
-                        }
-                        // Antes da data de início não há dose
-                        while (cal.timeInMillis <= now || cal.timeInMillis < med.startDate) cal.add(Calendar.DAY_OF_MONTH, 1)
-                        // Se o horário ainda está no futuro mas já foi administrado, vai pro dia seguinte
-                        if (isAlreadyTaken(cal.timeInMillis)) cal.add(Calendar.DAY_OF_MONTH, 1)
-                        cal.timeInMillis
-                    }
-                    .minOrNull()
-            } catch (_: Exception) { null }
-        }
-        else -> null
-    }
-}
-
-private fun formatTimeUntil(context: Context, nextMs: Long): String {
-    val diff = (nextMs - System.currentTimeMillis()).coerceAtLeast(0L)
-    val hours = diff / 3_600_000L
-    val minutes = (diff % 3_600_000L) / 60_000L
+private fun dayAndTime(context: Context, time: Long): String {
+    val day = Calendar.getInstance().apply { timeInMillis = time }
+    val today = Calendar.getInstance()
+    val tomorrow = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+    fun sameDay(other: Calendar) = day.get(Calendar.YEAR) == other.get(Calendar.YEAR) &&
+        day.get(Calendar.DAY_OF_YEAR) == other.get(Calendar.DAY_OF_YEAR)
+    val hour = formatDoseTime(time)
     return when {
-        hours >= 24              -> context.getString(R.string.widget_time_tomorrow)
-        hours > 0 && minutes > 0 -> context.getString(R.string.widget_time_in_hours_minutes, hours, minutes)
-        hours > 0                -> context.getString(R.string.widget_time_in_hours, hours)
-        minutes > 0              -> context.getString(R.string.widget_time_in_minutes, minutes)
-        else                     -> context.getString(R.string.widget_time_now)
+        sameDay(today) -> context.getString(R.string.widget_today_at, hour)
+        sameDay(tomorrow) -> context.getString(R.string.widget_tomorrow_at, hour)
+        else -> "${SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(time))} $hour"
     }
 }
 
@@ -201,79 +173,101 @@ private fun pickBackgroundRes(): Int {
     }
 }
 
+private fun white(size: Int, weight: FontWeight = FontWeight.Normal) =
+    TextStyle(color = ColorProvider(Color.White), fontSize = size.sp, fontWeight = weight)
+
 @Composable
-private fun WidgetContent(nextDose: NextDose?, profileBitmap: Bitmap?) {
+private fun Line(text: String, size: Int, weight: FontWeight = FontWeight.Normal) {
+    Text(text = text, style = white(size, weight), maxLines = 1, modifier = GlanceModifier.fillMaxWidth())
+}
+
+@Composable
+private fun WidgetContent(data: WidgetData) {
     val context = LocalContext.current
+    val now = data.now
+    val overdue = data.doses.due.firstOrNull()
+    val dose = overdue ?: data.doses.next
+    // Só oferece "Tomei" para dose atrasada ou prestes a chegar: evita marcar a de mais tarde sem querer
+    val canMark = !data.locked && dose != null && dose.time <= now + SOON_MS
 
     Row(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(ImageProvider(pickBackgroundRes()))
             .cornerRadius(16.dp)
-            .padding(horizontal = 10.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-        verticalAlignment = Alignment.Vertical.Top
+        verticalAlignment = Alignment.Vertical.CenterVertically
     ) {
+        // Com o botão, a foto sai para o texto caber
+        if (!canMark) {
             Image(
-                provider = if (profileBitmap != null) ImageProvider(profileBitmap)
+                provider = if (data.photo != null) ImageProvider(data.photo)
                            else ImageProvider(R.mipmap.ic_launcher_round),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = GlanceModifier.size(36.dp).cornerRadius(18.dp)
             )
-
             Spacer(GlanceModifier.width(8.dp))
+        }
 
-            Column(modifier = GlanceModifier.fillMaxWidth()) {
-                if (nextDose == null) {
-                    Text(
-                        text  = context.getString(R.string.widget_all_up_to_date),
-                        style = TextStyle(
-                            color      = ColorProvider(Color.White),
-                            fontWeight = FontWeight.Bold,
-                            fontSize   = 14.sp
-                        )
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            val pending = data.doses.due.size
+            when {
+                dose == null -> {
+                    Line(context.getString(R.string.widget_all_up_to_date), 14, FontWeight.Bold)
+                    Line(context.getString(R.string.widget_no_active_meds), 12)
+                }
+                // Bloqueio ligado: nada de nome nem remédio na tela inicial
+                data.locked -> {
+                    Line(
+                        if (pending > 0) context.resources.getQuantityString(R.plurals.widget_pending_doses, pending, pending)
+                        else dayAndTime(context, dose.time),
+                        14, FontWeight.Bold
                     )
-                    Spacer(GlanceModifier.height(2.dp))
-                    Text(
-                        text  = context.getString(R.string.widget_no_active_meds),
-                        style = TextStyle(
-                            color    = ColorProvider(Color.White),
-                            fontSize = 12.sp
-                        )
-                    )
-                } else {
-                    // Tempo relativo — destaque principal
-                    Text(
-                        text  = formatTimeUntil(context, nextDose.timeMs),
-                        style = TextStyle(
-                            color      = ColorProvider(Color.White),
-                            fontWeight = FontWeight.Bold,
-                            fontSize   = 15.sp
-                        ),
-                        maxLines = 1
-                    )
-                    Spacer(GlanceModifier.height(1.dp))
-                    Text(
-                        text     = "${formatDoseTime(nextDose.timeMs)} · ${nextDose.medName}",
-                        style    = TextStyle(
-                            color      = ColorProvider(Color.White),
-                            fontWeight = FontWeight.Medium,
-                            fontSize   = 12.sp
-                        ),
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        maxLines = 1
-                    )
-                    Text(
-                        text     = "${nextDose.profileName} · ${nextDose.dose} ${nextDose.doseUnit}",
-                        style    = TextStyle(
-                            color    = ColorProvider(Color.White),
-                            fontSize = 11.sp
-                        ),
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        maxLines = 1
-                    )
+                    Line(context.getString(R.string.widget_open_to_see), 11)
+                }
+                else -> {
+                    val title = when {
+                        // Horário fixo, e não "em X horas": texto relativo envelhece na tela
+                        overdue == null -> dayAndTime(context, dose.time)
+                        now - dose.time < SOON_MS -> context.getString(R.string.widget_due_now, formatDoseTime(dose.time))
+                        isToday(dose.time) -> context.getString(R.string.widget_late_since, formatDoseTime(dose.time))
+                        else -> context.getString(R.string.widget_late_since_yesterday, formatDoseTime(dose.time))
+                    }
+                    Line(title, 13, FontWeight.Bold)
+                    Line(dose.med.name, 12, FontWeight.Medium)
+                    val others = if (pending > 1) context.getString(R.string.widget_more_pending, pending - 1) + " · " else ""
+                    Line("$others${data.profileName} · ${dose.med.dose} ${dose.med.doseUnit}", 11)
                 }
             }
         }
+
+        if (canMark && dose != null) {
+            Spacer(GlanceModifier.width(6.dp))
+            Text(
+                text = context.getString(R.string.widget_mark_taken),
+                style = TextStyle(color = ColorProvider(Color(0xFF4A2D80)), fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                modifier = GlanceModifier
+                    .background(ColorProvider(Color.White))
+                    .cornerRadius(14.dp)
+                    .padding(horizontal = 10.dp, vertical = 9.dp)
+                    .clickable(
+                        actionRunCallback<MarkTakenAction>(
+                            actionParametersOf(
+                                MarkTakenAction.MEDICATION_ID to dose.med.id,
+                                MarkTakenAction.SCHEDULED_AT to dose.time
+                            )
+                        )
+                    )
+            )
+        }
+    }
+}
+
+private fun isToday(time: Long): Boolean {
+    val a = Calendar.getInstance()
+    val b = Calendar.getInstance().apply { timeInMillis = time }
+    return a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
 }

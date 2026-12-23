@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.data.repository.MedicationRepository
 import com.meucuidado.widget.TodayWidget
@@ -48,7 +47,7 @@ class MedicationAdminReceiver : BroadcastReceiver() {
                         status       = "TAKEN"
                     )
                 )
-                TodayWidget().updateAll(context)
+                TodayWidget.refresh(context)
             } finally {
                 pendingResult.finish()
             }

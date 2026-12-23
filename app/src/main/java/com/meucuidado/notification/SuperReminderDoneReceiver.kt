@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.data.repository.FeedingRepository
@@ -49,7 +48,7 @@ class SuperReminderDoneReceiver : BroadcastReceiver() {
                                 status       = "TAKEN"
                             )
                         )
-                        TodayWidget().updateAll(context)
+                        TodayWidget.refresh(context)
                     }
                     SuperReminderActivity.TYPE_WATER -> {
                         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {

@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.data.repository.FeedingRepository
@@ -128,7 +127,7 @@ class SuperReminderActivity : ComponentActivity() {
                                                     status       = "TAKEN"
                                                 )
                                             )
-                                            TodayWidget().updateAll(applicationContext)
+                                            TodayWidget.refresh(applicationContext)
                                         }
                                         TYPE_MEAL -> {
                                             val midnight = Calendar.getInstance().apply {

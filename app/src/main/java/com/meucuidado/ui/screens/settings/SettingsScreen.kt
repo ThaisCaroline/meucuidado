@@ -1,5 +1,6 @@
 package com.meucuidado.ui.screens.settings
 
+import kotlinx.coroutines.launch
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -412,6 +413,7 @@ private fun LastBackupNotice(lastBackupAt: Long?) {
 @Composable
 private fun SecurityCard() {
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val available = remember { com.meucuidado.security.AppLock.isAvailable(context) }
     var locked by remember { mutableStateOf(com.meucuidado.security.AppLock.isEnabled(context)) }
     val showAdsOptions = remember { com.meucuidado.ui.ads.AdsConsent.privacyOptionsRequired(context) }
@@ -441,6 +443,7 @@ private fun SecurityCard() {
                     onCheckedChange = {
                         locked = it
                         com.meucuidado.security.AppLock.setEnabled(context, it)
+                        scope.launch { com.meucuidado.widget.TodayWidget.refresh(context) }
                         val window = (context as? Activity)?.window
                         if (it) window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                         else window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)

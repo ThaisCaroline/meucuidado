@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.domain.isWithinTreatment
 import com.meucuidado.widget.TodayWidget
@@ -37,7 +36,7 @@ class AlarmScheduler @Inject constructor(
     ) {
         if (refreshWidget) {
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+                try { TodayWidget.refresh(context) } catch (_: Exception) {}
             }
         }
 
@@ -72,7 +71,7 @@ class AlarmScheduler @Inject constructor(
         }
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+            try { TodayWidget.refresh(context) } catch (_: Exception) {}
         }
     }
 

@@ -2,6 +2,9 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# Botões do widget: a Glance cria a classe pelo nome
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
 # Assinaturas genéricas: o Gson precisa delas para ler as listas do backup
 -keepattributes Signature
 

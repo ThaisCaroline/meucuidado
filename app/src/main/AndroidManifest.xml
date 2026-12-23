@@ -95,6 +95,16 @@
                 android:resource="@xml/today_widget_info" />
         </receiver>
 
+        <!-- Redesenha o widget no despertador dele e quando a hora ou o fuso mudam -->
+        <receiver
+            android:name=".widget.WidgetUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- BootReceiver: reagenda todos os alarmes após o celular reiniciar.
              exported=true é obrigatório para o sistema Android poder disparar o BOOT_COMPLETED.
              Sem isso, os lembretes de medicamento e refeição somem após reinicialização. -->

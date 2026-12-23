@@ -6,7 +6,6 @@ import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.notification.BirthdayAlarmScheduler
 import com.meucuidado.notification.ProfileReminders
 import com.meucuidado.widget.TodayWidget
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.flow.first
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +45,7 @@ class ProfileRepository @Inject constructor(
             withContext(Dispatchers.IO) { File(path).delete() }
         }
         if (old != null && old.name != profile.name) profileReminders.reschedule(profile)
+        TodayWidget.refresh(context)   // nome e foto aparecem no widget
         if (profile.birthDate != null) {
             birthdayAlarmScheduler.scheduleBirthday(profile)
         } else {
@@ -58,7 +58,7 @@ class ProfileRepository @Inject constructor(
         com.meucuidado.security.ExportCache.clean(context, olderThanMs = 0)
         profileDao.delete(profile)
         birthdayAlarmScheduler.cancelBirthday(profile.id)
-        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        try { TodayWidget.refresh(context) } catch (_: Exception) {}
         // O banco apaga os registros em cascata, mas não os arquivos: removemos fotos e PDFs do perfil.
         // Feito fora da thread principal: a pasta de documentos pode ter muitos arquivos grandes.
         withContext(Dispatchers.IO) {

@@ -25,6 +25,7 @@ import com.meucuidado.notification.AlarmScheduler
 import com.meucuidado.notification.BirthdayAlarmScheduler
 import com.meucuidado.notification.MealAlarmScheduler
 import com.meucuidado.notification.MeasurementReminderScheduler
+import com.meucuidado.widget.TodayWidget
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -420,6 +421,8 @@ class BackupManager @Inject constructor(
             for (config in backup.waterConfigs) {
                 waterRepository.restoreReminder(config, profileNameById[config.profileId] ?: "")
             }
+
+            TodayWidget.refresh(context)
 
             RestoreReport(skippedDocuments = skippedDocuments)
         } finally {

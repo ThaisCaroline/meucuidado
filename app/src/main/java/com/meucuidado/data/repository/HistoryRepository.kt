@@ -1,9 +1,12 @@
 package com.meucuidado.data.repository
 
+import android.content.Context
 import androidx.room.withTransaction
 import com.meucuidado.data.db.AppDatabase
 import com.meucuidado.data.db.dao.HistoryDao
 import com.meucuidado.domain.ReportArea
+import com.meucuidado.widget.TodayWidget
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,7 +16,8 @@ import javax.inject.Singleton
 @Singleton
 class HistoryRepository @Inject constructor(
     private val database: AppDatabase,
-    private val dao: HistoryDao
+    private val dao: HistoryDao,
+    @ApplicationContext private val context: Context
 ) {
 
     // Áreas que têm histórico para limpar (Eventos não: são registros que a pessoa criou)
@@ -73,6 +77,7 @@ class HistoryRepository @Inject constructor(
             total
         }
         photoFiles.forEach { runCatching { File(it).delete() } }
+        TodayWidget.refresh(context)
         return deleted
     }
 }

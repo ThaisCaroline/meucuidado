@@ -41,7 +41,6 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.meucuidado.notification.CareReminderWorker
 import java.util.Calendar
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.lifecycleScope
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -184,9 +183,7 @@ class MainActivity : ComponentActivity() {
         requestReviewIfEligible()
 
         lifecycleScope.launch {
-            val manager = GlanceAppWidgetManager(this@MainActivity)
-            val ids = manager.getGlanceIds(TodayWidget::class.java)
-            ids.forEach { TodayWidget().update(this@MainActivity, it) }
+            TodayWidget.refresh(this@MainActivity)
         }
     }
 

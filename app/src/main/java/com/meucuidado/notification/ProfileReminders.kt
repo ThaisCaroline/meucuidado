@@ -2,7 +2,6 @@ package com.meucuidado.notification
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.dao.FeedingDao
 import com.meucuidado.data.db.dao.MeasurementDao
 import com.meucuidado.data.db.dao.MedicationDao
@@ -90,6 +89,6 @@ class ProfileReminders @Inject constructor(
             waterRepository.restoreReminder(it, profile.name)
         }
 
-        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        try { TodayWidget.refresh(context) } catch (_: Exception) {}
     }
 }

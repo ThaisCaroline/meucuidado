@@ -5,7 +5,6 @@ import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.notification.AlarmScheduler
-import androidx.glance.appwidget.updateAll
 import com.meucuidado.widget.TodayWidget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -57,7 +56,7 @@ class MedicationRepository @Inject constructor(
             }
         }
         // Uma única atualização do widget para o lote inteiro
-        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        try { TodayWidget.refresh(context) } catch (_: Exception) {}
         return ids
     }
 
@@ -74,7 +73,7 @@ class MedicationRepository @Inject constructor(
         medicationDao.deactivateMedication(medicationId)
         alarmScheduler.cancelMedication(medicationId)
         // Atualiza o widget para não mostrar mais a dose deste medicamento
-        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        try { TodayWidget.refresh(context) } catch (_: Exception) {}
     }
 
     // ── Logs ──────────────────────────────────────────────────────────
@@ -97,16 +96,20 @@ class MedicationRepository @Inject constructor(
         val id = if (existing == null) medicationDao.insertLog(log)
                  else existing.id.also { medicationDao.updateLog(log.copy(id = it)) }
         // O widget mostra a próxima dose: atualiza depois de qualquer marcação
-        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
+        try { TodayWidget.refresh(context) } catch (_: Exception) {}
         return id
     }
 
     suspend fun isDoseRegistered(medicationId: Long, scheduledAt: Long): Boolean =
         medicationDao.getLogForScheduledDose(medicationId, scheduledAt) != null
 
-    suspend fun updateLog(log: MedicationLogEntity) =
+    suspend fun updateLog(log: MedicationLogEntity) {
         medicationDao.updateLog(log)
+        TodayWidget.refresh(context)
+    }
 
-    suspend fun deleteLog(logId: Long) =
+    suspend fun deleteLog(logId: Long) {
         medicationDao.deleteLog(logId)
+        TodayWidget.refresh(context)
+    }
 }
