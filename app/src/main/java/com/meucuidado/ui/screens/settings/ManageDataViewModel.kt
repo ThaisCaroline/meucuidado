@@ -26,7 +26,8 @@ enum class ClearOption(val days: Int?, @StringRes val labelRes: Int) {
 
     // Instante-limite: só registros anteriores a ele são apagados
     fun cutoff(now: Long = System.currentTimeMillis()): Long =
-        if (days == null) now else now - days * 86_400_000L
+        // "Tudo" inclui registros com horário mais tarde hoje (dose marcada antes da hora)
+        if (days == null) Long.MAX_VALUE else now - days * 86_400_000L
 }
 
 data class AreaInfo(val area: ReportArea, val count: Int, val oldest: Long?)

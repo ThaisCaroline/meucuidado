@@ -77,7 +77,8 @@ class FeedingRepository @Inject constructor(
     suspend fun deleteMealPlan(profileId: Long, planId: Long) {
         val oldMeals = feedingDao.getMealsForPlanOnce(planId)
         oldMeals.forEach { mealAlarmScheduler.cancelMeal(it.id) }
-        feedingDao.deleteMealPlan(planId)
+        // Só desativa: apagar o plano levaria junto, em cascata, todo o histórico de refeições
+        feedingDao.deactivateMealPlan(planId)
     }
 
     // ─── Refeições ──────────────────────────────────────────────────────────

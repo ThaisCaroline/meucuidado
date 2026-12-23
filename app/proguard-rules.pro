@@ -2,6 +2,9 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# Assinaturas genéricas: o Gson precisa delas para ler as listas do backup
+-keepattributes Signature
+
 # ── Room ──────────────────────────────────────────────────────────────────────
 # Mantém todas as entidades (tabelas) e DAOs — o Room usa reflexão para acessá-los
 -keep @androidx.room.Entity class * { *; }

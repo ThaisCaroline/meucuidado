@@ -29,7 +29,9 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import java.util.UUID
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -161,7 +163,8 @@ class BackupManager @Inject constructor(
                 breed = profile.breed, birthDate = profile.birthDate, weightKg = profile.weightKg,
                 sex = profile.sex, isNeutered = profile.isNeutered,
                 clinicalStates = profile.clinicalStates,
-                photoFile = photoFile, createdAt = profile.createdAt, isSelf = profile.isSelf
+                photoFile = photoFile, createdAt = profile.createdAt, isSelf = profile.isSelf,
+                customSpecies = profile.customSpecies
             )
         }
 
@@ -297,20 +300,28 @@ class BackupManager @Inject constructor(
             val backup = jsonFile.bufferedReader(Charsets.UTF_8).use { gson.fromJson(it, BackupData::class.java) }
                 ?: throw BackupException(BackupException.Reason.INVALID)
 
+            // Um JSON qualquer (ou vazio) não pode substituir os dados atuais por um banco em branco
+            if (backup.exportedAt <= 0L || backup.profiles.isEmpty()) {
+                throw BackupException(BackupException.Reason.INVALID)
+            }
+
             // Dados atuais: guardamos IDs e arquivos para cancelar alarmes e apagar arquivos só depois da troca
             val current = snapshotCurrentData()
 
-            // 1) Copia os arquivos para pastas do app. Os nomes são novos, então não sobrescrevem arquivos atuais.
+            // 1) Copia os arquivos para pastas do app com nomes novos: assim nunca sobrescrevem os atuais,
+            // e uma restauração que falhe no meio não estraga nada.
             val newFiles = mutableListOf<File>()
+            var skippedDocuments = 0
+            try {
             val profilePhotosDir = File(context.filesDir, "photos").also { it.mkdirs() }
             val photoPathByProfileId = mutableMapOf<Long, String>()
             for (profile in backup.profiles) {
                 val fileName = profile.photoFile ?: continue
                 val src = File(tempDir, "images/$fileName")
                 if (!src.exists()) continue
-                val dest = File(profilePhotosDir, fileName)
-                src.copyTo(dest, overwrite = true)
+                val dest = File(profilePhotosDir, newName(src))
                 newFiles += dest
+                src.copyTo(dest)
                 photoPathByProfileId[profile.id] = dest.absolutePath
             }
 
@@ -319,9 +330,9 @@ class BackupManager @Inject constructor(
                 val src = File(tempDir, "images/${hp.imageFile}")
                 if (!src.exists()) continue
                 val dir = File(context.filesDir, "health_photos/${hp.profileId}").also { it.mkdirs() }
-                val dest = File(dir, hp.imageFile)
-                src.copyTo(dest, overwrite = true)
+                val dest = File(dir, newName(src))
                 newFiles += dest
+                src.copyTo(dest)
                 healthPhotoRows += HealthPhotoEntity(
                     id = hp.id, profileId = hp.profileId, entryDate = hp.entryDate,
                     filePath = dest.absolutePath, caption = hp.caption
@@ -329,7 +340,6 @@ class BackupManager @Inject constructor(
             }
 
             val documentRows = mutableListOf<ProfileDocumentEntity>()
-            var skippedDocuments = 0
             for (doc in backup.profileDocuments) {
                 val src = File(tempDir, "documents/${doc.fileName}")
                 if (!src.exists()) {
@@ -337,9 +347,9 @@ class BackupManager @Inject constructor(
                     continue
                 }
                 val dir = File(context.filesDir, "documents/profile_${doc.profileId}").also { it.mkdirs() }
-                val dest = File(dir, doc.fileName)
-                src.copyTo(dest, overwrite = true)
+                val dest = File(dir, newName(src))
                 newFiles += dest
+                src.copyTo(dest)
                 documentRows += ProfileDocumentEntity(
                     id = doc.id, profileId = doc.profileId, title = doc.title,
                     documentDate = doc.documentDate, filePath = dest.absolutePath,
@@ -347,8 +357,8 @@ class BackupManager @Inject constructor(
                 )
             }
 
-            // 2) Troca os registros numa transação. Se falhar, apaga os arquivos novos e mantém os atuais.
-            try {
+            // 2) Troca os registros numa transação. Daqui até o fim não pode ser cancelado pela metade.
+            withContext(NonCancellable) {
                 database.withTransaction {
                     clearAllTables()
 
@@ -360,7 +370,8 @@ class BackupManager @Inject constructor(
                                 breed = profile.breed, birthDate = profile.birthDate, weightKg = profile.weightKg,
                                 sex = profile.sex, isNeutered = profile.isNeutered,
                                 clinicalStates = profile.clinicalStates,
-                                photoPath = photoPathByProfileId[profile.id], createdAt = profile.createdAt, isSelf = profile.isSelf
+                                photoPath = photoPathByProfileId[profile.id], createdAt = profile.createdAt, isSelf = profile.isSelf,
+                                customSpecies = profile.customSpecies
                             )
                         )
                     }
@@ -381,7 +392,9 @@ class BackupManager @Inject constructor(
                     for (r in backup.measurementReminders.orEmpty()) measurementDao.insertReminder(r)
                     for (row in documentRows) profileDocumentDao.insert(row)
                 }
-            } catch (e: Exception) {
+            }
+            } catch (e: Throwable) {
+                // Só chega aqui sem a transação concluída (o bloco acima não é cancelável)
                 newFiles.forEach { it.delete() }
                 throw e
             }
@@ -406,6 +419,9 @@ class BackupManager @Inject constructor(
             tempDir.deleteRecursively()
         }
     }
+
+    private fun newName(src: File): String =
+        UUID.randomUUID().toString() + src.extension.let { if (it.isEmpty()) "" else ".$it" }
 
     // Apaga todas as linhas das tabelas (dentro da transação de restauração)
     private suspend fun clearAllTables() {

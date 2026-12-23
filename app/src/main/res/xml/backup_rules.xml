@@ -7,5 +7,7 @@
 <full-backup-content>
     <exclude domain="database" path="." />
     <exclude domain="file"     path="photos" />
+    <exclude domain="file"     path="health_photos" />
+    <exclude domain="file"     path="documents" />
     <exclude domain="sharedpref" path="." />
 </full-backup-content>

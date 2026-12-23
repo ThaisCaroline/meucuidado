@@ -4,6 +4,10 @@ import android.content.Context
 import com.meucuidado.data.db.dao.ProfileDao
 import com.meucuidado.data.db.entity.ProfileEntity
 import com.meucuidado.notification.BirthdayAlarmScheduler
+import com.meucuidado.notification.ProfileReminders
+import com.meucuidado.widget.TodayWidget
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.flow.first
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +20,7 @@ import javax.inject.Singleton
 class ProfileRepository @Inject constructor(
     private val profileDao: ProfileDao,
     private val birthdayAlarmScheduler: BirthdayAlarmScheduler,
+    private val profileReminders: ProfileReminders,
     @ApplicationContext private val context: Context
 ) {
 
@@ -33,8 +38,14 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun updateProfile(profile: ProfileEntity) {
+        val old = profileDao.getById(profile.id).first()
         profileDao.update(profile)
         if (profile.isSelf) profileDao.clearSelfExcept(profile.id)
+        // Foto trocada ou removida: apaga o arquivo antigo para não sobrar no aparelho
+        old?.photoPath?.takeIf { it != profile.photoPath }?.let { path ->
+            withContext(Dispatchers.IO) { File(path).delete() }
+        }
+        if (old != null && old.name != profile.name) profileReminders.reschedule(profile)
         if (profile.birthDate != null) {
             birthdayAlarmScheduler.scheduleBirthday(profile)
         } else {
@@ -43,8 +54,10 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun deleteProfile(profile: ProfileEntity) {
+        profileReminders.cancel(profile.id)
         profileDao.delete(profile)
         birthdayAlarmScheduler.cancelBirthday(profile.id)
+        try { TodayWidget().updateAll(context) } catch (_: Exception) {}
         // O banco apaga os registros em cascata, mas não os arquivos: removemos fotos e PDFs do perfil.
         // Feito fora da thread principal: a pasta de documentos pode ter muitos arquivos grandes.
         withContext(Dispatchers.IO) {

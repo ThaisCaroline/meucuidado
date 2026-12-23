@@ -60,7 +60,8 @@ data class ProfileBackup(
     val photoFile: String?,
     val createdAt: Long,
     // default false: backups antigos (sem o campo) continuam restaurando
-    val isSelf: Boolean = false
+    val isSelf: Boolean = false,
+    val customSpecies: String? = null
 )
 
 // Versão de HealthPhotoEntity para backup: filePath é substituído por imageFile (nome no ZIP)
