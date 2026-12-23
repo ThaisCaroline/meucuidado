@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.meucuidado.R
+import com.meucuidado.domain.MeasurementAverages
 import com.meucuidado.data.db.entity.MeasurementEntity
 import com.meucuidado.domain.MeasurementFormat
 import com.meucuidado.domain.MeasurementType
@@ -84,12 +85,13 @@ fun MeasurementChartScreen(
 
     val context = LocalContext.current
     var period by rememberSaveable { mutableStateOf(ChartPeriod.D30) }
-    val shown = remember(records, period) {
+    val (step, shown) = remember(records, period) {
         val cutoff = period.days?.let { System.currentTimeMillis() - it * 86_400_000L }
-        records.filter { cutoff == null || it.measuredAt >= cutoff }
+        MeasurementAverages.forChart(records.filter { cutoff == null || it.measuredAt >= cutoff })
     }
     var selected by remember(shown) { mutableStateOf<Int?>(null) }
     val dateTimeFmt = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
+    val dateFmt = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
     val unit = MeasurementFormat.unit(context, type)
 
     Scaffold(

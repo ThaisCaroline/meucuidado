@@ -351,12 +351,14 @@ object ReportGenerator {
             out += Block.Sub(context.getString(type.labelRes))
             measurementSummaryLines(context, list).filter { !it.first }.forEach { out += Block.Line(it.second, 1) }
 
+            val (step, points) = MeasurementAverages.forChart(list)
             val series = buildList {
-                add(list.map { it.measuredAt to it.value.toDouble() })
-                if (type == MeasurementType.PRESSURE) add(list.map { it.measuredAt to (it.value2 ?: 0).toDouble() })
+                add(points.map { it.measuredAt to it.value.toDouble() })
+                if (type == MeasurementType.PRESSURE) add(points.map { it.measuredAt to (it.value2 ?: 0).toDouble() })
             }
             out += Block.Chart(
-                context.getString(type.labelRes) + " (" + MeasurementFormat.unit(context, type) + ")",
+                context.getString(type.labelRes) + " (" + MeasurementFormat.unit(context, type) + ")" +
+                    (MeasurementAverages.labelRes(step)?.let { " Â· " + context.getString(it) } ?: ""),
                 LineChartSpec(
                     series = series,
                     colors = listOf(PURPLE, GREEN),
