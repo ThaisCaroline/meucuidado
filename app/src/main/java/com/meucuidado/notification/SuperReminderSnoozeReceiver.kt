@@ -138,7 +138,7 @@ fun showSuperReminderNotification(
         }
         PendingIntent.getActivity(
             context,
-            (id + 20000L).toInt(),
+            notifId,
             waterIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -150,9 +150,10 @@ fun showSuperReminderNotification(
             putExtra(SuperReminderActivity.EXTRA_SCHEDULED_AT, scheduledAt)
             putExtra(SuperReminderActivity.EXTRA_AMOUNT, amount)
         }
+        // notifId é único por tipo: com o id puro, remédio e refeição de mesmo número se sobrescreviam
         PendingIntent.getBroadcast(
             context,
-            (id + 20000L).toInt(),
+            notifId,
             doneIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

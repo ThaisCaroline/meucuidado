@@ -25,6 +25,7 @@
     <string name="form_med_interval_min">Intervalo mínimo: 1 hora</string>
     <string name="form_med_interval_max">Intervalo máximo: 720 horas (30 dias)</string>
     <string name="form_med_time_format">Horários devem estar no formato HH:mm</string>
+    <string name="form_med_start_time_required">Informe o horário da primeira dose (HH:mm)</string>
     <string name="form_med_max_fixed_times">Máximo de 10 horários fixos por medicamento</string>
     <string name="form_med_duration_min">Duração mínima: 1 dia</string>
     <string name="form_med_duration_max">Duração máxima: 3.650 dias (10 anos)</string>

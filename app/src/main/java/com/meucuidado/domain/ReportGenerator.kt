@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.meucuidado.data.db.entity.HealthEntryEntity
 import com.meucuidado.data.db.entity.MealEntity
+import com.meucuidado.domain.lastTreatmentMoment
 import com.meucuidado.data.db.entity.MealLogEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.db.entity.MeasurementEntity
@@ -198,7 +199,7 @@ object ReportGenerator {
             val periodText = if (med.isContinuous)
                 context.getString(R.string.report_since, dateFmt.format(Date(med.startDate)))
             else if (med.endDate != null)
-                context.getString(R.string.report_date_range, dateFmt.format(Date(med.startDate)), dateFmt.format(Date(med.endDate)))
+                context.getString(R.string.report_date_range, dateFmt.format(Date(med.startDate)), dateFmt.format(Date(lastTreatmentMoment(med.endDate))))
             else context.getString(R.string.report_starting_on, dateFmt.format(Date(med.startDate)))
             out += Block.Line("$freq · $periodText", 1, true)
             if (!med.observations.isNullOrBlank()) out += Block.Line(context.getString(R.string.report_obs, med.observations), 1, true)

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.glance.appwidget.updateAll
 import com.meucuidado.data.db.entity.MedicationEntity
+import com.meucuidado.domain.isWithinTreatment
 import com.meucuidado.widget.TodayWidget
 import java.util.Calendar
 import javax.inject.Inject
@@ -58,10 +59,11 @@ class AlarmScheduler @Inject constructor(
     // Chamado quando: medicamento é desativado, tratamento encerrado, ou perfil deletado
     fun cancelMedication(medicationId: Long) {
         val intent = Intent(context, MedicationAlarmReceiver::class.java)
-        // Cancela requestCode antigo (instalações anteriores à correção do índice)
-        PendingIntent.getBroadcast(context, medicationId.toInt(), intent,
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
-            ?.let { alarmManager.cancel(it) }
+        // PAUSADO: cancelamento do requestCode antigo (medicationId puro). O app não foi publicado, então não
+        // há instalação antiga — e a partir do id 100 ele cancelava o alarme de OUTRO medicamento.
+        // PendingIntent.getBroadcast(context, medicationId.toInt(), intent,
+        //     PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+        //     ?.let { alarmManager.cancel(it) }
         // Cancela todos os slots indexados (até 10 horários fixos por medicamento)
         for (index in 0 until 10) {
             PendingIntent.getBroadcast(context, (medicationId * 100 + index).toInt(), intent,
@@ -98,7 +100,8 @@ class AlarmScheduler @Inject constructor(
             "FIXED_TIMES" -> {
                 val fixedTimes = parseFixedTimes(medication.fixedTimes ?: "[]")
                 fixedTimes.forEach { timeString ->
-                    val triggerTime = nextOccurrenceOf(timeString)
+                    // Início marcado para o futuro: o primeiro alarme só vale a partir dele
+                    val triggerTime = nextOccurrenceOf(timeString, maxOf(now, medication.startDate - 1))
                     if (triggerTime > now) {
                         times.add(triggerTime)
                     }
@@ -106,7 +109,7 @@ class AlarmScheduler @Inject constructor(
             }
         }
 
-        return times
+        return times.filter { medication.isWithinTreatment(it) }
     }
 
     // Agenda um único alarme
@@ -180,7 +183,7 @@ class AlarmScheduler @Inject constructor(
 
     // Calcula o próximo timestamp futuro para um horário fixo como "08:00"
     // Se "08:00" já passou hoje, retorna o "08:00" de amanhã
-    private fun nextOccurrenceOf(timeString: String): Long {
+    private fun nextOccurrenceOf(timeString: String, after: Long): Long {
         val parts = timeString.split(":")
         if (parts.size != 2) return 0L
 
@@ -188,6 +191,7 @@ class AlarmScheduler @Inject constructor(
         val minute = parts[1].toIntOrNull() ?: return 0L
 
         val calendar = Calendar.getInstance().apply {
+            timeInMillis = after
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
@@ -195,7 +199,7 @@ class AlarmScheduler @Inject constructor(
         }
 
         // Se o horário de hoje já passou, agenda para amanhã
-        if (calendar.timeInMillis <= System.currentTimeMillis()) {
+        if (calendar.timeInMillis <= after) {
             calendar.add(Calendar.DAY_OF_YEAR, 1)
         }
 

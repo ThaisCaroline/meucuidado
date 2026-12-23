@@ -239,6 +239,12 @@ class MedicationFormViewModel @Inject constructor(
                 return
             }
         }
+        // Sem o horário da primeira dose o intervalo começaria à meia-noite, sem a pessoa saber
+        if (state.frequencyType == "INTERVAL" &&
+            !state.intervalStartTime.matches(Regex("""^([01]\d|2[0-3]):[0-5]\d$"""))) {
+            _uiState.update { it.copy(errorMessage = context.getString(com.meucuidado.R.string.form_med_start_time_required)) }
+            return
+        }
         if (state.frequencyType == "FIXED_TIMES") {
             val timeRegex = Regex("""^\d{2}:\d{2}$""")
             if (state.fixedTimes.any { !it.matches(timeRegex) }) {

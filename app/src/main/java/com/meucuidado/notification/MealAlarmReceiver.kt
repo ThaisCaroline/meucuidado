@@ -58,8 +58,11 @@ class MealAlarmReceiver : BroadcastReceiver() {
                 }.timeInMillis
 
                 val existingLog = feedingRepository.getLogForMealOnDateOnce(mealId, todayMidnight)
+                // null = plano excluído, substituído ou perfil apagado: não avisa nem reagenda
+                val meal = feedingRepository.getMealByIdIfActive(mealId)
+                val plan = meal?.let { feedingRepository.getMealPlanById(it.mealPlanId) }
 
-                if (existingLog == null) {
+                if (existingLog == null && meal != null) {
                     if (isSuperReminder) {
                         val quantityText = description
                         showSuperReminderNotification(
@@ -107,8 +110,9 @@ class MealAlarmReceiver : BroadcastReceiver() {
                 // Reagenda o próximo alarme independente de ter disparado o lembrete.
                 // Busca dados atuais do banco — se o plano foi substituído, getMealByIdIfActive
                 // retorna null e o alarme não é reagendado (evita fantasmas de planos antigos).
-                val meal = feedingRepository.getMealByIdIfActive(mealId)
-                if (meal != null) mealAlarmScheduler.scheduleMeal(meal, profileName)
+                if (meal != null && plan?.reminderEnabled == true) {
+                    mealAlarmScheduler.scheduleMeal(meal, profileName, plan.isSuperReminder)
+                }
             } finally {
                 pendingResult.finish()
             }

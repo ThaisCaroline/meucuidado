@@ -52,9 +52,8 @@ class SuperReminderDoneReceiver : BroadcastReceiver() {
                         TodayWidget().updateAll(context)
                     }
                     SuperReminderActivity.TYPE_WATER -> {
-                        context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            .edit().putLong("open_today_profile_id", id).apply()
                         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                            it.putExtra("open_today_profile_id", id)
                             it.addFlags(
                                 Intent.FLAG_ACTIVITY_NEW_TASK or
                                 Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -70,7 +69,7 @@ class SuperReminderDoneReceiver : BroadcastReceiver() {
                             set(Calendar.SECOND, 0)
                             set(Calendar.MILLISECOND, 0)
                         }.timeInMillis
-                        feedingRepository.saveMealLog(
+                        feedingRepository.saveMealLogIfAbsent(
                             MealLogEntity(
                                 mealId          = id,
                                 date            = midnight,

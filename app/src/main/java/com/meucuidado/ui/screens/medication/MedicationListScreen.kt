@@ -53,6 +53,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
+import com.meucuidado.domain.lastTreatmentMoment
 import com.meucuidado.data.FeatureFlags
 import com.meucuidado.data.PremiumFlags
 import com.meucuidado.data.db.entity.MedicationEntity
@@ -272,7 +273,7 @@ private fun MedicationCard(
             val dateRangeText = if (medication.isContinuous) {
                 stringResource(R.string.med_list_since, fmt.format(Date(medication.startDate)))
             } else if (medication.endDate != null) {
-                stringResource(R.string.med_list_from_to, fmt.format(Date(medication.startDate)), fmt.format(Date(medication.endDate)))
+                stringResource(R.string.med_list_from_to, fmt.format(Date(medication.startDate)), fmt.format(Date(lastTreatmentMoment(medication.endDate))))
             } else null
 
             if (dateRangeText != null) {
@@ -283,7 +284,7 @@ private fun MedicationCard(
 
             val isExpired = !medication.isContinuous &&
                 medication.endDate != null &&
-                medication.endDate < System.currentTimeMillis()
+                medication.endDate <= System.currentTimeMillis()
 
             if (isExpired) {
                 Spacer(Modifier.height(6.dp))

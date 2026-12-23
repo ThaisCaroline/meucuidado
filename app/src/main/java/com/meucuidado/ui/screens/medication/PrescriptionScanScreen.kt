@@ -266,7 +266,10 @@ fun PrescriptionScanScreen(
 private fun schedulePreview(item: ScanItem): String? {
     val days = item.durationDays.toIntOrNull()?.takeIf { it in 1..3650 } ?: return null
     val endDate = DateFormat.getDateInstance(DateFormat.SHORT).format(
-        Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, days) }.time
+        // Intervalo termina N dias após o primeiro horário; horários fixos, no dia N contando hoje
+        Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, if (item.frequencyType == "INTERVAL") days else days - 1)
+        }.time
     )
     val body = if (item.frequencyType == "INTERVAL") {
         val hours = item.intervalHours.toIntOrNull()?.takeIf { it in 1..720 } ?: return null

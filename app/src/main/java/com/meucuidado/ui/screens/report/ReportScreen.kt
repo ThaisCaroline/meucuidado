@@ -433,7 +433,7 @@ private fun ReportContent(
                     val periodLabel = if (med.isContinuous)
                         stringResource(R.string.reportscreen_med_since, dateFmtLocal.format(Date(med.startDate)))
                     else if (med.endDate != null)
-                        stringResource(R.string.reportscreen_date_range, dateFmtLocal.format(Date(med.startDate)), dateFmtLocal.format(Date(med.endDate)))
+                        stringResource(R.string.reportscreen_date_range, dateFmtLocal.format(Date(med.startDate)), dateFmtLocal.format(Date(com.meucuidado.domain.lastTreatmentMoment(med.endDate))))
                     else
                         stringResource(R.string.reportscreen_med_start, dateFmtLocal.format(Date(med.startDate)))
                     Text(

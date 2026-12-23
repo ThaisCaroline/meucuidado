@@ -2,6 +2,7 @@ package com.meucuidado.ui.screens.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meucuidado.domain.hasEnded
 import com.meucuidado.data.db.entity.MealEntity
 import com.meucuidado.data.db.entity.MealPlanEntity
 import com.meucuidado.data.db.entity.SporadicMealLogEntity
@@ -182,7 +183,7 @@ class TodayViewModel @Inject constructor(
         medications.forEach { med ->
             // Ignora medicamentos que ainda não começaram ou já terminaram hoje
             if (med.startDate > dayEnd) return@forEach
-            if (med.endDate != null && med.endDate < dayStart) return@forEach
+            if (med.hasEnded(dayStart)) return@forEach
 
             calculateDosesForDay(med, dayStart, dayEnd).forEach { scheduledAt ->
                 val log = logs.find {

@@ -9,6 +9,7 @@ import androidx.glance.appwidget.updateAll
 import com.meucuidado.widget.TodayWidget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import android.util.Log
 import javax.inject.Singleton
@@ -88,8 +89,18 @@ class MedicationRepository @Inject constructor(
     ): Flow<List<MedicationLogEntity>> =
         medicationDao.getLogsForProfileInPeriod(profileId, startDate, endDate)
 
-    suspend fun saveLog(log: MedicationLogEntity): Long =
-        medicationDao.insertLog(log)
+    // Uma dose tem um registro só: marcar de novo (app ou notificação) atualiza o que já existe.
+    // Devolve 0 se o medicamento não existe mais (notificação antiga de um perfil excluído).
+    suspend fun saveLog(log: MedicationLogEntity): Long {
+        if (medicationDao.getMedicationById(log.medicationId).first() == null) return 0L
+        val existing = medicationDao.getLogForScheduledDose(log.medicationId, log.scheduledAt)
+            ?: return medicationDao.insertLog(log)
+        medicationDao.updateLog(log.copy(id = existing.id))
+        return existing.id
+    }
+
+    suspend fun isDoseRegistered(medicationId: Long, scheduledAt: Long): Boolean =
+        medicationDao.getLogForScheduledDose(medicationId, scheduledAt) != null
 
     suspend fun updateLog(log: MedicationLogEntity) =
         medicationDao.updateLog(log)

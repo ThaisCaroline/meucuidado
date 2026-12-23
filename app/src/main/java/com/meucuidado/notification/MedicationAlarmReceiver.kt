@@ -9,6 +9,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.meucuidado.MainActivity
 import com.meucuidado.R
 import com.meucuidado.data.repository.MedicationRepository
+import com.meucuidado.domain.hasEnded
+import com.meucuidado.domain.isWithinTreatment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,8 +59,6 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
         if (medicationId == -1L) return
 
-        // ── Exibe a notificação ───────────────────────────────────────────────
-
         // scheduledAt vem do intent (timestamp exato agendado pelo AlarmScheduler).
         // Usar System.currentTimeMillis() aqui seria incorreto: o TodayViewModel busca
         // logs por scheduledAt == timestamp_exato_calculado (sem tolerância), então
@@ -66,6 +66,7 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
         val scheduledAt = intent.getLongExtra(EXTRA_SCHEDULED_AT, System.currentTimeMillis())
         val notifId = NotificationChannels.NOTIFICATION_BASE_MEDICATION + medicationId.toInt()
 
+        fun showReminder() {
         if (isSuperReminder) {
             showSuperReminderNotification(
                 context  = context,
@@ -116,21 +117,22 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
                 .addAction(0, context.getString(R.string.super_reminder_snooze), snoozePending)
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(context).notify(notifId, notification)
+            try { NotificationManagerCompat.from(context).notify(notifId, notification) } catch (_: SecurityException) {}
+        }
         }
 
-        // ── Reagenda o próximo alarme ─────────────────────────────────────────
-        // Busca dados atuais do banco para não reagendar com horário desatualizado
-        // caso o medicamento tenha sido editado após o último disparo.
+        // Consulta o banco antes de avisar: o remédio pode ter sido excluído ou encerrado, e a dose
+        // pode já ter sido registrada. Depois reagenda com os dados atuais.
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val medication = medicationRepository.getMedicationById(medicationId).first()
                 if (medication != null && medication.isActive && medication.reminderEnabled) {
-                    val ended = !medication.isContinuous
-                            && medication.endDate != null
-                            && medication.endDate < System.currentTimeMillis()
-                    if (!ended) alarmScheduler.scheduleMedication(medication, profileName)
+                    if (medication.isWithinTreatment(scheduledAt) &&
+                        !medicationRepository.isDoseRegistered(medicationId, scheduledAt)) {
+                        showReminder()
+                    }
+                    if (!medication.hasEnded()) alarmScheduler.scheduleMedication(medication, profileName)
                 }
             } finally {
                 pendingResult.finish()

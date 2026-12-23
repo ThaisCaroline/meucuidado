@@ -121,6 +121,13 @@ class FeedingRepository @Inject constructor(
     suspend fun saveMealLog(log: MealLogEntity): Long =
         feedingDao.insertMealLog(log)
 
+    // Registro vindo da notificação: não sobrescreve o que já foi anotado no app.
+    // A refeição pode ter sido apagada desde que a notificação apareceu (chave estrangeira).
+    suspend fun saveMealLogIfAbsent(log: MealLogEntity) {
+        if (feedingDao.getLogForMealOnDateOnce(log.mealId, log.date) != null) return
+        try { feedingDao.insertMealLog(log) } catch (_: Exception) {}
+    }
+
     suspend fun updateMealLog(log: MealLogEntity) =
         feedingDao.updateMealLog(log)
 

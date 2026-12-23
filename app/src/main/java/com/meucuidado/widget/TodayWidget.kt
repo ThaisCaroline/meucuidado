@@ -37,6 +37,8 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.meucuidado.domain.hasEnded
+import com.meucuidado.domain.isWithinTreatment
 import com.meucuidado.MainActivity
 import com.meucuidado.R
 import com.meucuidado.data.db.entity.MedicationEntity
@@ -81,11 +83,11 @@ class TodayWidget : GlanceAppWidget() {
 
             for (med in meds) {
                 // Tratamento já encerrado por data não deve aparecer, mesmo com isActive = 1
-                if (med.endDate != null && med.endDate < now) continue
+                if (med.hasEnded(now)) continue
                 val medTaken = takenLogs.filter { it.medicationId == med.id }.map { it.scheduledAt }.toSet()
                 val t = computeNextDoseTime(med, now, medTaken) ?: continue
                 // Dose calculada para depois do fim do tratamento não existe
-                if (med.endDate != null && t > med.endDate) continue
+                if (!med.isWithinTreatment(t)) continue
                 if (nextDose == null || t < nextDose.timeMs) {
                     nextDose = NextDose(t, med.name, profile.name, med.dose, med.doseUnit, profile.photoPath)
                 }
@@ -154,7 +156,8 @@ private fun computeNextDoseTime(
                             set(Calendar.SECOND, 0)
                             set(Calendar.MILLISECOND, 0)
                         }
-                        if (cal.timeInMillis <= now) cal.add(Calendar.DAY_OF_MONTH, 1)
+                        // Antes da data de início não há dose
+                        while (cal.timeInMillis <= now || cal.timeInMillis < med.startDate) cal.add(Calendar.DAY_OF_MONTH, 1)
                         // Se o horário ainda está no futuro mas já foi administrado, vai pro dia seguinte
                         if (isAlreadyTaken(cal.timeInMillis)) cal.add(Calendar.DAY_OF_MONTH, 1)
                         cal.timeInMillis

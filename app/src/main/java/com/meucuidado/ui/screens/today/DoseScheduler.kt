@@ -1,6 +1,7 @@
 package com.meucuidado.ui.screens.today
 
 import com.meucuidado.data.db.entity.MedicationEntity
+import com.meucuidado.domain.isWithinTreatment
 
 internal object DoseScheduler {
 
@@ -9,7 +10,7 @@ internal object DoseScheduler {
         dayStart: Long,
         dayEnd: Long
     ): List<Long> {
-        return when (med.frequencyType) {
+        val doses = when (med.frequencyType) {
 
             "FIXED_TIMES" -> {
                 med.fixedTimes
@@ -45,5 +46,6 @@ internal object DoseScheduler {
 
             else -> emptyList()
         }
+        return doses.filter { med.isWithinTreatment(it) }
     }
 }

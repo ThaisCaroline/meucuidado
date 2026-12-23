@@ -4,6 +4,11 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import android.app.Activity
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -108,11 +113,16 @@ fun AppNavigation(
     val prefs          = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     val activity = LocalContext.current as? Activity
     val startDestination = remember {
+        if (prefs.getBoolean(KEY_ONBOARDING, false)) Routes.HOME else Routes.ONBOARDING
+    }
+
+    // Atalho de notificação: abre o perfil POR CIMA da lista, para o botão Voltar ter para onde ir
+    var shortcutHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
         val openProfileId = activity?.intent?.getLongExtra("open_today_profile_id", -1L) ?: -1L
-        when {
-            openProfileId != -1L -> Routes.dashboard(openProfileId)
-            prefs.getBoolean(KEY_ONBOARDING, false) -> Routes.HOME
-            else -> Routes.ONBOARDING
+        if (!shortcutHandled && openProfileId != -1L && startDestination == Routes.HOME) {
+            shortcutHandled = true
+            navController.navigate(Routes.dashboard(openProfileId))
         }
     }
 
