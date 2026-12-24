@@ -1,5 +1,6 @@
 package com.meucuidado.data.db.dao
 
+import androidx.room.Embedded
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -53,7 +54,7 @@ interface MedicationDao {
     // Busca logs de um período específico — usado para gerar o relatório
     // :startDate e :endDate são timestamps de início e fim do período
     @Query("""
-        SELECT ml.* FROM medication_logs ml
+        SELECT ml.*, m.frequencyType AS frequencyType FROM medication_logs ml
         INNER JOIN medications m ON ml.medicationId = m.id
         WHERE m.profileId = :profileId
         AND ml.scheduledAt BETWEEN :startDate AND :endDate
@@ -63,20 +64,7 @@ interface MedicationDao {
         profileId: Long,
         startDate: Long,
         endDate: Long
-    ): Flow<List<MedicationLogEntity>>
-
-    // Busca o log de uma dose específica no dia de hoje
-    // Usado para verificar se a dose já foi registrada antes de exibir o alerta
-    @Query("""
-        SELECT * FROM medication_logs
-        WHERE medicationId = :medicationId
-        AND scheduledAt = :scheduledAt
-        LIMIT 1
-    """)
-    suspend fun getLogForScheduledDose(
-        medicationId: Long,
-        scheduledAt: Long
-    ): MedicationLogEntity?
+    ): Flow<List<MedicationLogWithType>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLog(log: MedicationLogEntity): Long
@@ -87,3 +75,9 @@ interface MedicationDao {
     @Query("DELETE FROM medication_logs WHERE id = :logId")
     suspend fun deleteLog(logId: Long)
 }
+
+// Registro junto com o tipo de frequência, que decide como o horário se comporta entre fusos
+data class MedicationLogWithType(
+    @Embedded val log: MedicationLogEntity,
+    val frequencyType: String
+)

@@ -2,6 +2,9 @@ package com.meucuidado.data.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import java.util.TimeZone
 import com.meucuidado.data.db.AppDatabase
 import com.meucuidado.data.security.DatabaseKeyManager
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -32,6 +35,15 @@ import javax.inject.Singleton
 // @Module indica ao Hilt que esta classe é um "manual de instruções":
 // ela ensina o Hilt como criar objetos que não podem ser anotados diretamente
 // (como o Room, que é uma biblioteca de terceiros).
+// v2: fuso de cada registro de dose. O que já existia foi feito no fuso atual do aparelho.
+private val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE medication_logs ADD COLUMN zoneOffsetMs INTEGER")
+        val offset = TimeZone.getDefault().getOffset(System.currentTimeMillis())
+        db.execSQL("UPDATE medication_logs SET zoneOffsetMs = $offset")
+    }
+}
+
 @Module
 // @InstallIn define o "escopo de vida" do módulo.
 // SingletonComponent = os objetos criados aqui existem enquanto o app estiver aberto.
@@ -58,6 +70,7 @@ object DatabaseModule {
             "MeuCuidado_database"
         )
             .openHelperFactory(factory)
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
 

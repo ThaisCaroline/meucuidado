@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.TimeZone
 
 // Registra cada evento de administração de medicamento
 // Para cada dose programada, existe (ou existirá) um log aqui
@@ -30,6 +31,10 @@ data class MedicationLogEntity(
     // Horário em que a dose estava programada para ser dada (timestamp)
     // Ex: hoje às 20:00 = 1745614800000
     val scheduledAt: Long,
+
+    // Diferença para o UTC no fuso em que o registro foi feito; é o que permite achar o "08:00"
+    // depois de uma mudança de fuso (ver domain/DoseZone.kt). Nulo só em backup antigo.
+    val zoneOffsetMs: Int? = TimeZone.getDefault().getOffset(scheduledAt),
 
     // Horário em que o usuário registrou a ação — pode ser diferente do programado
     // Nullable: preenchido só quando o usuário registrar algo

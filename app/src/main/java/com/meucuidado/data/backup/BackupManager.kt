@@ -36,6 +36,7 @@ import java.util.UUID
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
+import java.util.TimeZone
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
@@ -389,7 +390,10 @@ class BackupManager @Inject constructor(
                     for (config in backup.waterConfigs) waterDao.insertWaterConfig(config)
                     for (entry in backup.healthEntries) healthDao.insertEntry(entry)
                     for (record in backup.weightRecords) healthDao.insertWeightRecord(record)
-                    for (log in backup.medicationLogs) medicationDao.insertLog(log)
+                    // Backup antigo não tem o fuso: assume o do aparelho que está restaurando
+                    for (log in backup.medicationLogs) medicationDao.insertLog(
+                        log.copy(zoneOffsetMs = log.zoneOffsetMs ?: TimeZone.getDefault().getOffset(log.scheduledAt))
+                    )
                     for (meal in backup.meals) feedingDao.insertMeal(meal)
                     for (log in backup.mealLogs) feedingDao.insertMealLog(log)
                     for (log in backup.sporadicMealLogs) feedingDao.insertSporadicLog(log)

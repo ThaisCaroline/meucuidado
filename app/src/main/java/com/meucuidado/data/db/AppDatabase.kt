@@ -59,7 +59,7 @@ import com.meucuidado.data.db.entity.SporadicMealLogEntity
         MeasurementEntity::class,
         MeasurementReminderEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 // RoomDatabase é a classe base que o Room exige.

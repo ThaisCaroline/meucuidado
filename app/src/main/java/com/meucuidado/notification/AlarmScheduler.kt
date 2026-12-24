@@ -40,9 +40,13 @@ class AlarmScheduler @Inject constructor(
             }
         }
 
-        if (!medication.isActive || !medication.reminderEnabled) return
+        if (!medication.isActive || !medication.reminderEnabled) {
+            DoseAlarmZones.replace(context, medication.id, emptyList())
+            return
+        }
 
         val triggerTimes = calculateNextTriggerTimes(medication)
+        DoseAlarmZones.replace(context, medication.id, triggerTimes)
 
         triggerTimes.forEachIndexed { index, triggerTime ->
             scheduleAlarm(
@@ -57,6 +61,7 @@ class AlarmScheduler @Inject constructor(
     // Cancela todos os alarmes de um medicamento
     // Chamado quando: medicamento é desativado, tratamento encerrado, ou perfil deletado
     fun cancelMedication(medicationId: Long) {
+        DoseAlarmZones.replace(context, medicationId, emptyList())
         val intent = Intent(context, MedicationAlarmReceiver::class.java)
         // PAUSADO: cancelamento do requestCode antigo (medicationId puro). O app não foi publicado, então não
         // há instalação antiga — e a partir do id 100 ele cancelava o alarme de OUTRO medicamento.
@@ -111,16 +116,9 @@ class AlarmScheduler @Inject constructor(
         return times.filter { medication.isWithinTreatment(it) }
     }
 
-    // Agenda um único alarme
-    private fun scheduleAlarm(
-        medication: MedicationEntity,
-        profileName: String,
-        triggerAtMillis: Long,
-        alarmIndex: Int = 0
-    ) {
-        // Monta o Intent com todos os dados que o receiver vai precisar
-        // Os campos de frequência são necessários para que o receiver reagende o próximo alarme
-        val intent = Intent(context, MedicationAlarmReceiver::class.java).apply {
+    // Os campos de frequência são necessários para que o receiver reagende o próximo alarme
+    private fun alarmIntent(medication: MedicationEntity, profileName: String, triggerAtMillis: Long): Intent =
+        Intent(context, MedicationAlarmReceiver::class.java).apply {
             putExtra(MedicationAlarmReceiver.EXTRA_MEDICATION_ID,    medication.id)
             putExtra(MedicationAlarmReceiver.EXTRA_MEDICATION_NAME,  medication.name)
             putExtra(MedicationAlarmReceiver.EXTRA_PROFILE_NAME,         profileName)
@@ -138,6 +136,21 @@ class AlarmScheduler @Inject constructor(
             putExtra(MedicationAlarmReceiver.EXTRA_IS_SUPER_REMINDER,medication.isSuperReminder)
             putExtra(MedicationAlarmReceiver.EXTRA_SCHEDULED_AT,     triggerAtMillis)
         }
+
+    // Dispara na hora o aviso de uma dose cujo horário ficou para trás com a mudança de fuso
+    fun notifyNow(medication: MedicationEntity, profileName: String, time: Long) {
+        DoseAlarmZones.remember(context, medication.id, time)
+        context.sendBroadcast(alarmIntent(medication, profileName, time))
+    }
+
+    // Agenda um único alarme
+    private fun scheduleAlarm(
+        medication: MedicationEntity,
+        profileName: String,
+        triggerAtMillis: Long,
+        alarmIndex: Int = 0
+    ) {
+        val intent = alarmIntent(medication, profileName, triggerAtMillis)
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,

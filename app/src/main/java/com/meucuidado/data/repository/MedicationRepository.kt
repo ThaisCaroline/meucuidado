@@ -1,14 +1,17 @@
 package com.meucuidado.data.repository
 
 import android.content.Context
+import com.meucuidado.domain.inZone
 import com.meucuidado.data.db.dao.MedicationDao
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.data.db.entity.MedicationLogEntity
 import com.meucuidado.notification.AlarmScheduler
+import com.meucuidado.notification.DoseAlarmZones
 import com.meucuidado.widget.TodayWidget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import android.util.Log
 import javax.inject.Singleton
@@ -16,6 +19,8 @@ import javax.inject.Singleton
 private const val TAG = "MedicationRepository"
 
 @Singleton
+private const val ZONE_MARGIN_MS = 2 * 86_400_000L
+
 class MedicationRepository @Inject constructor(
     private val medicationDao: MedicationDao,
     private val alarmScheduler: AlarmScheduler,
@@ -86,22 +91,41 @@ class MedicationRepository @Inject constructor(
         startDate: Long,
         endDate: Long
     ): Flow<List<MedicationLogEntity>> =
-        medicationDao.getLogsForProfileInPeriod(profileId, startDate, endDate)
+        // Busca com folga e filtra depois de converter: o fuso pode ter mudado desde o registro
+        medicationDao.getLogsForProfileInPeriod(
+            profileId,
+            startDate - ZONE_MARGIN_MS,
+            if (endDate > Long.MAX_VALUE - ZONE_MARGIN_MS) Long.MAX_VALUE else endDate + ZONE_MARGIN_MS
+        ).map { rows ->
+            rows.map { it.log.inZone(it.frequencyType) }
+                .filter { it.scheduledAt in startDate..endDate }
+                .sortedBy { it.scheduledAt }
+        }
+
+    // O registro de uma dose, comparando pelo horário já convertido para o fuso atual
+    private suspend fun findDoseLog(medication: MedicationEntity, scheduledAt: Long): MedicationLogEntity? =
+        medicationDao.getLogsForMedication(medication.id).first()
+            .find { it.inZone(medication.frequencyType).scheduledAt == scheduledAt }
 
     // Uma dose tem um registro só: marcar de novo (app ou notificação) atualiza o que já existe.
     // Devolve 0 se o medicamento não existe mais (notificação antiga de um perfil excluído).
     suspend fun saveLog(log: MedicationLogEntity): Long {
-        if (medicationDao.getMedicationById(log.medicationId).first() == null) return 0L
-        val existing = medicationDao.getLogForScheduledDose(log.medicationId, log.scheduledAt)
-        val id = if (existing == null) medicationDao.insertLog(log)
-                 else existing.id.also { medicationDao.updateLog(log.copy(id = it)) }
+        val medication = medicationDao.getMedicationById(log.medicationId).first() ?: return 0L
+        // Notificação que ficou de outro fuso: vale o fuso em que o alarme foi agendado
+        val entry = DoseAlarmZones.offsetOf(context, medication.id, log.scheduledAt)
+            ?.let { log.copy(zoneOffsetMs = it) } ?: log
+        val existing = findDoseLog(medication, entry.inZone(medication.frequencyType).scheduledAt)
+        val id = if (existing == null) medicationDao.insertLog(entry)
+                 else existing.id.also { medicationDao.updateLog(entry.copy(id = it)) }
         // O widget mostra a próxima dose: atualiza depois de qualquer marcação
         try { TodayWidget.refresh(context) } catch (_: Exception) {}
         return id
     }
 
-    suspend fun isDoseRegistered(medicationId: Long, scheduledAt: Long): Boolean =
-        medicationDao.getLogForScheduledDose(medicationId, scheduledAt) != null
+    suspend fun isDoseRegistered(medicationId: Long, scheduledAt: Long): Boolean {
+        val medication = medicationDao.getMedicationById(medicationId).first() ?: return false
+        return findDoseLog(medication, scheduledAt) != null
+    }
 
     suspend fun updateLog(log: MedicationLogEntity) {
         medicationDao.updateLog(log)

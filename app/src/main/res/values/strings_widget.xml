@@ -9,7 +9,7 @@
     <string name="widget_tomorrow_at">Amanhã %1$s</string>
     <string name="widget_open_to_see">Abra o app para ver</string>
     <plurals name="widget_pending_doses">
-        <item quantity="one">%1$d dose pendente</item>
-        <item quantity="other">%1$d doses pendentes</item>
+        <item quantity="one">%1$d pendente</item>
+        <item quantity="other">%1$d pendentes</item>
     </plurals>
 </resources>

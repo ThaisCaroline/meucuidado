@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.TimeZone
 import javax.inject.Inject
 
 // BootReceiver reagenda os alarmes após reiniciar o celular e quando o fuso horário muda.
@@ -55,8 +56,11 @@ class BootReceiver : BroadcastReceiver() {
 
         // SupervisorJob garante que uma falha em um filho não cancela os outros.
         // Dispatchers.IO usa threads otimizadas para operações de banco de dados.
+        val zoneChanged = intent.action == Intent.ACTION_TIMEZONE_CHANGED
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
+                // Antes de reagendar, que substitui os alarmes pendentes
+                if (zoneChanged) avisarDosesPuladas(context)
                 reagendarTodosOsAlarmes()
             } finally {
                 // SEMPRE chamar finish() para liberar o BroadcastReceiver,
@@ -76,6 +80,20 @@ class BootReceiver : BroadcastReceiver() {
             reagendarMedicamentos(profile.id, profile.name)
             reagendarRefeicoes(profile.id, profile.name)
             if (profile.birthDate != null) birthdayAlarmScheduler.scheduleBirthday(profile)
+        }
+    }
+
+    // Viajando para leste, o relógio adianta e um "08:00" ainda não avisado pode já ter passado.
+    // O receiver do alarme confere se a dose já foi marcada antes de mostrar o aviso.
+    private suspend fun avisarDosesPuladas(context: Context) {
+        val now = System.currentTimeMillis()
+        val profileNames = profileRepository.getAllProfiles().first().associate { it.id to it.name }
+        DoseAlarmZones.all(context).filter { it.time > now }.forEach { alarm ->
+            val med = medicationRepository.getMedicationById(alarm.medicationId).first() ?: return@forEach
+            if (med.frequencyType != "FIXED_TIMES") return@forEach
+            val wall = alarm.time + alarm.offsetMs
+            val newTime = wall - TimeZone.getDefault().getOffset(wall)
+            if (newTime <= now) alarmScheduler.notifyNow(med, profileNames[med.profileId].orEmpty(), newTime)
         }
     }
 
