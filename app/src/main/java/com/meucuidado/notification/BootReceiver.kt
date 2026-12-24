@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-// BootReceiver é disparado pelo Android logo após o celular reiniciar.
+// BootReceiver reagenda os alarmes após reiniciar o celular e quando o fuso horário muda.
 // Por que é necessário: o AlarmManager não persiste os alarmes após reinicializações.
 // Todo alarme agendado com setExactAndAllowWhileIdle() é apagado quando o dispositivo
 // desliga. Este receiver recria todos os alarmes ao religar o celular.
@@ -41,7 +41,9 @@ class BootReceiver : BroadcastReceiver() {
         // Filtra para garantir que só processamos o boot — o receiver pode receber
         // outros broadcasts dependendo da configuração do sistema
         if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
+            intent.action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED &&
+            // "08:00" é hora local: em outro fuso o alarme já agendado tocaria na hora errada
+            intent.action != Intent.ACTION_TIMEZONE_CHANGED
         ) return
 
         ReEngagementReceiver.schedule(context)
