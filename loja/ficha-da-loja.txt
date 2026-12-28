@@ -1,0 +1,43 @@
+BREVE DESCRIÇÃO (limite 80)
+
+Lembretes de remédios, medições e consultas, com relatórios para o médico.
+
+
+DESCRIÇÃO COMPLETA (limite 4000)
+
+Meu Cuidado ajuda você a organizar a sua saúde e a de quem você ama, com lembretes e registros em um só lugar.
+
+MEDICAMENTOS
+• Cadastre remédios, horários e duração do tratamento
+• Receba lembretes e marque as doses tomadas
+• Use a câmera para ler a receita e facilitar o cadastro (confira sempre os dados)
+• Veja a próxima dose no widget da tela inicial
+
+MEDIÇÕES
+• Registre glicemia, pressão arterial e batimentos
+• Acompanhe gráficos e crie lembretes para medir
+
+DIA A DIA
+• Planeje refeições e registre o que comeu
+• Controle o consumo de água e o peso
+• Anote humor, sintomas e horas de sono no diário
+
+CONSULTAS E DOCUMENTOS
+• Crie lembretes de consultas e exames
+• Guarde exames e documentos em PDF
+
+RELATÓRIOS
+• Gere relatórios em PDF ou texto para levar ao médico ou enviar a um familiar
+
+MAIS DE UMA PESSOA
+• Crie perfis separados para cuidar de familiares
+
+PRIVACIDADE
+• Sem cadastro e sem conta: seus registros ficam no seu celular
+• Bloqueio opcional com a senha ou digital do aparelho
+• Faça backup quando quiser (o arquivo exportado não tem senha, guarde com cuidado)
+
+O app é gratuito e exibe anúncios.
+
+AVISO IMPORTANTE
+Meu Cuidado não é um dispositivo médico. Não diagnostica, não trata, não cura nem previne doenças. As faixas exibidas nas medições são apenas informativas. Consulte sempre um profissional de saúde e, em caso de emergência, ligue 192 (SAMU).
