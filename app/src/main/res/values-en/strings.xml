@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MeuCuidado</string>
+    <string name="app_name">Meu Cuidado</string>
 
     <!-- ── Common actions ───────────────────────────────────── -->
     <string name="action_save">Save</string>
@@ -20,7 +20,7 @@
     <string name="loading">Loading…</string>
 
     <!-- ── Home ─────────────────────────────────────────────── -->
-    <string name="home_title">MeuCuidado</string>
+    <string name="home_title">Meu Cuidado</string>
     <string name="home_menu_be_premium">Go Premium</string>
     <string name="home_menu_settings">Settings</string>
     <string name="home_menu_privacy">Privacy policy</string>
@@ -423,7 +423,7 @@
     <!-- ── Settings ─────────────────────────────────────────── -->
     <string name="settings_title">Settings</string>
     <string name="settings_premium_badge">You are Premium</string>
-    <string name="settings_premium_title">MeuCuidado Premium</string>
+    <string name="settings_premium_title">Meu Cuidado Premium</string>
     <string name="settings_premium_benefit_plans">Unlimited meal plans</string>
     <string name="settings_premium_benefit_meds">Unlimited medications</string>
     <string name="settings_premium_benefit_no_ads">No ads</string>
@@ -435,13 +435,13 @@
     <string name="settings_how_to_title">How to transfer your data to another phone</string>
     <string name="settings_how_to_step1">1. Tap \"Export backup\" and choose where to save the file</string>
     <string name="settings_how_to_step2">2. Send the file to the new phone (WhatsApp, email, Google Drive…)</string>
-    <string name="settings_how_to_step3">3. On the new phone, open MeuCuidado and go to Settings</string>
+    <string name="settings_how_to_step3">3. On the new phone, open Meu Cuidado and go to Settings</string>
     <string name="settings_how_to_step4">4. Tap \"Import backup\" and select the file you sent</string>
     <string name="settings_how_to_step5">5. Done! All your profiles and records will be restored</string>
     <string name="settings_save_backup_chooser">Save backup</string>
 
     <!-- ── Paywall ───────────────────────────────────────────── -->
-    <string name="paywall_title">MeuCuidado Premium</string>
+    <string name="paywall_title">Meu Cuidado Premium</string>
     <string name="paywall_what_you_get">What you get</string>
     <string name="paywall_unavailable">Plans unavailable right now. Please try again later.</string>
     <string name="paywall_restore">Restore purchases</string>
@@ -573,7 +573,7 @@
     <string name="notif_reengagement_d11_3">%1$s deserves attention. How about getting back to their care today?</string>
     <string name="notif_reengagement_d15_title">Goodbye for now!</string>
     <string name="notif_reengagement_d15_1">Seems like these notifications aren\'t working. We\'ll pause them for now.</string>
-    <string name="notif_reengagement_d15_2">No pressure! We\'ll take a break. Whenever you\'re ready, MeuCuidado will be here for %1$s.</string>
+    <string name="notif_reengagement_d15_2">No pressure! We\'ll take a break. Whenever you\'re ready, Meu Cuidado will be here for %1$s.</string>
     <string name="notif_reengagement_d15_3">We don\'t want to bother you. If you ever come back, %1$s will be waiting.</string>
     <string name="reengagement_profiles_fallback">the people you love</string>
     <string name="reengagement_profiles_two">%1$s and %2$s</string>
@@ -587,15 +587,15 @@
     <string name="privacy_title">Privacy Policy</string>
     <string name="privacy_last_update">Last updated: December 2026</string>
     <string name="privacy_s1_title">1. About the app</string>
-    <string name="privacy_s1_body">MeuCuidado is an app to organize your health and the health of the people you love. The app is local — all data is stored on your device. The database is encrypted; photos, documents and temporary files are protected only by Android itself, and the backups and reports you export have no password. There are no servers, user accounts or cloud sync.</string>
+    <string name="privacy_s1_body">Meu Cuidado is an app to organize your health and the health of the people you love. The app is local — all data is stored on your device. The database is encrypted; photos, documents and temporary files are protected only by Android itself, and the backups and reports you export have no password. There are no servers, user accounts or cloud sync.</string>
     <string name="privacy_s2_title">2. Data collected</string>
-    <string name="privacy_s2_body">Health data is sensitive personal data. MeuCuidado does not collect or transmit it to external servers.\n\nThe following data is created and stored ONLY locally on the device, in an encrypted database:\n• Profile name, date of birth and weight\n• Medication records and intake times\n• Health events (appointments, exams and others) and their scheduled dates\n• Meal plans and meal logs\n• Hydration records\n• Health diary entries and weight history\n• Blood glucose, blood pressure and heart rate measurements, and the times of measurement reminders\n• Profile photos and exam documents (saved in the app\'s internal storage)\n\nThe app shows ads through Google AdMob, which may process data such as the advertising ID according to Google\'s own policies. Health records are never shared with advertisers.</string>
+    <string name="privacy_s2_body">Health data is sensitive personal data. Meu Cuidado does not collect or transmit it to external servers.\n\nThe following data is created and stored ONLY locally on the device, in an encrypted database:\n• Profile name, date of birth and weight\n• Medication records and intake times\n• Health events (appointments, exams and others) and their scheduled dates\n• Meal plans and meal logs\n• Hydration records\n• Health diary entries and weight history\n• Blood glucose, blood pressure and heart rate measurements, and the times of measurement reminders\n• Profile photos and exam documents (saved in the app\'s internal storage)\n\nThe app shows ads through Google AdMob, which may process data such as the advertising ID according to Google\'s own policies. Health records are never shared with advertisers.</string>
     <string name="privacy_s3_title">3. App permissions</string>
     <string name="privacy_s3_body">• Notifications: to send medication, meal, measurement and scheduled-event reminders\n• Exact alarms: to ensure reminders are on time\n• Camera: to take a profile photo or scan a prescription (optional)\n• Image access: to choose a photo from the gallery (optional)\n• Boot receiver: to reschedule alarms after restart\n• Screen lock (optional): to lock the app with your device PIN or fingerprint</string>
     <string name="privacy_s4_title">4. Data sharing</string>
     <string name="privacy_s4_body">The app does not share your data with third parties automatically.\n\nYou may choose to share reports manually (WhatsApp, email, with your doctor, etc.) using the export functions. This sharing is always started by your explicit action.</string>
     <string name="privacy_s5_title">5. Medical disclaimer</string>
-    <string name="privacy_s5_body">MeuCuidado is a personal organization tool and does NOT replace medical evaluation, diagnosis or prescription. Information recorded in the app represents your own observations and must not be used as a basis for medical decisions without professional guidance.</string>
+    <string name="privacy_s5_body">Meu Cuidado is a personal organization tool and does NOT replace medical evaluation, diagnosis or prescription. Information recorded in the app represents your own observations and must not be used as a basis for medical decisions without professional guidance.</string>
     <string name="privacy_s6_title">6. Data retention and deletion</string>
     <string name="privacy_s6_body">All data stays on the device. To delete it, you can remove profiles inside the app or uninstall the app, which removes all files and the local database. Backups you export are your responsibility.</string>
     <string name="privacy_s7_title">7. Minors</string>
@@ -613,7 +613,7 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Get started</string>
-    <string name="onboarding_1_title">Welcome to MeuCuidado</string>
+    <string name="onboarding_1_title">Welcome to Meu Cuidado</string>
     <string name="onboarding_1_body">Everything you need for your health and the health of the people you love, in one place. Simple, organized and always at hand.</string>
     <string name="onboarding_2_title">Medications on time</string>
     <string name="onboarding_2_body">Register your medications and those of the people you love, and get reminders at the right time so you never miss a dose.</string>
@@ -735,7 +735,7 @@
     <string name="backup_error_file_too_large">The file %1$s is larger than 30 MB and can\'t be included in the backup.</string>
     <string name="backup_error_too_large">The content is over 500 MB and can\'t be exported. Delete old documents or photos.</string>
     <string name="backup_error_no_space">Not enough space on the device to create the backup. Free about %1$s and try again.</string>
-    <string name="backup_error_invalid">This file is not a valid MeuCuidado backup.</string>
+    <string name="backup_error_invalid">This file is not a valid Meu Cuidado backup.</string>
     <string name="docs_error_duplicate">A document with this title and size already exists.</string>
 
     <!-- Form error messages -->

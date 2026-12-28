@@ -2,8 +2,8 @@
 <resources>
     <!-- Relatório de saúde (ReportGenerator / ReportViewModel) -->
 
-    <string name="report_text_title">💜 *MeuCuidado — Relatório de saúde de %1$s*</string>
-    <string name="report_pdf_title">MeuCuidado — Relatório de saúde de %1$s</string>
+    <string name="report_text_title">💜 *Meu Cuidado — Relatório de saúde de %1$s*</string>
+    <string name="report_pdf_title">Meu Cuidado — Relatório de saúde de %1$s</string>
     <string name="report_period">Período: %1$s</string>
     <string name="report_date_range">%1$s a %2$s</string>
 
@@ -113,10 +113,10 @@
     </plurals>
     <string name="report_photo_line">%1$s — %2$s (disponível no app)</string>
 
-    <string name="report_footer_generated">_Gerado pelo app MeuCuidado_</string>
+    <string name="report_footer_generated">_Gerado pelo app Meu Cuidado_</string>
     <string name="report_footer_disclaimer">_⚠️ Este relatório é um registro de observações feitas no app._</string>
     <string name="report_footer_not_substitute">_Não substitui avaliação, diagnóstico ou prescrição médica._</string>
-    <string name="report_pdf_footer_generated">Gerado pelo app MeuCuidado</string>
+    <string name="report_pdf_footer_generated">Gerado pelo app Meu Cuidado</string>
     <string name="report_pdf_footer_disclaimer">Este relatório é um registro de observações feitas no app.</string>
     <string name="report_pdf_footer_not_substitute">Não substitui avaliação, diagnóstico ou prescrição médica.</string>
 

@@ -53,8 +53,8 @@
     <string name="notif_channel_measurements">Measurement reminders</string>
     <string name="notif_channel_measurements_desc">Alerts to measure blood glucose, blood pressure and heart rate</string>
     <string name="notif_measure_title">Time to measure: %1$s</string>
-    <string name="notif_measure_body_self">Take your measurement and log it in MeuCuidado.</string>
-    <string name="notif_measure_body_other">Take the measurement for %1$s and log it in MeuCuidado.</string>
+    <string name="notif_measure_body_self">Take your measurement and log it in Meu Cuidado.</string>
+    <string name="notif_measure_body_other">Take the measurement for %1$s and log it in Meu Cuidado.</string>
 
     <string name="measure_status_low_short">Low</string>
     <string name="measure_status_normal_short">In range</string>

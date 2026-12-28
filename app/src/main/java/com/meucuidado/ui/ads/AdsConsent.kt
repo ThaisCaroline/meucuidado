@@ -31,6 +31,7 @@ object AdsConsent {
         if (canRequestAds || !info.canRequestAds()) return
         MobileAds.initialize(context.applicationContext)
         canRequestAds = true
+        InterstitialAdManager.load(context)
     }
 
     fun privacyOptionsRequired(context: Context): Boolean =

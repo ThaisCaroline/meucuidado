@@ -9,48 +9,41 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import java.lang.ref.WeakReference
 
-class InterstitialAdManager(context: Context) {
+// Carrega antes e só mostra se já estiver pronto: anúncio atrasado apareceria fora de hora.
+object InterstitialAdManager {
 
-    private val appContext    = context.applicationContext
     private var interstitialAd: InterstitialAd? = null
-    private var pendingActivity: WeakReference<Activity>? = null
+    private var loading = false
 
-    init {
-        load()
-    }
-
-    private fun load() {
+    fun load(context: Context) {
+        if (loading || interstitialAd != null) return
         if (BuildConfig.INTERSTITIAL_AD_UNIT_ID.isBlank() || !AdsConsent.canRequestAds) return
+        loading = true
         InterstitialAd.load(
-            appContext,
+            context.applicationContext,
             BuildConfig.INTERSTITIAL_AD_UNIT_ID,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitialAd = ad
-                    interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdDismissedFullScreenContent()              { load() }
-                        override fun onAdFailedToShowFullScreenContent(e: AdError) { load() }
-                    }
-                    // Mostra imediatamente se show() foi chamado antes de carregar
-                    pendingActivity?.get()?.let { interstitialAd?.show(it) }
-                    pendingActivity = null
+                    loading = false
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    interstitialAd  = null
-                    pendingActivity = null
+                    loading = false
                 }
             }
         )
     }
 
     fun show(activity: Activity) {
-        if (interstitialAd != null) {
-            interstitialAd?.show(activity)
-        } else {
-            pendingActivity = WeakReference(activity)
+        val ad = interstitialAd ?: return load(activity)
+        interstitialAd = null
+        val appContext = activity.applicationContext
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent()              { load(appContext) }
+            override fun onAdFailedToShowFullScreenContent(e: AdError) { load(appContext) }
         }
+        ad.show(activity)
     }
 }

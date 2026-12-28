@@ -113,11 +113,10 @@ fun ReportScreen(
     val isPremium  by viewModel.isPremium.collectAsStateWithLifecycle()
     val context    = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
-    val interstitialAd = remember { InterstitialAdManager(context) }
     LaunchedEffect(profileId) {
         if (!isPremium) {
             val activity = context as? android.app.Activity
-            activity?.let { interstitialAd.show(it) }
+            activity?.let { InterstitialAdManager.show(it) }
         }
     }
 

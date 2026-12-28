@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notif_hidden_title">MeuCuidado reminder</string>
+    <string name="notif_hidden_title">Meu Cuidado reminder</string>
     <string name="notif_hidden_text">Unlock your device to see the details.</string>
     <string name="super_reminder_see_details">Unlock and view</string>
     <string name="security_title">Security</string>
@@ -8,7 +8,7 @@
     <string name="security_lock_desc">Asks for your device PIN or fingerprint on opening and blocks screenshots.</string>
     <string name="security_lock_unavailable">Set a screen lock on your device to use this.</string>
     <string name="security_ads_privacy">Ad privacy options</string>
-    <string name="lock_title">MeuCuidado is locked</string>
+    <string name="lock_title">Meu Cuidado is locked</string>
     <string name="lock_prompt">Confirm it is you to continue</string>
     <string name="lock_unlock">Unlock</string>
     <string name="backup_warning_title">The backup has no password</string>

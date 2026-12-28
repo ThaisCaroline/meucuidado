@@ -53,8 +53,8 @@
     <string name="notif_channel_measurements">Lembretes de medição</string>
     <string name="notif_channel_measurements_desc">Avisos para medir glicemia, pressão e batimentos</string>
     <string name="notif_measure_title">Hora de medir: %1$s</string>
-    <string name="notif_measure_body_self">Faça sua medição e registre no MeuCuidado.</string>
-    <string name="notif_measure_body_other">Faça a medição de %1$s e registre no MeuCuidado.</string>
+    <string name="notif_measure_body_self">Faça sua medição e registre no Meu Cuidado.</string>
+    <string name="notif_measure_body_other">Faça a medição de %1$s e registre no Meu Cuidado.</string>
 
     <string name="measure_status_low_short">Baixa</string>
     <string name="measure_status_normal_short">Na faixa</string>
