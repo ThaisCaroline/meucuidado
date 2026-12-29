@@ -3,6 +3,7 @@ package com.meucuidado.ui.screens.medication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -114,6 +115,8 @@ fun MedicationListScreen(
 
     Scaffold(
         modifier = modifier,
+        // Fica dentro do Scaffold do painel, que já aplica as margens do sistema
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(
                 horizontalAlignment = Alignment.End,

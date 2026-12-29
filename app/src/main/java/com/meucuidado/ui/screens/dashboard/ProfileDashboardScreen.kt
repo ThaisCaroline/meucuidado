@@ -170,7 +170,7 @@ fun ProfileDashboardScreen(
                                 // Limita a escala de fonte só do rótulo: com fonte grande o texto era cortado ("Medica…")
                                 val d = LocalDensity.current
                                 CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale = minOf(d.fontScale, 1.0f))) {
-                                    Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), maxLines = 1, softWrap = false)
+                                    Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp), maxLines = 1, softWrap = false)
                                 }
                             }
                         )
@@ -201,7 +201,7 @@ fun ProfileDashboardScreen(
                             selected = selectedTab == tab.index,
                             onClick  = { selectedTab = tab.index },
                             icon     = tab.icon,
-                            label    = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp), maxLines = 1, softWrap = false) }
+                            label    = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp), maxLines = 1, softWrap = false) }
                         )
                     }
                 }
