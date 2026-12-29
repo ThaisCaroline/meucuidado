@@ -27,9 +27,6 @@ interface WaterDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWaterConfig(config: WaterConfigEntity): Long
 
-    @Update
-    suspend fun updateWaterConfig(config: WaterConfigEntity)
-
     @Query("DELETE FROM water_configs WHERE profileId = :profileId")
     suspend fun deleteWaterConfig(profileId: Long)
 

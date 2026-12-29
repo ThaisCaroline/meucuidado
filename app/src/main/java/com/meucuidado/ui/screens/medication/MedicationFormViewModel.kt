@@ -179,20 +179,6 @@ class MedicationFormViewModel @Inject constructor(
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    // Converte "HH:mm" para timestamp de hoje naquele horário
-    private fun parseStartTime(timeStr: String): Long {
-        if (!Regex("""^\d{1,2}:\d{2}$""").matches(timeStr)) return System.currentTimeMillis()
-        val parts = timeStr.split(":")
-        val h = parts[0].toIntOrNull() ?: return System.currentTimeMillis()
-        val m = parts[1].toIntOrNull() ?: return System.currentTimeMillis()
-        return Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, h)
-            set(Calendar.MINUTE, m)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
-
     // Adiciona um novo horário fixo
     fun addFixedTime() {
         _uiState.update { it.copy(fixedTimes = it.fixedTimes + "12:00") }

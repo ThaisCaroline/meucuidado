@@ -48,13 +48,6 @@ interface FeedingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMealPlan(plan: MealPlanEntity): Long
 
-    @Update
-    suspend fun updateMealPlan(plan: MealPlanEntity)
-
-    // Desativa todos os planos do perfil de uma vez — usado no fluxo de exclusão
-    @Query("UPDATE meal_plans SET isActive = 0 WHERE profileId = :profileId")
-    suspend fun deactivateAllMealPlans(profileId: Long)
-
     // Desativa um plano específico — usado ao editar um dos planos ativos
     @Query("UPDATE meal_plans SET isActive = 0 WHERE id = :planId")
     suspend fun deactivateMealPlan(planId: Long)
@@ -63,10 +56,6 @@ interface FeedingDao {
     suspend fun deleteMealPlan(planId: Long)
 
     // ─── Refeições ──────────────────────────────────────────────────
-
-    // Versão suspend (não-Flow) — usada em operações de escrita como setMealPlan
-    @Query("SELECT * FROM meal_plans WHERE profileId = :profileId AND isActive = 1 LIMIT 1")
-    suspend fun getActiveMealPlanOnce(profileId: Long): MealPlanEntity?
 
     // Busca uma refeição pelo ID, mas só se o plano dela ainda estiver ativo.
     // Retorna null se o plano foi substituído — evita reagendar refeições de planos antigos.
@@ -102,13 +91,6 @@ interface FeedingDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMeal(meal: MealEntity): Long
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertMeals(meals: List<MealEntity>)
-
-    // Remove todas as refeições de um plano — usado quando o usuário reconfigura o horário
-    @Query("DELETE FROM meals WHERE mealPlanId = :planId")
-    suspend fun deleteMealsForPlan(planId: Long)
 
     // ─── Logs de refeição ───────────────────────────────────────────
 

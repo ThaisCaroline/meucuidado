@@ -29,8 +29,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +52,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import com.meucuidado.R
 import com.meucuidado.domain.lastTreatmentMoment
-import com.meucuidado.data.FeatureFlags
 import com.meucuidado.data.PremiumFlags
 import com.meucuidado.data.db.entity.MedicationEntity
 import com.meucuidado.ui.components.AdBanner
@@ -67,7 +64,6 @@ fun MedicationListScreen(
     profileId: Long,
     modifier: Modifier = Modifier,
     onAddClick: (() -> Unit)? = null,
-    onScanClick: (() -> Unit)? = null,
     onEditClick: ((Long) -> Unit)? = null,
     onOpenPaywall: () -> Unit = {},
     viewModel: MedicationListViewModel = hiltViewModel()
@@ -123,15 +119,6 @@ fun MedicationListScreen(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Leitura de receita: cria medicamentos a partir de uma foto
-                if (FeatureFlags.PRESCRIPTION_SCAN_ENABLED) onScanClick?.let { scan ->
-                    ExtendedFloatingActionButton(
-                        onClick = scan,
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        icon = { Icon(Icons.Default.CameraAlt, null) },
-                        text = { Text(stringResource(R.string.scan_title)) }
-                    )
-                }
                 FloatingActionButton(
                     onClick = {
                         // PAUSADO: limite de 20 medicamentos desligado (sem plano pago)

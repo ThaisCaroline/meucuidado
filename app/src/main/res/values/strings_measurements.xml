@@ -73,7 +73,6 @@
     <string name="today_pick_measure_type">O que você mediu?</string>
 
     <string name="measure_chart_expand_hint">Toque no gráfico para ampliar</string>
-    <string name="measure_chart_close_cd">Fechar gráfico</string>
     <string name="measure_chart_no_data">Sem medições neste período.</string>
     <string name="measure_chart_touch_hint">Toque ou arraste sobre o gráfico para ver cada medição.</string>
 

@@ -345,7 +345,6 @@ object ReportGenerator {
     private fun measurementsBlocks(context: Context, report: ProfileReport, types: Set<MeasurementType>, out: MutableList<Block>) {
         out += Block.Heading(context.getString(R.string.report_section_measurements))
         out += Block.Line(context.getString(R.string.measure_disclaimer), 0, true)
-        val dtFmt = SimpleDateFormat("dd/MM HH:mm", Locale.forLanguageTag("pt-BR"))
         var any = false
         MeasurementType.entries.filter { it in types }.forEach { type ->
             val list = report.measurements.filter { it.type == type.code }.sortedBy { it.measuredAt }
@@ -677,13 +676,6 @@ object ReportGenerator {
 
     // ─── Helpers de tradução ──────────────────────────────────────────────────
 
-    private fun appetiteLabel(context: Context, status: String, pct: Int): String = when (status) {
-        "ALL"     -> context.getString(R.string.report_appetite_all)
-        "PARTIAL" -> context.getString(R.string.report_appetite_partial, pct)
-        "REFUSED" -> context.getString(R.string.report_appetite_refused)
-        else      -> context.getString(R.string.report_appetite_pct, pct)
-    }
-
     private fun sexLabel(context: Context, sex: String): String =
         if (sex == "MALE") context.getString(R.string.report_male) else context.getString(R.string.report_female)
 
@@ -695,21 +687,6 @@ object ReportGenerator {
             else        -> R.string.report_status_pending
         }
     )
-
-    // Intervalo real dos dados — evita exibir "01/01 a 26/04" quando só há dados de hoje
-    private fun actualDataPeriod(report: ProfileReport): Pair<Long, Long> {
-        val timestamps = buildList {
-            report.mealLogs.forEach      { add(it.date) }
-            report.sporadicLogs.forEach  { add(it.registeredAt) }
-            report.waterLogs.forEach     { add(it.registeredAt) }
-            report.healthEntries.forEach { add(it.registeredAt) }
-            report.weightRecords.forEach { add(it.date) }
-            report.measurements.forEach  { add(it.measuredAt) }
-        }
-        val now = System.currentTimeMillis()
-        return if (timestamps.isEmpty()) now to now
-        else timestamps.min() to timestamps.max()
-    }
 
     // Remove colchetes e aspas do JSON de fixedTimes para exibição legível
     // Ex: ["08:00","20:00"] → 08:00, 20:00

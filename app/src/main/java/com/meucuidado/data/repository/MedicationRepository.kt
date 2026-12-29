@@ -47,24 +47,6 @@ class MedicationRepository @Inject constructor(
         return id
     }
 
-    // Insere vários medicamentos de uma vez (ex.: leitura de receita).
-    // Grava tudo numa transação e só agenda os alarmes depois que todas as linhas estiverem salvas.
-    suspend fun insertMedications(medications: List<MedicationEntity>, profileName: String): List<Long> {
-        val ids = medicationDao.insertMedications(medications)
-        // Os registros já estão salvos. Se um alarme falhar, não tratamos como erro de salvamento:
-        // o usuário tentaria de novo e duplicaria os medicamentos.
-        medications.zip(ids).forEach { (medication, id) ->
-            try {
-                alarmScheduler.scheduleMedication(medication.copy(id = id), profileName, refreshWidget = false)
-            } catch (e: Exception) {
-                Log.w(TAG, "Falha ao agendar alarme do medicamento $id", e)
-            }
-        }
-        // Uma única atualização do widget para o lote inteiro
-        try { TodayWidget.refresh(context) } catch (_: Exception) {}
-        return ids
-    }
-
     // Atualiza medicamento E reagenda o alarme
     suspend fun updateMedication(medication: MedicationEntity, profileName: String) {
         medicationDao.updateMedication(medication)

@@ -20,17 +20,6 @@ val LilacLight = Color(0xFFE6DCF6)
 // Versão escura do Lilac — usada em texto sobre fundo teal claro
 val LilacDark = Color(0xFF4F3388)
 
-// COR DE DESTAQUE — Âmbar mel (#F4A426)
-// Usada em: badges, alertas de atenção, destaques
-// Transmite: calor, energia, afeto
-val Amber = Color(0xFFF4A426)
-
-// Versão clara do Âmbar — fundos de avisos informativos
-val AmberLight = Color(0xFFFFE8B5)
-
-// Versão escura do Âmbar — texto sobre fundo âmbar claro
-val AmberDark = Color(0xFFB97700)
-
 // COR DE SUCESSO — Verde-sálvia (#6BC48A)
 // Usada quando algo está correto: "tomou o remédio", "comeu o suficiente"
 val GreenSage = Color(0xFF6BC48A)

@@ -98,7 +98,6 @@ fun HomeScreen(
     onPrivacyPolicy: () -> Unit = {},
     onSettings: () -> Unit = {},
     onOpenPaywall: () -> Unit = {},
-    onPartnersClick: () -> Unit = {}
 ) {
     val viewModel: HomeViewModel = hiltViewModel()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
@@ -227,7 +226,6 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    // PAUSADO: botão Parceiros removido da Home (a tela PartnersScreen continua no projeto).
                     var menuExpanded by remember { mutableStateOf(false) }
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Default.MoreVert, "Menu",

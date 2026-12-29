@@ -94,9 +94,6 @@ class ProfileFormViewModel @Inject constructor(
         _uiState.update { it.copy(name = clean) }
     }
     fun onIsSelfChange(value: Boolean)       = _uiState.update { it.copy(isSelf = value) }
-    fun onSpeciesChange(value: String)      = _uiState.update { it.copy(species = value) }
-    fun onCustomSpeciesChange(value: String)= _uiState.update { it.copy(customSpecies = value) }
-    fun onBreedChange(value: String)        = _uiState.update { it.copy(breed = value) }
     fun onBirthDateChange(utcMs: Long?)     = _uiState.update { it.copy(birthDate = utcMs?.let { ms -> normalizeToLocalMidnight(ms) }) }
 
     fun onWeightChange(value: String) {
@@ -116,7 +113,6 @@ class ProfileFormViewModel @Inject constructor(
         if (kg % 1.0 == 0.0) kg.toLong().toString()
         else kg.toBigDecimal().stripTrailingZeros().toPlainString().replace('.', ',')
     fun onSexChange(value: String)           = _uiState.update { it.copy(sex = value) }
-    fun onNeuteredChange(value: Boolean)     = _uiState.update { it.copy(isNeutered = value) }
 
     fun onClinicalStateToggle(state: String) {
         _uiState.update { current ->

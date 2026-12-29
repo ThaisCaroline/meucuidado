@@ -83,16 +83,6 @@ class MealAlarmScheduler @Inject constructor(
         pendingIntent?.let { alarmManager.cancel(it) }
     }
 
-    // Cancela todos os alarmes de um perfil — usado quando o plano é substituído.
-    // Como não temos o ID das refeições antigas aqui, cancelamos por profileId (futuro: persistir IDs).
-    // Por ora, o setMealPlan no repositório chama scheduleMeal nas novas refeições,
-    // sobrescrevendo os PendingIntents pelo FLAG_UPDATE_CURRENT.
-    fun cancelAllForProfile(profileId: Long) {
-        // Estratégia simplificada: não temos os IDs das refeições antigas sem consultar o banco.
-        // O FLAG_UPDATE_CURRENT no scheduleMeal() já atualiza os alarmes existentes.
-        // Um cancelamento completo será implementado quando adicionarmos o BootReceiver (Sprint 8).
-    }
-
     // Calcula o próximo timestamp para um horário fixo como "07:00".
     // Se o horário já passou hoje, retorna o mesmo horário de amanhã.
     private fun nextOccurrenceOf(timeString: String): Long {

@@ -10,18 +10,13 @@
     <string name="dialog_delete_entry_msg">The entry will be deleted. If it is the only one that day, that day\'s photos are deleted too.</string>
     <string name="action_edit">Edit</string>
     <string name="action_back">Back</string>
-    <string name="action_add">Add</string>
     <string name="action_remove">Remove</string>
     <string name="action_update">Update</string>
-    <string name="action_configure">Configure</string>
-    <string name="action_register">Register</string>
-    <string name="action_share">Share</string>
     <string name="action_ok">OK</string>
     <string name="loading">Loading…</string>
 
     <!-- ── Home ─────────────────────────────────────────────── -->
     <string name="home_title">Meu Cuidado</string>
-    <string name="home_menu_be_premium">Go Premium</string>
     <string name="home_menu_settings">Settings</string>
     <string name="home_menu_privacy">Privacy policy</string>
     <string name="home_add_profile_cd">Add profile</string>
@@ -59,8 +54,6 @@
     <string name="tab_water">Water</string>
     <string name="tab_health">Health</string>
     <string name="dashboard_edit_profile_cd">Edit profile</string>
-    <string name="dashboard_vaccines_cd">Reminders</string>
-    <string name="dashboard_report_cd">Report</string>
 
     <!-- ── Today tab ─────────────────────────────────────────── -->
     <string name="today_medications_section">Medications today</string>
@@ -77,8 +70,6 @@
     <string name="today_custom_amount">Custom amount</string>
     <string name="today_custom_amount_hint">E.g. 0.25</string>
     <string name="today_add_amount_btn">+ Add</string>
-    <string name="today_meal_pct_eaten">%d%% eaten</string>
-    <string name="today_meal_refused">Skipped</string>
 
     <!-- ── Dose / Medication ─────────────────────────────────── -->
     <string name="dose_form_oral">Oral</string>
@@ -108,23 +99,15 @@
     <!-- ── Food types ────────────────────────────────────────── -->
     <string name="food_type_dry_kibble">Main meal</string>
     <string name="food_type_wet_food">Snack</string>
-    <string name="food_type_natural">Home-cooked food</string>
     <string name="food_type_natural_homemade">Home-cooked food</string>
     <string name="food_type_therapeutic">Special diet</string>
     <string name="food_type_other">Other</string>
 
     <!-- ── Meal ──────────────────────────────────────────────── -->
     <string name="meal_question">How was this meal?</string>
-    <string name="meal_100pct">Ate everything (100%)</string>
-    <string name="meal_75pct">Ate most (75%)</string>
-    <string name="meal_50pct">Ate half (50%)</string>
-    <string name="meal_25pct">Ate little (25%)</string>
-    <string name="meal_refused">Skipped</string>
     <string name="meal_extra_dialog_title">What did you eat?</string>
     <string name="meal_extra_description_label">Description</string>
     <string name="meal_extra_description_hint">E.g. sandwich and orange juice</string>
-    <string name="meal_extra_amount_label">Amount (optional)</string>
-    <string name="meal_extra_amount_hint">E.g. 30</string>
 
     <!-- ── Medication list ──────────────────────────────────── -->
     <string name="med_list_add_cd">Add medication</string>
@@ -205,18 +188,9 @@
     <!-- ── Meal plan form ────────────────────────────────────── -->
     <string name="meal_plan_edit_title">Edit plan for %1$s</string>
     <string name="meal_plan_new_title">New plan for %1$s</string>
-    <string name="meal_plan_food_type_section">Food type</string>
     <string name="meal_plan_food_details_label">Plan name or guidance (optional)</string>
     <string name="meal_plan_restrictions_label">Dietary restrictions (optional)</string>
     <string name="meal_plan_restrictions_hint">E.g. low sodium, no chicken…</string>
-    <string name="meal_plan_goals_note">All values below are daily goals. Always follow your doctor\'s or nutritionist\'s guidance.</string>
-    <string name="meal_plan_unit_grams">Grams (g)</string>
-    <string name="meal_plan_unit_ml">Milliliters (ml)</string>
-    <string name="meal_plan_daily_qty_label">Daily food goal (%1$s)</string>
-    <string name="meal_plan_daily_qty_hint">E.g. 1500</string>
-    <string name="meal_plan_daily_kcal_label">Daily calorie goal (optional)</string>
-    <string name="meal_plan_daily_kcal_hint">E.g. 2000</string>
-    <string name="meal_plan_daily_kcal_suffix">kcal/day</string>
     <string name="meal_plan_meals_section">Meals of the day</string>
     <string name="meal_plan_meals_hint">Set the time and what to eat at each meal.</string>
     <string name="meal_plan_add_meal_btn">Add meal</string>
@@ -224,15 +198,7 @@
     <string name="meal_plan_add_btn">Add plan</string>
     <string name="meal_plan_time_label">Time</string>
     <string name="meal_plan_time_hint">07:00</string>
-    <string name="meal_plan_ml_label">Millilitres</string>
-    <string name="meal_plan_grams_label">Grams</string>
-    <string name="meal_plan_qty_hint">300</string>
     <string name="meal_plan_remove_meal_cd">Remove meal</string>
-    <string name="meal_plan_food_details_hint_dry">E.g. oats, cereal, granola…</string>
-    <string name="meal_plan_food_details_hint_wet">E.g. soup, stew, purée…</string>
-    <string name="meal_plan_food_details_hint_natural">E.g. grilled chicken with sweet potato and salad…</string>
-    <string name="meal_plan_food_details_hint_therapeutic">E.g. low-sodium diet, diabetic diet…</string>
-    <string name="meal_plan_food_details_hint_other">Describe the food…</string>
 
     <!-- ── Water ─────────────────────────────────────────────── -->
     <string name="water_not_configured_title">Hydration not configured</string>
@@ -277,7 +243,6 @@
 
     <!-- ── Vaccines ──────────────────────────────────────────── -->
     <string name="vaccine_list_title">Reminders</string>
-    <string name="vaccine_list_add_cd">Add</string>
     <string name="vaccine_list_empty">No events here yet.</string>
     <string name="vaccine_list_empty_hint">Tap "Create reminder" to be notified about an appointment, an exam or another commitment.</string>
     <string name="vaccine_section_vaccines">Vaccines</string>
@@ -295,7 +260,6 @@
     <string name="vaccine_type_dewormer">Dewormer</string>
     <string name="vaccine_form_type_section">Type</string>
     <string name="vaccine_name_vaccine_label">Event name *</string>
-    <string name="vaccine_name_dewormer_label">Event name *</string>
     <string name="vaccine_name_vaccine_hint">E.g. appointment, exam, flu shot…</string>
     <string name="vaccine_name_dewormer_hint">E.g. appointment, exam, Albendazole…</string>
     <string name="vaccine_application_section">Date done</string>
@@ -392,10 +356,6 @@
     <string name="profile_form_photo_add_cd">Add photo</string>
     <string name="profile_form_basic_section">Basic information</string>
     <string name="profile_form_name_label">Name *</string>
-    <string name="profile_form_species_label">Relationship *</string>
-    <string name="profile_form_custom_species_label">Which relationship? *</string>
-    <string name="profile_form_custom_species_hint">E.g. Friend, Neighbor…</string>
-    <string name="profile_form_breed_label">Notes (optional)</string>
     <string name="profile_form_birthdate_section">Date of birth (optional)</string>
     <string name="profile_form_birthdate_approx">An approximate date is fine.</string>
     <string name="profile_form_birthdate_set_btn">Set date of birth</string>
@@ -404,7 +364,6 @@
     <string name="profile_form_age_display">Age: %1$s</string>
     <string name="profile_form_weight_label">Current weight (kg) *</string>
     <string name="profile_form_sex_label">Sex *</string>
-    <string name="profile_form_neutered">This profile is me</string>
     <string name="profile_form_clinical_section">Current clinical status</string>
     <string name="profile_form_clinical_select_all">Select all that apply:</string>
     <string name="profile_form_clinical_active_treatment">Active treatment</string>
@@ -422,12 +381,6 @@
 
     <!-- ── Settings ─────────────────────────────────────────── -->
     <string name="settings_title">Settings</string>
-    <string name="settings_premium_badge">You are Premium</string>
-    <string name="settings_premium_title">Meu Cuidado Premium</string>
-    <string name="settings_premium_benefit_plans">Unlimited meal plans</string>
-    <string name="settings_premium_benefit_meds">Unlimited medications</string>
-    <string name="settings_premium_benefit_no_ads">No ads</string>
-    <string name="settings_premium_view_plans">View plans</string>
     <string name="settings_backup_title">Backup &amp; Restore</string>
     <string name="settings_backup_desc">Export a full backup with all profiles, medications, events, records and photos. Use import to restore data on another installation.</string>
     <string name="settings_export_btn">Export backup</string>
@@ -441,20 +394,12 @@
     <string name="settings_save_backup_chooser">Save backup</string>
 
     <!-- ── Paywall ───────────────────────────────────────────── -->
-    <string name="paywall_title">Meu Cuidado Premium</string>
-    <string name="paywall_what_you_get">What you get</string>
-    <string name="paywall_unavailable">Plans unavailable right now. Please try again later.</string>
-    <string name="paywall_restore">Restore purchases</string>
-    <string name="paywall_monthly">Monthly</string>
-    <string name="paywall_annual">Annual</string>
-    <string name="paywall_lifetime">Lifetime</string>
 
     <!-- ── Report ────────────────────────────────────────────── -->
     <string name="report_title">Report</string>
     <string name="report_loading_error">Could not load data.</string>
     <string name="report_period_label">Report period</string>
     <string name="report_period_7d">7 days</string>
-    <string name="report_period_14d">14 days</string>
     <string name="report_period_30d">30 days</string>
     <string name="report_period_90d">90 days</string>
     <string name="report_period_1y">1 year</string>
@@ -477,8 +422,6 @@
     <string name="report_section_weight">Weight history</string>
     <string name="report_no_weight">No weight records.</string>
     <string name="report_section_vaccines">Events — last date</string>
-    <string name="report_vaccines_label">Vaccines:</string>
-    <string name="report_dewormers_label">Dewormers:</string>
     <string name="report_section_photos">Recorded photos</string>
     <string name="report_disclaimer">⚠️ This report is a record of personal observations and does not replace medical evaluation, diagnosis or prescription.</string>
     <string name="report_share_text_btn">Share as text (WhatsApp)</string>
@@ -515,7 +458,6 @@
     <string name="super_reminder_desc">Full screen popup with intense sound and vibration</string>
     <string name="super_reminder_notif_title">🔔 Time to care for %1$s!</string>
     <string name="super_reminder_administered">Already taken</string>
-    <string name="super_reminder_water_given">Already drank water</string>
     <string name="super_reminder_meal_given">Already had the meal</string>
     <string name="super_reminder_snooze">Remind me in 10 min</string>
 
@@ -531,7 +473,6 @@
     <string name="notif_water_target"> (goal: %1$s L/day)</string>
     <string name="notif_meal_title">Time for %1$s to eat 🍽️</string>
     <string name="notif_meal_body">Meal at %1$s%2$s</string>
-    <string name="notif_meal_quantity"> (%1$dg)</string>
     <string name="notif_medication_title">Medication time!</string>
     <string name="notif_vaccine_7days">7 days until %1$s</string>
     <string name="notif_vaccine_3days">3 days until %1$s</string>
@@ -591,7 +532,7 @@
     <string name="privacy_s2_title">2. Data collected</string>
     <string name="privacy_s2_body">Health data is sensitive personal data. Meu Cuidado does not collect or transmit it to external servers.\n\nThe following data is created and stored ONLY locally on the device, in an encrypted database:\n• Profile name, date of birth and weight\n• Medication records and intake times\n• Health events (appointments, exams and others) and their scheduled dates\n• Meal plans and meal logs\n• Hydration records\n• Health diary entries and weight history\n• Blood glucose, blood pressure and heart rate measurements, and the times of measurement reminders\n• Profile photos and exam documents (saved in the app\'s internal storage)\n\nThe app shows ads through Google AdMob, which may process data such as the advertising ID according to Google\'s own policies. Health records are never shared with advertisers.</string>
     <string name="privacy_s3_title">3. App permissions</string>
-    <string name="privacy_s3_body">• Notifications: to send medication, meal, measurement and scheduled-event reminders\n• Exact alarms: to ensure reminders are on time\n• Camera: to take a profile photo or scan a prescription (optional)\n• Image access: to choose a photo from the gallery (optional)\n• Boot receiver: to reschedule alarms after restart\n• Screen lock (optional): to lock the app with your device PIN or fingerprint</string>
+    <string name="privacy_s3_body">• Notifications: to send medication, meal, measurement and scheduled-event reminders\n• Exact alarms: to ensure reminders are on time\n• Camera: to take a profile photo (optional)\n• Image access: to choose a photo from the gallery (optional)\n• Boot receiver: to reschedule alarms after restart\n• Screen lock (optional): to lock the app with your device PIN or fingerprint</string>
     <string name="privacy_s4_title">4. Data sharing</string>
     <string name="privacy_s4_body">The app does not share your data with third parties automatically.\n\nYou may choose to share reports manually (WhatsApp, email, with your doctor, etc.) using the export functions. This sharing is always started by your explicit action.</string>
     <string name="privacy_s5_title">5. Medical disclaimer</string>
@@ -624,53 +565,10 @@
 
     <!-- ── Language ───────────────────────────────────────────── -->
     <string name="settings_language_title">Language</string>
-    <string name="settings_language_current">Current language: %1$s</string>
     <string name="language_system">System default</string>
     <string name="language_pt">Portuguese</string>
     <string name="language_en">English</string>
 
-    <!-- Prescription reading -->
-    <string name="scan_title">Read prescription</string>
-    <string name="scan_camera_button">Photograph prescription</string>
-    <string name="scan_pick_button">Choose from gallery (no cropping)</string>
-    <string name="scan_camera_error">Couldn\'t open the document scanner. Try choosing the photo from the gallery.</string>
-    <string name="scan_dose_required">Enter the dose. The prescription doesn\'t show it.</string>
-    <string name="scan_reading">Reading the prescription…</string>
-    <string name="scan_empty">I couldn\'t find medications in this photo. Try a sharper image or add them manually.</string>
-    <string name="scan_read_error">I couldn\'t read the image. Try another photo.</string>
-    <string name="scan_save_error">Couldn\'t save the medications. Please try again.</string>
-    <string name="scan_observation">Imported from prescription: %1$s</string>
-    <string name="scan_tips_title">For a better reading:</string>
-    <string name="scan_tip_frame">Frame the whole prescription, without cropping the edges.</string>
-    <string name="scan_tip_light">Use good light, with no shadows or glare.</string>
-    <string name="scan_tip_steady">Hold the phone steady and shoot from above, without blur.</string>
-    <string name="scan_tip_handwriting">Handwriting may not be read. Check everything.</string>
-    <string name="scan_tip_privacy">The photo stays only on your device.</string>
-    <string name="scan_tip_bullet">• %1$s</string>
-    <string name="scan_include_label">Include in the schedule</string>
-    <string name="scan_start_time_label">First dose time (HH:mm)</string>
-    <string name="scan_interval_label">Interval (hours)</string>
-    <string name="scan_times_label">Times (HH:mm, comma-separated)</string>
-    <string name="scan_preview_interval">Every %1$d h, starting at %2$s</string>
-    <string name="scan_preview_total">Total: %1$d doses, until %2$s</string>
-    <string name="scan_preview_first">First reminder: %1$s</string>
-    <string name="scan_name_unknown">This name is not in the list of known medications. It started unchecked: check it before selecting.</string>
-    <string name="scan_duplicate_warning">An active medication with this name already exists. It started unchecked to avoid a double dose. Check it only if it is intended.</string>
-    <string name="scan_invalid_schedule">Check the times (HH:mm) and the interval (1 to 720 hours).</string>
-    <string name="scan_disclaimer_title">Before you start</string>
-    <string name="scan_disclaimer_text">Reading is automatic and can make mistakes, especially with handwriting, blurry photos or cropped prescriptions. Check name, dose, times and duration before saving. You are the one who confirms the data.</string>
-    <string name="scan_disclaimer_ok">Got it</string>
-    <string name="scan_limit_error">This profile already has %1$d active medications. Deactivate some before importing the prescription.</string>
-    <string name="scan_invalid_items">Check the selected medications: name, dose and duration (1 to 3650 days) are required.</string>
-    <string name="scan_default_profile_name">this person</string>
-    <string name="scan_save_button">Save %1$d medication(s)</string>
-    <string name="scan_fixed_times">Times: %1$s</string>
-    <string name="scan_name_label">Medication</string>
-    <string name="scan_dose_label">Dose (%1$s)</string>
-    <string name="scan_duration_label">Treatment days</string>
-    <string name="scan_duration_required">Enter the treatment days. The prescription doesn\'t show them.</string>
-    <string name="scan_review_warning">Please check: some information was not found and was filled in by default.</string>
-    <string name="scan_source_label">Prescription text: %1$s</string>
     <!-- Backup: content size -->
     <string name="settings_backup_size">Current content: %1$s of %2$s (photos, documents and records).</string>
     <string name="settings_backup_size_warning">Close to the backup limit. Consider deleting old documents or photos.</string>
@@ -697,7 +595,6 @@
     <string name="docs_dialog_edit_title">Edit document</string>
     <string name="docs_field_title">Title (e.g. Blood count)</string>
     <string name="docs_field_date">Exam date: %1$s</string>
-    <string name="docs_pick_date">Pick date</string>
     <string name="docs_delete_title">Delete document?</string>
     <string name="docs_delete_msg">\"%1$s\" will be deleted from this device and will not be in the next backup.</string>
     <string name="docs_copy_saved">Copy saved.</string>
@@ -713,7 +610,6 @@
 
     <!-- Search and filter on the home screen -->
     <string name="home_search_hint">Search by name</string>
-    <string name="home_filter_all">All</string>
     <string name="home_no_results">No profiles match these filters.</string>
     <string name="home_clear_filters">Clear filters</string>
     <string name="home_results_count">%1$d of %2$d profiles</string>
@@ -723,7 +619,6 @@
     <string name="settings_restore_confirm_msg">Restoring replaces all current app data (profiles, medications, events, records, photos and documents) with the backup data. Current data cannot be recovered afterwards.</string>
     <string name="settings_restore_confirm_btn">Replace data</string>
     <string name="docs_date_range_invalid">The \"From\" date is after the \"To\" date.</string>
-    <string name="scan_frequency_required">Enter the interval. The prescription doesn\'t show the frequency.</string>
 
     <!-- Backup messages (translated from the error reason) -->
     <string name="settings_restore_success">Backup restored successfully! Restart the app.</string>
@@ -742,12 +637,9 @@
     <string name="error_save_detail">Couldn\'t save: %1$s</string>
     <string name="error_save_photo_detail">Couldn\'t save photo: %1$s</string>
     <string name="error_delete_photo_detail">Couldn\'t delete photo: %1$s</string>
-    <string name="paywall_no_purchase_found">No purchase found.</string>
     <string name="home_species_all">All relationships (%1$d)</string>
     <string name="settings_backup_never">You have not made a backup yet.</string>
     <string name="settings_backup_last">Last backup: %1$s</string>
     <string name="settings_backup_overdue">Make a backup so you do not lose your records. Once a month is a good habit.</string>
     <string name="super_reminder_water_ok">OK, I will log it</string>
-    <string name="partners_title">Partners</string>
-    <string name="partners_empty">Our partners will show up here soon!</string>
 </resources>

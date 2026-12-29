@@ -95,7 +95,6 @@ fun ProfileDashboardScreen(
     onNavigateBack: () -> Unit,
     onEditProfile: (Long) -> Unit,
     onAddMedication: () -> Unit = {},
-    onScanPrescription: () -> Unit = {},
     onEditMedication: (Long) -> Unit = {},
     onOpenMeals: () -> Unit = {},
     onOpenWater: () -> Unit = {},
@@ -210,7 +209,7 @@ fun ProfileDashboardScreen(
                     DashboardTabContent(
                         selectedTab = selectedTab, profileId = profileId, modifier = Modifier.fillMaxSize(),
                         onSelectTab = { selectedTab = it },
-                        onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
+                        onAddMedication = onAddMedication,
                         onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
                         onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
                         onOpenReportArea = onOpenReportArea, onOpenMeasurementChart = onOpenMeasurementChart, onOpenPaywall = onOpenPaywall
@@ -221,7 +220,7 @@ fun ProfileDashboardScreen(
             DashboardTabContent(
                 selectedTab = selectedTab, profileId = profileId, modifier = Modifier.padding(innerPadding),
                 onSelectTab = { selectedTab = it },
-                onAddMedication = onAddMedication, onScanPrescription = onScanPrescription,
+                onAddMedication = onAddMedication,
                 onEditMedication = onEditMedication, onOpenMeals = onOpenMeals, onOpenWater = onOpenWater,
                 onOpenHealth = onOpenHealth, onAddVaccine = onAddVaccine, onEditVaccine = onEditVaccine,
                 onOpenReportArea = onOpenReportArea, onOpenMeasurementChart = onOpenMeasurementChart, onOpenPaywall = onOpenPaywall
@@ -237,7 +236,6 @@ private fun DashboardTabContent(
     modifier: Modifier = Modifier,
     onSelectTab: (Int) -> Unit,
     onAddMedication: () -> Unit,
-    onScanPrescription: () -> Unit,
     onEditMedication: (Long) -> Unit,
     onOpenMeals: () -> Unit,
     onOpenWater: () -> Unit,
@@ -259,7 +257,6 @@ private fun DashboardTabContent(
             profileId         = profileId,
             modifier      = modifier,
             onAddClick    = onAddMedication,
-            onScanClick   = onScanPrescription,
             onEditClick   = onEditMedication,
             onOpenPaywall = onOpenPaywall
         )

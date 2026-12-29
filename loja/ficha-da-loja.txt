@@ -10,7 +10,6 @@ Meu Cuidado ajuda você a organizar a sua saúde e a de quem você ama, com lemb
 MEDICAMENTOS
 • Cadastre remédios, horários e duração do tratamento
 • Receba lembretes e marque as doses tomadas
-• Use a câmera para ler a receita e facilitar o cadastro (confira sempre os dados)
 • Veja a próxima dose no widget da tela inicial
 
 MEDIÇÕES

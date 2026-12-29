@@ -27,7 +27,6 @@ object NotificationChannels {
     const val NOTIFICATION_BASE_MEDICATION = 1000  // + medicationId para ser único
     const val NOTIFICATION_BASE_MEAL       = 2000
     const val NOTIFICATION_BASE_WATER      = 3000
-    const val NOTIFICATION_DAILY_SUMMARY   = 4000
     const val NOTIFICATION_BASE_VACCINE    = 5000  // + vaccineId para ser único
     const val NOTIFICATION_BASE_BIRTHDAY   = 6000  // + profileId para ser único
     const val NOTIFICATION_REENGAGEMENT   = 7000

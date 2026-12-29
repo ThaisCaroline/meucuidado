@@ -20,7 +20,6 @@ import com.meucuidado.ui.screens.dashboard.ProfileDashboardScreen
 import com.meucuidado.ui.screens.feeding.MealPlanFormScreen
 import com.meucuidado.ui.screens.home.HomeScreen
 import com.meucuidado.ui.screens.medication.MedicationFormScreen
-import com.meucuidado.ui.screens.medication.PrescriptionScanScreen
 import com.meucuidado.ui.screens.onboarding.OnboardingScreen
 import com.meucuidado.ui.screens.profile.ProfileFormScreen
 import com.meucuidado.ui.screens.health.HealthEntryFormScreen
@@ -42,7 +41,6 @@ import com.meucuidado.R
 import com.meucuidado.ui.screens.vaccine.VaccineFormScreen
 import com.meucuidado.ui.screens.documents.ProfileDocumentsScreen
 import com.meucuidado.ui.screens.vaccine.VaccineListScreen
-// import com.meucuidado.ui.screens.partners.PartnersScreen  // PAUSADO
 // PAUSADO: import do paywall comentado junto com a tela (ver PaywallScreen.kt)
 // import com.meucuidado.ui.screens.paywall.PaywallScreen
 import com.meucuidado.ui.screens.water.WaterConfigFormScreen
@@ -56,13 +54,11 @@ object Routes {
     const val PROFILE_FORM      = "profile_form?profileId={profileId}"
     const val DASHBOARD     = "dashboard/{profileId}"
     const val MED_FORM      = "med_form/{profileId}?medicationId={medicationId}"
-    const val PRESCRIPTION_SCAN = "prescription_scan/{profileId}"   // leitura de receita (OCR)
     const val MEAL_PLAN     = "meal_plan/{profileId}?planId={planId}"    // formulário de plano alimentar
     const val WATER_CONFIG   = "water_config/{profileId}"   // configuração de hidratação
     const val HEALTH_ENTRY   = "health_entry/{profileId}?entryId={entryId}" // diário saúde
     const val WEIGHT_HISTORY = "weight_history/{profileId}" // histórico de peso
     const val MEASUREMENTS   = "measurements/{profileId}"   // glicemia, pressão, batimentos
-    const val REPORT         = "report/{profileId}"          // tela inicial dos relatórios
     const val REPORT_AREA    = "report/{profileId}/{area}"   // relatório de uma área
     const val MEALS          = "meals/{profileId}"           // plano e consumo das refeições
     const val WATER          = "water/{profileId}"           // água
@@ -72,8 +68,6 @@ object Routes {
     const val SETTINGS       = "settings"                  // configurações / backup
     const val MANAGE_DATA    = "manage_data"               // limpar histórico dos relatórios
     const val PAYWALL        = "paywall"                   // assinatura premium
-    const val PARTNERS       = "partners"                  // parceiros
-    const val VACCINE_LIST   = "vaccine_list/{profileId}"
     const val VACCINE_FORM   = "vaccine_form/{profileId}?vaccineId={vaccineId}"
     const val PROFILE_DOCUMENTS  = "profile_documents/{profileId}"   // exames e documentos em PDF
 
@@ -83,7 +77,6 @@ object Routes {
     fun medForm(profileId: Long, medicationId: Long? = null) =
         if (medicationId != null) "med_form/$profileId?medicationId=$medicationId"
         else "med_form/$profileId"
-    fun prescriptionScan(profileId: Long) = "prescription_scan/$profileId"
     fun profileDocuments(profileId: Long) = "profile_documents/$profileId"
     fun mealPlan(profileId: Long, planId: Long? = null) =
         if (planId != null) "meal_plan/$profileId?planId=$planId" else "meal_plan/$profileId"
@@ -99,7 +92,6 @@ object Routes {
     fun water(profileId: Long)            = "water/$profileId"
     fun health(profileId: Long)           = "health/$profileId"
     fun measurementChart(profileId: Long, type: String) = "measurement_chart/$profileId/$type"
-    fun vaccineList(profileId: Long)      = "vaccine_list/$profileId"
     fun vaccineForm(profileId: Long, vaccineId: Long? = null) =
         if (vaccineId != null) "vaccine_form/$profileId?vaccineId=$vaccineId"
         else "vaccine_form/$profileId"
@@ -151,15 +143,10 @@ fun AppNavigation(
                 onPrivacyPolicy = { navController.navigate(Routes.PRIVACY_POLICY) },
                 onSettings      = { navController.navigate(Routes.SETTINGS) },
                 onOpenPaywall   = {}
-                // PAUSADO: onPartnersClick removido (Parceiros fora do app por enquanto)
             )
         }
 
         // ── Parceiros ─────────────────────────────────────────────────────
-        // PAUSADO: rota Parceiros desligada (PartnersScreen continua no projeto)
-        // composable(Routes.PARTNERS) {
-        //     PartnersScreen(onNavigateBack = { navController.popBackStack() })
-        // }
 
         // ── Política de privacidade ───────────────────────────────────────
         composable(Routes.PRIVACY_POLICY) {
@@ -212,7 +199,6 @@ fun AppNavigation(
                 onNavigateBack       = { navController.popBackStack() },
                 onEditProfile            = { navController.navigate(Routes.profileForm(it)) },
                 onAddMedication      = { navController.navigate(Routes.medForm(profileId)) },
-                onScanPrescription   = { navController.navigate(Routes.prescriptionScan(profileId)) },
                 onEditMedication     = { medId -> navController.navigate(Routes.medForm(profileId, medId)) },
                 onOpenMeals          = { navController.navigate(Routes.meals(profileId)) },
                 onOpenWater          = { navController.navigate(Routes.water(profileId)) },
@@ -265,17 +251,6 @@ fun AppNavigation(
             arguments = listOf(navArgument("profileId") { type = NavType.LongType })
         ) { entry ->
             ProfileDocumentsScreen(
-                profileId          = entry.arguments!!.getLong("profileId"),
-                onNavigateBack = { navController.popBackStack() }
-            )
-        }
-
-        // ── Leitura de receita (OCR) ──────────────────────────────────────
-        composable(
-            route = Routes.PRESCRIPTION_SCAN,
-            arguments = listOf(navArgument("profileId") { type = NavType.LongType })
-        ) { entry ->
-            PrescriptionScanScreen(
                 profileId          = entry.arguments!!.getLong("profileId"),
                 onNavigateBack = { navController.popBackStack() }
             )
